@@ -41,7 +41,7 @@ public sealed class GetPurchasingPowerQueryHandlerTests
     [Fact]
     public async Task HandleAsync_FewerThanTwoRecords_HasEnoughDataFalse()
     {
-        var record = new SalaryRecord(userId, 2024, 3, 5000m, null, []);
+        var record = new SalaryRecord(userId, 2024, 3, 5000m, null, [], DateTime.UtcNow);
         repository.ListByPeriodAsync(
                 userId, 2024, 1, 2024, 3, Arg.Any<CancellationToken>())
             .Returns(new List<SalaryRecord> { record });
@@ -60,8 +60,8 @@ public sealed class GetPurchasingPowerQueryHandlerTests
     {
         var records = new List<SalaryRecord>
         {
-            new(userId, 2024, 1, 5000m, null, []),
-            new(userId, 2024, 2, 5200m, null, [])
+            new(userId, 2024, 1, 5000m, null, [], DateTime.UtcNow),
+            new(userId, 2024, 2, 5200m, null, [], DateTime.UtcNow)
         };
         repository.ListByPeriodAsync(
                 userId, 2024, 1, 2024, 2, Arg.Any<CancellationToken>())

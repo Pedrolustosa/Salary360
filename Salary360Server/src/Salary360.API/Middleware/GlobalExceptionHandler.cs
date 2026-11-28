@@ -73,6 +73,10 @@ public sealed class GlobalExceptionHandler(
             tooMany.RetryAfter),
         AuthenticationFailedException => ApiProblem.Create(
             StatusCodes.Status401Unauthorized, "Authentication failed.", ErrorCodes.InvalidCredentials),
+        EmailDeliveryException => ApiProblem.Create(
+            StatusCodes.Status503ServiceUnavailable,
+            "The confirmation e-mail could not be sent. You can request a new link.",
+            ErrorCodes.EmailDeliveryFailed),
         _ => null
     };
 

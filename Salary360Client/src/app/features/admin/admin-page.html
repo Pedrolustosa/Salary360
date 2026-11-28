@@ -33,7 +33,7 @@
                     [checked]="granted(role, row.permission)"
                     [disabled]="isLocked(role)"
                     [attr.aria-label]="('roles.' + role.name | translate) + ' - ' + ('permissions.actions.' + row.action | translate)"
-                    (change)="toggle(role, row.permission, $any($event.target).checked)"
+                    (change)="onPermissionChange(role, row.permission, $event)"
                   />
                 </td>
               }

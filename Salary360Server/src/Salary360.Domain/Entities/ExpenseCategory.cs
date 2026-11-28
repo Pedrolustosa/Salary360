@@ -17,12 +17,13 @@ public sealed class ExpenseCategory : AggregateRoot
         string? name,
         string? systemKey,
         CategoryColor colorKey,
-        CategoryIcon iconKey)
+        CategoryIcon iconKey,
+        DateTime createdAtUtc)
     {
         UserId = userId;
         SystemKey = NormalizeSystemKey(systemKey);
-        CreatedAtUtc = DateTime.UtcNow;
-        Apply(name, colorKey, iconKey, requireName: SystemKey is null);
+        CreatedAtUtc = createdAtUtc;
+        Apply(name, colorKey, iconKey, createdAtUtc, requireName: SystemKey is null);
     }
 
     public Guid UserId { get; private set; }
@@ -39,10 +40,10 @@ public sealed class ExpenseCategory : AggregateRoot
 
     public DateTime UpdatedAtUtc { get; private set; }
 
-    public void Update(string? name, CategoryColor colorKey, CategoryIcon iconKey)
-        => Apply(name, colorKey, iconKey, requireName: SystemKey is null || !string.IsNullOrWhiteSpace(name));
+    public void Update(string? name, CategoryColor colorKey, CategoryIcon iconKey, DateTime updatedAtUtc)
+        => Apply(name, colorKey, iconKey, updatedAtUtc, requireName: SystemKey is null || !string.IsNullOrWhiteSpace(name));
 
-    private void Apply(string? name, CategoryColor colorKey, CategoryIcon iconKey, bool requireName)
+    private void Apply(string? name, CategoryColor colorKey, CategoryIcon iconKey, DateTime updatedAtUtc, bool requireName)
     {
         if (!Enum.IsDefined(colorKey))
             throw new DomainException("Color is invalid.", "invalid_color");
@@ -60,7 +61,7 @@ public sealed class ExpenseCategory : AggregateRoot
         Name = trimmed;
         ColorKey = colorKey;
         IconKey = iconKey;
-        UpdatedAtUtc = DateTime.UtcNow;
+        UpdatedAtUtc = updatedAtUtc;
     }
 
     private static string? NormalizeSystemKey(string? systemKey)

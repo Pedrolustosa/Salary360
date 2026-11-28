@@ -59,6 +59,12 @@ export class AdminPage {
     this.draft.update((draft) => ({ ...draft, [role.name]: next }));
   }
 
+  protected onPermissionChange(role: RoleSummary, permission: string, event: Event): void {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    this.toggle(role, permission, target.checked);
+  }
+
   protected discard(): void {
     this.draft.set(this.toDraft(this.roles()));
   }

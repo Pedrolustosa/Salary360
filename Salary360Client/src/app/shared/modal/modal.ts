@@ -4,7 +4,6 @@ import {
   ElementRef,
   HostListener,
   effect,
-  inject,
   input,
   output,
   signal,

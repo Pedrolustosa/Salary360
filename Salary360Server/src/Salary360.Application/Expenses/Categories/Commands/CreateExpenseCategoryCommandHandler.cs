@@ -11,7 +11,8 @@ namespace Salary360.Application.Expenses.Categories.Commands;
 public sealed class CreateExpenseCategoryCommandHandler(
     IExpenseCategoryRepository repository,
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser) : ICommandHandler<CreateExpenseCategoryCommand, ExpenseCategoryDto>
+    ICurrentUser currentUser,
+    TimeProvider time) : ICommandHandler<CreateExpenseCategoryCommand, ExpenseCategoryDto>
 {
     public async Task<ExpenseCategoryDto> HandleAsync(
         CreateExpenseCategoryCommand request, CancellationToken cancellationToken = default)
@@ -25,7 +26,7 @@ public sealed class CreateExpenseCategoryCommandHandler(
         if (await repository.ExistsWithNameAsync(userId, name, cancellationToken: cancellationToken))
             throw new ConflictException("A category with this name already exists.", "duplicate_category_name");
 
-        var category = new ExpenseCategory(userId, name, null, request.ColorKey, request.IconKey);
+        var category = new ExpenseCategory(userId, name, null, request.ColorKey, request.IconKey, time.GetUtcNow().UtcDateTime);
         repository.Add(category);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return category.ToDto();

@@ -8,17 +8,19 @@ namespace Salary360.Application.Expenses.Services;
 
 public sealed class DefaultExpenseCategoryService(
     IExpenseCategoryRepository repository,
-    IUnitOfWork unitOfWork) : IDefaultExpenseCategoryService
+    IUnitOfWork unitOfWork,
+    TimeProvider time) : IDefaultExpenseCategoryService
 {
     public async Task<int> EnsureDefaultsAsync(Guid userId, CancellationToken cancellationToken = default)
     {
+        var now = time.GetUtcNow().UtcDateTime;
         var created = 0;
         foreach (var (systemKey, color, icon) in DefaultExpenseCategories.All)
         {
             if (await repository.HasSystemKeyAsync(userId, systemKey, cancellationToken))
                 continue;
 
-            repository.Add(new ExpenseCategory(userId, null, systemKey, color, icon));
+            repository.Add(new ExpenseCategory(userId, null, systemKey, color, icon, now));
             created++;
         }
 

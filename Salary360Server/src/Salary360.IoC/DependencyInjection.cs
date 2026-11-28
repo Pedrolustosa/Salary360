@@ -161,6 +161,7 @@ public static class DependencyInjection
         services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(24));
 
         services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+        services.AddScoped<UserAddressStore>();
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IUserSessionValidator, UserSessionValidator>();
 

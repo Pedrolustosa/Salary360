@@ -6,7 +6,7 @@ namespace Salary360.UnitTests.Validators;
 
 public sealed class UpdateProfileCommandValidatorTests
 {
-    private readonly UpdateProfileCommandValidator validator = new();
+    private readonly UpdateProfileCommandValidator validator = new(TimeProvider.System);
 
     private static UserAddressDto ValidAddress() => new(
         "53020-000", "Rua do Amparo", "100", null, "Carmo", "Olinda", "PE", "BR");

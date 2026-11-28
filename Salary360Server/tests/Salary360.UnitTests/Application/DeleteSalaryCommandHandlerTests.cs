@@ -19,7 +19,7 @@ public sealed class DeleteSalaryCommandHandlerTests
     public async Task HandleAsync_OtherUsersRecord_ThrowsNotFound()
     {
         currentUser.GetUserId().Returns(Guid.NewGuid());
-        var record = new SalaryRecord(Guid.NewGuid(), 2024, 1, 1000m, null, []);
+        var record = new SalaryRecord(Guid.NewGuid(), 2024, 1, 1000m, null, [], DateTime.UtcNow);
         repository.GetByIdAsync(record.Id, Arg.Any<CancellationToken>()).Returns(record);
         var handler = new DeleteSalaryCommandHandler(repository, unitOfWork, currentUser);
 

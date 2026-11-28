@@ -21,11 +21,12 @@ public sealed class SalaryRecord : AggregateRoot
         int month,
         decimal grossAmount,
         string? notes,
-        IEnumerable<(string Name, SalaryItemType Type, decimal Amount)> items)
+        IEnumerable<(string Name, SalaryItemType Type, decimal Amount)> items,
+        DateTime createdAtUtc)
     {
         UserId = userId;
-        CreatedAtUtc = DateTime.UtcNow;
-        Apply(year, month, grossAmount, notes, items);
+        CreatedAtUtc = createdAtUtc;
+        Apply(year, month, grossAmount, notes, items, createdAtUtc);
     }
 
     public Guid UserId { get; private set; }
@@ -58,15 +59,17 @@ public sealed class SalaryRecord : AggregateRoot
         int month,
         decimal grossAmount,
         string? notes,
-        IEnumerable<(string Name, SalaryItemType Type, decimal Amount)> items)
-        => Apply(year, month, grossAmount, notes, items);
+        IEnumerable<(string Name, SalaryItemType Type, decimal Amount)> items,
+        DateTime updatedAtUtc)
+        => Apply(year, month, grossAmount, notes, items, updatedAtUtc);
 
     private void Apply(
         int year,
         int month,
         decimal grossAmount,
         string? notes,
-        IEnumerable<(string Name, SalaryItemType Type, decimal Amount)> items)
+        IEnumerable<(string Name, SalaryItemType Type, decimal Amount)> items,
+        DateTime updatedAtUtc)
     {
         if (year is < 1900 or > 2100)
             throw new DomainException("Year is out of range.", "invalid_year");
@@ -112,6 +115,6 @@ public sealed class SalaryRecord : AggregateRoot
                 _items.Add(new SalaryItem(Id, name, type, amount, index));
         }
 
-        UpdatedAtUtc = DateTime.UtcNow;
+        UpdatedAtUtc = updatedAtUtc;
     }
 }

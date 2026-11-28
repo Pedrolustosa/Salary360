@@ -37,7 +37,7 @@ public sealed class SalaryRecordTests
     public void Update_ReplacesItems()
     {
         var record = Create(3000m, [("Old", SalaryItemType.Benefit, 10m)]);
-        record.Update(2024, 5, 3000m, null, [("New", SalaryItemType.Deduction, 20m)]);
+        record.Update(2024, 5, 3000m, null, [("New", SalaryItemType.Deduction, 20m)], DateTime.UtcNow);
 
         Assert.Single(record.Items);
         Assert.Equal("New", record.Items.First().Name);
@@ -54,5 +54,5 @@ public sealed class SalaryRecordTests
     private static SalaryRecord Create(
         decimal gross,
         IEnumerable<(string Name, SalaryItemType Type, decimal Amount)> items)
-        => new(Guid.NewGuid(), 2024, 3, gross, null, items);
+        => new(Guid.NewGuid(), 2024, 3, gross, null, items, DateTime.UtcNow);
 }

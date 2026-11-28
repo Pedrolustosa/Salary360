@@ -23,7 +23,7 @@ public sealed class CreateSalaryCommandHandlerTests
         var userId = Guid.NewGuid();
         currentUser.GetUserId().Returns(userId);
         repository.ExistsAsync(userId, 2024, 1, null, Arg.Any<CancellationToken>()).Returns(true);
-        var handler = new CreateSalaryCommandHandler(repository, unitOfWork, currentUser);
+        var handler = new CreateSalaryCommandHandler(repository, unitOfWork, currentUser, TimeProvider.System);
 
         await Assert.ThrowsAsync<ConflictException>(() => handler.HandleAsync(Command(2024, 1)));
         repository.DidNotReceiveWithAnyArgs().Add(default!);
@@ -35,7 +35,7 @@ public sealed class CreateSalaryCommandHandlerTests
         var userId = Guid.NewGuid();
         currentUser.GetUserId().Returns(userId);
         repository.ExistsAsync(userId, 2024, 2, null, Arg.Any<CancellationToken>()).Returns(false);
-        var handler = new CreateSalaryCommandHandler(repository, unitOfWork, currentUser);
+        var handler = new CreateSalaryCommandHandler(repository, unitOfWork, currentUser, TimeProvider.System);
 
         var dto = await handler.HandleAsync(Command(2024, 2));
 

@@ -14,12 +14,14 @@ public sealed class UpdateExpenseCommandHandler(
     IExpenseRepository expenseRepository,
     IExpenseCategoryRepository categoryRepository,
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser) : ICommandHandler<UpdateExpenseCommand, ExpenseDto>
+    ICurrentUser currentUser,
+    TimeProvider time) : ICommandHandler<UpdateExpenseCommand, ExpenseDto>
 {
     public async Task<ExpenseDto> HandleAsync(
         UpdateExpenseCommand request, CancellationToken cancellationToken = default)
     {
         var userId = currentUser.GetUserId();
+        var now = time.GetUtcNow().UtcDateTime;
         var expense = await expenseRepository.GetByIdAsync(request.Id, cancellationToken);
         if (expense is null || expense.UserId != userId)
             throw new NotFoundException("Expense", request.Id);
@@ -60,7 +62,8 @@ public sealed class UpdateExpenseCommandHandler(
                     request.Month,
                     request.DueDay,
                     request.IsPaid,
-                    request.Notes);
+                    request.Notes,
+                    now);
 }
             else
             {
@@ -71,7 +74,8 @@ public sealed class UpdateExpenseCommandHandler(
                     request.Amount,
                     request.DueDay,
                     request.IsPaid,
-                    request.Notes);
+                    request.Notes,
+                    now);
 }
         }
 

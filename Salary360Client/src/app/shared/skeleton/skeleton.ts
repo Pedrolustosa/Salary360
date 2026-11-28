@@ -8,7 +8,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 })
 export class Skeleton {
   readonly lines = input(3);
-  readonly className = input('', { alias: 'class' });
+  readonly className = input('');
 
   protected readonly items = computed(() =>
     Array.from({ length: Math.max(1, this.lines()) }, (_, index) => index),

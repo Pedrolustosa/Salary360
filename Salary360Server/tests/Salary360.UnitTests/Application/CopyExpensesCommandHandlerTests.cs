@@ -23,8 +23,8 @@ public sealed class CopyExpensesCommandHandlerTests
 
         var source = new List<Expense>
         {
-            new(userId, categoryId, "Rent", ExpenseType.Fixed, 1000m, 2024, 1, 5, true, null, null),
-            new(userId, categoryId, "Groceries", ExpenseType.Variable, 400m, 2024, 1, 10, false, null, null)
+            new(userId, categoryId, "Rent", ExpenseType.Fixed, 1000m, 2024, 1, 5, true, null, null, DateTime.UtcNow),
+            new(userId, categoryId, "Groceries", ExpenseType.Variable, 400m, 2024, 1, 10, false, null, null, DateTime.UtcNow)
         };
 
         expenseRepository.ListForMonthAsync(userId, 2024, 1, false, Arg.Any<CancellationToken>())
@@ -34,7 +34,7 @@ public sealed class CopyExpensesCommandHandlerTests
         expenseRepository.CountInMonthAsync(userId, 2024, 2, Arg.Any<CancellationToken>())
             .Returns(1);
 
-        var handler = new CopyExpensesCommandHandler(expenseRepository, unitOfWork, currentUser);
+        var handler = new CopyExpensesCommandHandler(expenseRepository, unitOfWork, currentUser, TimeProvider.System);
         var result = await handler.HandleAsync(new CopyExpensesCommand(2024, 1, 2024, 2, OnlyFixed: false));
 
         Assert.Equal(1, result.Created);

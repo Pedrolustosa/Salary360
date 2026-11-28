@@ -42,7 +42,7 @@ public sealed class GetSalaryIntelligenceSummaryQueryHandlerTests
     [Fact]
     public async Task HandleAsync_FewerThanTwoRecords_HasEnoughDataFalse()
     {
-        var record = new SalaryRecord(userId, 2024, 6, 5000m, null, []);
+        var record = new SalaryRecord(userId, 2024, 6, 5000m, null, [], DateTime.UtcNow);
         repository.GetLatestCompetenceAsync(userId, Arg.Any<CancellationToken>())
             .Returns((2024, 6));
         repository.ListByPeriodAsync(
@@ -65,8 +65,8 @@ public sealed class GetSalaryIntelligenceSummaryQueryHandlerTests
     {
         var records = new List<SalaryRecord>
         {
-            new(userId, 2024, 1, 4000m, null, []),
-            new(userId, 2024, 2, 4400m, null, [])
+            new(userId, 2024, 1, 4000m, null, [], DateTime.UtcNow),
+            new(userId, 2024, 2, 4400m, null, [], DateTime.UtcNow)
         };
         repository.ListByPeriodAsync(
                 userId, 2024, 1, 2024, 2, Arg.Any<CancellationToken>())

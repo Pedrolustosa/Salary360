@@ -4,7 +4,7 @@ namespace Salary360.UnitTests.Validators;
 
 public sealed class RegisterCommandValidatorTests
 {
-    private readonly RegisterCommandValidator validator = new();
+    private readonly RegisterCommandValidator validator = new(TimeProvider.System);
 
     private static RegisterCommand Valid() => new(
         "ana@example.com", "Abcdefg1", "Ana", new DateOnly(1990, 3, 15), "+5581999990001", true, true);

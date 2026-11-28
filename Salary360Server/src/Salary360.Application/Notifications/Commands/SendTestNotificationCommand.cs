@@ -7,7 +7,10 @@ namespace Salary360.Application.Notifications.Commands;
 
 public sealed record SendTestNotificationCommand : ICommand<Unit>;
 
-public sealed class SendTestNotificationCommandHandler(INotificationPublisher publisher, ICurrentUser currentUser)
+public sealed class SendTestNotificationCommandHandler(
+    INotificationPublisher publisher,
+    ICurrentUser currentUser,
+    TimeProvider time)
     : ICommandHandler<SendTestNotificationCommand, Unit>
 {
     public async Task<Unit> HandleAsync(SendTestNotificationCommand request, CancellationToken cancellationToken = default)
@@ -15,7 +18,8 @@ public sealed class SendTestNotificationCommandHandler(INotificationPublisher pu
         var notification = NotificationMessage.Create(
             "test",
             "Test notification",
-            "Real-time notifications are working.");
+            "Real-time notifications are working.",
+            time.GetUtcNow().UtcDateTime);
 
         await publisher.SendToUserAsync(currentUser.GetUserId(), notification, cancellationToken);
         return Unit.Value;

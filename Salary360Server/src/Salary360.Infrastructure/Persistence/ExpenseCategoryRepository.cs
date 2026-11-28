@@ -6,7 +6,7 @@ using Salary360.Domain.Entities;
 
 namespace Salary360.Infrastructure.Persistence;
 
-public sealed class ExpenseCategoryRepository(AppDbContext context) : IExpenseCategoryRepository
+public sealed class ExpenseCategoryRepository(AppDbContext context, TimeProvider time) : IExpenseCategoryRepository
 {
     public Task<ExpenseCategory?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
         => context.ExpenseCategories.FirstOrDefaultAsync(category => category.Id == id, cancellationToken);
@@ -62,8 +62,9 @@ public sealed class ExpenseCategoryRepository(AppDbContext context) : IExpenseCa
             .Where(expense => expense.CategoryId == fromCategoryId)
             .ToListAsync(cancellationToken);
 
+        var now = time.GetUtcNow().UtcDateTime;
         foreach (var expense in expenses)
-            expense.ReassignCategory(toCategoryId);
+            expense.ReassignCategory(toCategoryId, now);
     }
 
     public void Add(ExpenseCategory category) => context.ExpenseCategories.Add(category);

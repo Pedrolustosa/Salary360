@@ -30,8 +30,8 @@ public sealed class ExpenseRepositorySummaryTests : IAsyncLifetime
         await context.Database.EnsureCreatedAsync();
         repository = new ExpenseRepository(context);
 
-        var housing = new ExpenseCategory(userId, null, "housing", CategoryColor.Blue, CategoryIcon.Home);
-        var food = new ExpenseCategory(userId, null, "food", CategoryColor.Orange, CategoryIcon.ShoppingBag);
+        var housing = new ExpenseCategory(userId, null, "housing", CategoryColor.Blue, CategoryIcon.Home, DateTime.UtcNow);
+        var food = new ExpenseCategory(userId, null, "food", CategoryColor.Orange, CategoryIcon.ShoppingBag, DateTime.UtcNow);
         context.ExpenseCategories.AddRange(housing, food);
         await context.SaveChangesAsync();
         housingId = housing.Id;
@@ -48,9 +48,9 @@ public sealed class ExpenseRepositorySummaryTests : IAsyncLifetime
     public async Task GetMonthSummary_TotalsPercentAndNegativeAvailable()
     {
         context.SalaryRecords.Add(new SalaryRecord(userId, 2024, 5, 3000m, null,
-            [("VR", SalaryItemType.Benefit, 200m), ("INSS", SalaryItemType.Deduction, 400m)]));
-        context.Expenses.Add(new Expense(userId, housingId, "Rent", ExpenseType.Fixed, 2000m, 2024, 5, 5, true, null, null));
-        context.Expenses.Add(new Expense(userId, foodId, "Food", ExpenseType.Variable, 1250.125m, 2024, 5, 10, false, null, null));
+            [("VR", SalaryItemType.Benefit, 200m), ("INSS", SalaryItemType.Deduction, 400m)], DateTime.UtcNow));
+        context.Expenses.Add(new Expense(userId, housingId, "Rent", ExpenseType.Fixed, 2000m, 2024, 5, 5, true, null, null, DateTime.UtcNow));
+        context.Expenses.Add(new Expense(userId, foodId, "Food", ExpenseType.Variable, 1250.125m, 2024, 5, 10, false, null, null, DateTime.UtcNow));
         await context.SaveChangesAsync();
 
         var summary = await repository.GetMonthSummaryAsync(userId, 2024, 5);
@@ -76,7 +76,7 @@ public sealed class ExpenseRepositorySummaryTests : IAsyncLifetime
     [Fact]
     public async Task GetMonthSummary_WithoutSalary_OmitsSalaryFields()
     {
-        context.Expenses.Add(new Expense(userId, foodId, "Snack", ExpenseType.Variable, 40m, 2024, 6, null, false, null, null));
+        context.Expenses.Add(new Expense(userId, foodId, "Snack", ExpenseType.Variable, 40m, 2024, 6, null, false, null, null, DateTime.UtcNow));
         await context.SaveChangesAsync();
 
         var summary = await repository.GetMonthSummaryAsync(userId, 2024, 6);
@@ -91,8 +91,8 @@ public sealed class ExpenseRepositorySummaryTests : IAsyncLifetime
     [Fact]
     public async Task GetMonthSummary_PercentUsesBankersRounding()
     {
-        context.Expenses.Add(new Expense(userId, housingId, "A", ExpenseType.Fixed, 1.235m, 2024, 7, null, true, null, null));
-        context.Expenses.Add(new Expense(userId, foodId, "B", ExpenseType.Variable, 1.245m, 2024, 7, null, false, null, null));
+        context.Expenses.Add(new Expense(userId, housingId, "A", ExpenseType.Fixed, 1.235m, 2024, 7, null, true, null, null, DateTime.UtcNow));
+        context.Expenses.Add(new Expense(userId, foodId, "B", ExpenseType.Variable, 1.245m, 2024, 7, null, false, null, null, DateTime.UtcNow));
         await context.SaveChangesAsync();
 
         var summary = await repository.GetMonthSummaryAsync(userId, 2024, 7);

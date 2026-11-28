@@ -19,7 +19,7 @@ public sealed class GetSalaryQueryHandlerTests
         var owner = Guid.NewGuid();
         var current = Guid.NewGuid();
         currentUser.GetUserId().Returns(current);
-        var record = new SalaryRecord(owner, 2024, 1, 1000m, null, [("A", SalaryItemType.Benefit, 10m)]);
+        var record = new SalaryRecord(owner, 2024, 1, 1000m, null, [("A", SalaryItemType.Benefit, 10m)], DateTime.UtcNow);
         repository.GetByIdAsync(record.Id, Arg.Any<CancellationToken>()).Returns(record);
         var handler = new GetSalaryQueryHandler(repository, currentUser);
 
@@ -31,7 +31,7 @@ public sealed class GetSalaryQueryHandlerTests
     {
         var userId = Guid.NewGuid();
         currentUser.GetUserId().Returns(userId);
-        var record = new SalaryRecord(userId, 2024, 1, 1000m, null, [("A", SalaryItemType.Benefit, 10m)]);
+        var record = new SalaryRecord(userId, 2024, 1, 1000m, null, [("A", SalaryItemType.Benefit, 10m)], DateTime.UtcNow);
         repository.GetByIdAsync(record.Id, Arg.Any<CancellationToken>()).Returns(record);
         var handler = new GetSalaryQueryHandler(repository, currentUser);
 

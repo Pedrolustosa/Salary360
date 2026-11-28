@@ -3,7 +3,7 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
-import { Subject, catchError, debounceTime, map, merge, of, startWith, switchMap, tap } from 'rxjs';
+import { Subject, Subscription, catchError, debounceTime, map, merge, of, startWith, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Permission } from '../../../core/auth/enums/permission.enum';
 import { formatMoney } from '../../../core/format/money';
@@ -64,6 +64,7 @@ export class AllocationsPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly reload$ = new Subject<void>();
   private readonly goalsReload$ = new Subject<void>();
+  private rowSubscriptions = new Subscription();
 
   protected readonly StatTone = StatTone;
   protected readonly AllocationLineType = AllocationLineType;
@@ -131,6 +132,8 @@ export class AllocationsPage {
   });
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.rowSubscriptions.unsubscribe());
+
     merge(toObservable(this.competence), this.reload$)
       .pipe(
         debounceTime(150),
@@ -314,6 +317,7 @@ export class AllocationsPage {
 
   private populate(allocation: SalaryAllocation | null): void {
     this.allocation.set(allocation);
+    this.resetRowSubscriptions();
     this.form.controls.reserve.clear({ emitEvent: false });
     this.form.controls.investment.clear({ emitEvent: false });
 
@@ -333,6 +337,11 @@ export class AllocationsPage {
     this.error.set(false);
   }
 
+  private resetRowSubscriptions(): void {
+    this.rowSubscriptions.unsubscribe();
+    this.rowSubscriptions = new Subscription();
+  }
+
   private createRow(name: string, amount: number | null, goalId: string, goalName: string | null): AllocationLineGroup {
     const group: AllocationLineGroup = this.fb.group({
       name: this.fb.control(name, { nonNullable: true, validators: [Validators.required, Validators.maxLength(MAX_NAME)] }),
@@ -341,16 +350,18 @@ export class AllocationsPage {
       goalName: this.fb.control<string | null>(goalName),
     });
 
-    group.controls.goalId.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((id) => {
-      if (!id) {
-        group.controls.goalName.setValue(null, { emitEvent: false });
-        return;
-      }
-      const goal = this.activeGoals().find((item) => item.id === id);
-      const name = goal?.name ?? this.linkedGoals().find((line) => line.goalId === id)?.goalName ?? null;
-      group.controls.goalName.setValue(name, { emitEvent: false });
-      if (name && !group.controls.name.value.trim()) group.controls.name.setValue(name);
-    });
+    this.rowSubscriptions.add(
+      group.controls.goalId.valueChanges.subscribe((id) => {
+        if (!id) {
+          group.controls.goalName.setValue(null, { emitEvent: false });
+          return;
+        }
+        const goal = this.activeGoals().find((item) => item.id === id);
+        const resolvedName = goal?.name ?? this.linkedGoals().find((line) => line.goalId === id)?.goalName ?? null;
+        group.controls.goalName.setValue(resolvedName, { emitEvent: false });
+        if (resolvedName && !group.controls.name.value.trim()) group.controls.name.setValue(resolvedName);
+      }),
+    );
 
     return group;
   }

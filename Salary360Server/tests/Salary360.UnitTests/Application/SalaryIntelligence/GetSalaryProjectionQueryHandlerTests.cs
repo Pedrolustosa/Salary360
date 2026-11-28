@@ -42,7 +42,7 @@ public sealed class GetSalaryProjectionQueryHandlerTests
     public async Task HandleAsync_FewerThanSixRecords_HasEnoughDataFalse()
     {
         var records = Enumerable.Range(1, 5)
-            .Select(month => new SalaryRecord(userId, 2024, month, 5000m, null, []))
+            .Select(month => new SalaryRecord(userId, 2024, month, 5000m, null, [], DateTime.UtcNow))
             .ToList();
         repository.ListByPeriodAsync(
                 userId, 2024, 1, 2024, 5, Arg.Any<CancellationToken>())
@@ -60,7 +60,7 @@ public sealed class GetSalaryProjectionQueryHandlerTests
     public async Task HandleAsync_IpcaUnavailable_PassesNullIndices()
     {
         var records = Enumerable.Range(1, 6)
-            .Select(month => new SalaryRecord(userId, 2024, month, 5000m + month * 100m, null, []))
+            .Select(month => new SalaryRecord(userId, 2024, month, 5000m + month * 100m, null, [], DateTime.UtcNow))
             .ToList();
         repository.ListByPeriodAsync(
                 userId, 2024, 1, 2024, 6, Arg.Any<CancellationToken>())

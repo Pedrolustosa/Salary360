@@ -191,5 +191,5 @@ public sealed class PurchasingPowerCalculatorTests
         int month,
         decimal gross,
         IEnumerable<(string Name, SalaryItemType Type, decimal Amount)> items)
-        => new(userId, year, month, gross, null, items);
+        => new(userId, year, month, gross, null, items, DateTime.UtcNow);
 }

@@ -12,12 +12,14 @@ public sealed class CopyAllocationCommandHandler(
     ISalaryAllocationRepository allocationRepository,
     IGoalRepository goalRepository,
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser) : ICommandHandler<CopyAllocationCommand, CopyAllocationResultDto>
+    ICurrentUser currentUser,
+    TimeProvider time) : ICommandHandler<CopyAllocationCommand, CopyAllocationResultDto>
 {
     public async Task<CopyAllocationResultDto> HandleAsync(
         CopyAllocationCommand request, CancellationToken cancellationToken = default)
     {
         var userId = currentUser.GetUserId();
+        var now = time.GetUtcNow().UtcDateTime;
         var source = await allocationRepository.GetByCompetenceAsync(
             userId, request.FromYear, request.FromMonth, cancellationToken)
             ?? throw new NotFoundException(
@@ -48,12 +50,12 @@ public sealed class CopyAllocationCommandHandler(
 
         if (target is null)
         {
-            target = new SalaryAllocation(userId, request.ToYear, request.ToMonth, lines);
+            target = new SalaryAllocation(userId, request.ToYear, request.ToMonth, lines, now);
             allocationRepository.Add(target);
         }
         else
         {
-            target.Update(request.ToYear, request.ToMonth, lines);
+            target.Update(request.ToYear, request.ToMonth, lines, now);
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

@@ -17,7 +17,7 @@ describe('AllocationsPage', () => {
   const auth = { hasPermission: vi.fn(() => true) };
   const toastr = { success: vi.fn(), warning: vi.fn() };
 
-  type Internals = {
+  interface Internals {
     addLine(type: AllocationLineType): void;
     form: {
       controls: {
@@ -33,7 +33,7 @@ describe('AllocationsPage', () => {
     };
     rows(type: AllocationLineType): unknown[];
     hasInvalidLink(row: unknown): boolean;
-  };
+  }
 
   function internals(): Internals {
     return fixture.componentInstance as unknown as Internals;

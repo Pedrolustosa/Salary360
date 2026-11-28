@@ -20,6 +20,7 @@ public sealed class CreateExpenseCommandHandler(
         CreateExpenseCommand request, CancellationToken cancellationToken = default)
     {
         var userId = currentUser.GetUserId();
+        var now = time.GetUtcNow().UtcDateTime;
         var category = await categoryRepository.GetByIdAsync(request.CategoryId, cancellationToken);
         if (category is null || category.UserId != userId)
             throw new NotFoundException("ExpenseCategory", request.CategoryId, "category_not_found");
@@ -53,7 +54,8 @@ public sealed class CreateExpenseCommandHandler(
                 offset == 0 && request.IsPaid,
                 request.Notes,
                 seriesId,
-                offset == 0 && request.IsPaid ? time.GetUtcNow().UtcDateTime : null);
+                now,
+                offset == 0 && request.IsPaid ? now : null);
 
             created.Add(expense);
 }

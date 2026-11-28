@@ -49,7 +49,7 @@ export class SegmentedControl implements ControlValueAccessor {
     const options = this.options();
     if (options.length === 0) return;
     const index = options.findIndex((option) => option.value === this.value());
-    let next = index;
+    let next: number;
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
       event.preventDefault();
       next = index < 0 ? 0 : (index + 1) % options.length;

@@ -10,7 +10,7 @@ public sealed class ExpenseCategoryTests
     public void Create_CustomWithoutName_ThrowsRequired()
     {
         var exception = Assert.Throws<DomainException>(() =>
-            new ExpenseCategory(Guid.NewGuid(), null, null, CategoryColor.Blue, CategoryIcon.Home));
+            new ExpenseCategory(Guid.NewGuid(), null, null, CategoryColor.Blue, CategoryIcon.Home, DateTime.UtcNow));
 
         Assert.Equal("required", exception.Code);
     }
@@ -24,7 +24,7 @@ public sealed class ExpenseCategoryTests
                 new string('A', ExpenseCategory.MaxNameLength + 1),
                 null,
                 CategoryColor.Blue,
-                CategoryIcon.Home));
+                CategoryIcon.Home, DateTime.UtcNow));
 
         Assert.Equal("max_length", exception.Code);
     }
@@ -37,9 +37,9 @@ public sealed class ExpenseCategoryTests
             null,
             "housing",
             CategoryColor.Blue,
-            CategoryIcon.Home);
+            CategoryIcon.Home, DateTime.UtcNow);
 
-        category.Update("Moradia", CategoryColor.Teal, CategoryIcon.Home);
+        category.Update("Moradia", CategoryColor.Teal, CategoryIcon.Home, DateTime.UtcNow);
 
         Assert.Equal("Moradia", category.Name);
         Assert.Equal("housing", category.SystemKey);
@@ -54,9 +54,9 @@ public sealed class ExpenseCategoryTests
             "Custom Housing",
             "housing",
             CategoryColor.Blue,
-            CategoryIcon.Home);
+            CategoryIcon.Home, DateTime.UtcNow);
 
-        category.Update(null, CategoryColor.Blue, CategoryIcon.Home);
+        category.Update(null, CategoryColor.Blue, CategoryIcon.Home, DateTime.UtcNow);
 
         Assert.Null(category.Name);
     }

@@ -120,6 +120,7 @@ public sealed class GoalsSampleDataSeeder(
         if (allocations.Count == 0)
             return;
 
+        var now = timeProvider.GetUtcNow().UtcDateTime;
         for (var index = 0; index < allocations.Count; index++)
         {
             var allocation = allocations[index];
@@ -152,7 +153,7 @@ public sealed class GoalsSampleDataSeeder(
                 ];
             }
 
-            allocation.Update(allocation.Year, allocation.Month, lines);
+            allocation.Update(allocation.Year, allocation.Month, lines, now);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);

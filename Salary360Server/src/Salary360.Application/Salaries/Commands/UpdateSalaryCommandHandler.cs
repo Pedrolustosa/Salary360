@@ -10,7 +10,8 @@ namespace Salary360.Application.Salaries.Commands;
 public sealed class UpdateSalaryCommandHandler(
     ISalaryRecordRepository repository,
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser) : ICommandHandler<UpdateSalaryCommand, SalaryRecordDto>
+    ICurrentUser currentUser,
+    TimeProvider time) : ICommandHandler<UpdateSalaryCommand, SalaryRecordDto>
 {
     public async Task<SalaryRecordDto> HandleAsync(
         UpdateSalaryCommand request, CancellationToken cancellationToken = default)
@@ -28,7 +29,8 @@ public sealed class UpdateSalaryCommandHandler(
             request.Month,
             request.GrossAmount,
             request.Notes,
-            request.Items.Select(item => (item.Name.Trim(), item.Type, item.Amount)));
+            request.Items.Select(item => (item.Name.Trim(), item.Type, item.Amount)),
+            time.GetUtcNow().UtcDateTime);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return record.ToDto();

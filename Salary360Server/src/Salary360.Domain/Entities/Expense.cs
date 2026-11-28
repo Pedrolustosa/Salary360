@@ -27,13 +27,14 @@ public sealed class Expense : AggregateRoot
         bool isPaid,
         string? notes,
         Guid? seriesId,
+        DateTime createdAtUtc,
         DateTime? paidAtUtc = null)
     {
         UserId = userId;
         CategoryId = categoryId;
         SeriesId = seriesId;
-        CreatedAtUtc = DateTime.UtcNow;
-        Apply(name, type, amount, year, month, dueDay, isPaid, notes, paidAtUtc);
+        CreatedAtUtc = createdAtUtc;
+        Apply(name, type, amount, year, month, dueDay, isPaid, notes, createdAtUtc, paidAtUtc);
     }
 
     public Guid UserId { get; private set; }
@@ -74,10 +75,11 @@ public sealed class Expense : AggregateRoot
         int? dueDay,
         bool isPaid,
         string? notes,
+        DateTime updatedAtUtc,
         DateTime? paidAtUtc = null)
     {
         CategoryId = categoryId;
-        Apply(name, type, amount, year, month, dueDay, isPaid, notes, paidAtUtc);
+        Apply(name, type, amount, year, month, dueDay, isPaid, notes, updatedAtUtc, paidAtUtc);
     }
 
     public void UpdateWithoutCompetence(
@@ -88,23 +90,24 @@ public sealed class Expense : AggregateRoot
         int? dueDay,
         bool isPaid,
         string? notes,
+        DateTime updatedAtUtc,
         DateTime? paidAtUtc = null)
     {
         CategoryId = categoryId;
-        Apply(name, type, amount, Year, Month, dueDay, isPaid, notes, paidAtUtc);
+        Apply(name, type, amount, Year, Month, dueDay, isPaid, notes, updatedAtUtc, paidAtUtc);
     }
 
-    public void SetPaid(bool isPaid, DateTime? paidAtUtc = null)
+    public void SetPaid(bool isPaid, DateTime updatedAtUtc, DateTime? paidAtUtc = null)
     {
         IsPaid = isPaid;
-        PaidAtUtc = isPaid ? paidAtUtc ?? DateTime.UtcNow : null;
-        UpdatedAtUtc = DateTime.UtcNow;
+        PaidAtUtc = isPaid ? paidAtUtc ?? updatedAtUtc : null;
+        UpdatedAtUtc = updatedAtUtc;
     }
 
-    public void ReassignCategory(Guid categoryId)
+    public void ReassignCategory(Guid categoryId, DateTime updatedAtUtc)
     {
         CategoryId = categoryId;
-        UpdatedAtUtc = DateTime.UtcNow;
+        UpdatedAtUtc = updatedAtUtc;
     }
 
     public static int ResolveDueDay(int year, int month, int? dueDay)
@@ -125,6 +128,7 @@ public sealed class Expense : AggregateRoot
         int? dueDay,
         bool isPaid,
         string? notes,
+        DateTime updatedAtUtc,
         DateTime? paidAtUtc)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -163,8 +167,8 @@ public sealed class Expense : AggregateRoot
         Month = month;
         DueDay = dueDay;
         IsPaid = isPaid;
-        PaidAtUtc = isPaid ? paidAtUtc ?? DateTime.UtcNow : null;
+        PaidAtUtc = isPaid ? paidAtUtc ?? updatedAtUtc : null;
         Notes = trimmedNotes;
-        UpdatedAtUtc = DateTime.UtcNow;
+        UpdatedAtUtc = updatedAtUtc;
     }
 }

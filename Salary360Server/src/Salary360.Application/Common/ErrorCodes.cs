@@ -15,4 +15,5 @@ public static class ErrorCodes
     public const string TooManyRequests = "too_many_requests";
     public const string InternalError = "internal_error";
     public const string MalformedRequest = "malformed_request";
+    public const string EmailDeliveryFailed = "email_delivery_failed";
 }

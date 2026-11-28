@@ -3,7 +3,8 @@
   "version": 1,
   "cli": {
     "packageManager": "npm",
-    "analytics": "556a9aa8-2e9a-42bd-8f2a-d69efe55a519"
+    "analytics": "556a9aa8-2e9a-42bd-8f2a-d69efe55a519",
+    "schematicCollections": ["angular-eslint"]
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -34,10 +35,7 @@
                 "output": "/flags"
               }
             ],
-            "styles": [
-              "node_modules/ngx-toastr/toastr.css",
-              "src/styles.css"
-            ]
+            "styles": ["node_modules/ngx-toastr/toastr.css", "src/styles.css"]
           },
           "configurations": {
             "production": {
@@ -83,6 +81,12 @@
         },
         "test": {
           "builder": "@angular/build:unit-test"
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
+          }
         }
       }
     }

@@ -5,7 +5,7 @@ using Salary360.Domain.Enums;
 
 namespace Salary360.Infrastructure.Persistence;
 
-public sealed class SalaryAllocationRepository(AppDbContext context) : ISalaryAllocationRepository
+public sealed class SalaryAllocationRepository(AppDbContext context, TimeProvider time) : ISalaryAllocationRepository
 {
     public Task<SalaryAllocation?> GetByCompetenceAsync(
         Guid userId, int year, int month, CancellationToken cancellationToken = default)
@@ -28,9 +28,10 @@ public sealed class SalaryAllocationRepository(AppDbContext context) : ISalaryAl
             .Where(allocation => allocation.Lines.Any(line => line.GoalId == goalId))
             .ToListAsync(cancellationToken);
 
+        var now = time.GetUtcNow().UtcDateTime;
         var count = 0;
         foreach (var allocation in allocations)
-            count += allocation.ClearGoalLinks(goalId);
+            count += allocation.ClearGoalLinks(goalId, now);
 
         return count;
     }
