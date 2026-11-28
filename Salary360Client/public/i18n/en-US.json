@@ -14,7 +14,8 @@
     "salaryIntelligence": "Salary intelligence",
     "expenses": "Expenses",
     "allocations": "Allocation",
-    "goals": "Goals"
+    "goals": "Goals",
+    "financing": "Financing"
   },
   "auth": {
     "loginSubtitle": "Every paycheck with a purpose.",
@@ -83,7 +84,16 @@
     "contributionDeleted": "Transaction deleted successfully.",
     "allocationSaved": "Allocation saved successfully.",
     "allocationCopied": "{{count}} lines copied from the previous month.",
-    "allocationLinksDropped": "{{count}} goal link(s) were removed because they were not valid."
+    "allocationLinksDropped": "{{count}} goal link(s) were removed because they were not valid.",
+    "financingPlanCreated": "Financing plan created successfully.",
+    "financingPlanUpdated": "Financing plan updated successfully.",
+    "financingPlanDeleted": "Financing plan deleted successfully.",
+    "financingProposalCreated": "Proposal added successfully.",
+    "financingProposalUpdated": "Proposal updated successfully.",
+    "financingProposalDeleted": "Proposal deleted successfully.",
+    "financingContracted": "Financing contracted successfully.",
+    "financingContractCancelled": "Contract cancelled. The plan is back in planning.",
+    "financingExtraAdded": "Extra amortization registered successfully."
   },
   "errors": {
     "network": "Could not reach the server.",
@@ -142,7 +152,28 @@
       "link_requires_reserve": "Only reserve lines can be linked to a goal.",
       "invalid_color": "Invalid color.",
       "invalid_icon": "Invalid icon.",
-      "too_many_lines": "Maximum of 50 lines per allocation."
+      "too_many_lines": "Maximum of 50 lines per allocation.",
+      "plan_not_found": "Financing plan not found.",
+      "proposal_not_found": "Proposal not found.",
+      "plan_not_contracted": "The plan must be contracted.",
+      "proposal_required": "Add at least one proposal.",
+      "down_payment_exceeds_value": "Down payment cannot be greater than or equal to the asset value.",
+      "invalid_asset_type": "Invalid asset type.",
+      "invalid_term": "Invalid term.",
+      "term_exceeds_limit": "Term exceeds the asset type limit.",
+      "invalid_system": "Invalid amortization system.",
+      "invalid_rate_kind": "Invalid rate kind.",
+      "rate_out_of_range": "Rate is out of the allowed range.",
+      "too_many_costs": "Cost limit reached.",
+      "must_be_non_negative": "Enter a value greater than or equal to zero.",
+      "invalid_extra_effect": "Invalid amortization effect.",
+      "extra_in_future": "Extra amortization cannot be in the future.",
+      "extra_outside_term": "Extra amortization is outside the financing term.",
+      "extra_exceeds_balance": "Extra amortization exceeds the outstanding balance.",
+      "invalid_scenario_range": "Invalid down payment scenario range.",
+      "too_many_scenario_points": "Too many down payment scenario points.",
+      "invalid_page": "Invalid page.",
+      "invalid_page_size": "Invalid page size."
     },
     "fields": {
       "required": "This field is required.",
@@ -183,7 +214,19 @@
       "goal_archived": "The goal is archived.",
       "goal_not_linkable": "This goal cannot be linked.",
       "link_requires_reserve": "Only reserve lines can be linked to a goal.",
-      "too_many_lines": "Maximum of 50 lines per allocation."
+      "too_many_lines": "Maximum of 50 lines per allocation.",
+      "invalid_asset_type": "Invalid asset type.",
+      "must_be_non_negative": "Enter a value greater than or equal to zero.",
+      "down_payment_exceeds_value": "Down payment must be less than the asset value.",
+      "invalid_term": "Invalid term.",
+      "term_exceeds_limit": "Term exceeds the limit for this asset type.",
+      "invalid_system": "Invalid amortization system.",
+      "invalid_rate_kind": "Invalid rate kind.",
+      "rate_out_of_range": "Rate is outside the allowed range.",
+      "too_many_costs": "Too many costs in the proposal.",
+      "too_many_extras": "Too many extra amortizations.",
+      "invalid_extra_effect": "Invalid amortization effect.",
+      "extra_outside_term": "Extra amortization is outside the term."
     }
   },
   "home": {
@@ -523,7 +566,10 @@
     "goalName": "E.g.: Trip to Japan",
     "goalNotes": "E.g.: Savings for the tickets",
     "contributionNote": "E.g.: Work bonus",
-    "allocationLine": "E.g.: Emergency fund"
+    "allocationLine": "E.g.: Emergency fund",
+    "financingPlanName": "E.g.: Downtown apartment",
+    "financingNotes": "E.g.: Bank X proposal",
+    "financingInstitution": "E.g.: Bank XYZ"
   },
   "date": {
     "placeholderDmy": "dd/mm/yyyy",
@@ -791,6 +837,241 @@
     "states": {
       "error": "Could not load the allocation.",
       "retry": "Try again"
+    }
+  },
+  "shared": {
+    "amountPercent": {
+      "amount": "$",
+      "percent": "%",
+      "mode": "Amount mode"
+    },
+    "duration": {
+      "months": "Months",
+      "years": "Years",
+      "mode": "Term unit"
+    },
+    "rate": {
+      "monthly": "Monthly",
+      "annual": "Annual",
+      "kind": "Rate kind"
+    }
+  },
+  "financing": {
+    "title": "Financing",
+    "subtitle": "Simulate and compare property and vehicle loan proposals.",
+    "empty": "Create a plan or run a simulation to get started.",
+    "openSimulator": "Open simulator",
+    "back": "Back",
+    "simulator": {
+      "title": "Financing simulator",
+      "subtitle": "Compare SAC and Price, costs, and the impact of extra amortizations.",
+      "saveAsPlan": "Save as plan"
+    },
+    "form": {
+      "assetType": "Asset type",
+      "assetValue": "Asset value",
+      "downPayment": "Down payment",
+      "term": "Term",
+      "rate": "Interest rate",
+      "modality": "System",
+      "insurance": "Insurance (% / month)",
+      "monthlyFee": "Monthly fee",
+      "firstInstallment": "First installment",
+      "costs": "Costs",
+      "addCost": "Add cost",
+      "costName": "Cost name",
+      "financed": "Financed",
+      "countsTowardCet": "Counts toward CET",
+      "extras": "Extra amortizations",
+      "addExtra": "Add extra",
+      "effect": "Amortization effect",
+      "name": "Plan name",
+      "notes": "Notes",
+      "downPaymentGoal": "Down payment goal",
+      "noGoal": "No linked goal",
+      "createPlanTitle": "New financing plan",
+      "editPlanTitle": "Edit plan",
+      "savePlan": "Save plan"
+    },
+    "assetType": {
+      "Property": "Property",
+      "Vehicle": "Vehicle",
+      "Other": "Other"
+    },
+    "system": {
+      "Sac": "SAC",
+      "Price": "Price"
+    },
+    "modality": {
+      "compare": "Compare"
+    },
+    "effect": {
+      "ReduceTerm": "Reduce term",
+      "ReduceInstallment": "Reduce installment"
+    },
+    "suggestedCosts": {
+      "itbi": "Transfer tax",
+      "registry": "Registry",
+      "appraisal": "Appraisal",
+      "insurance_fee": "Insurance fee",
+      "iof": "IOF",
+      "registration_fee": "Registration fee",
+      "lien": "Lien / security interest"
+    },
+    "results": {
+      "firstInstallment": "First installment",
+      "lastInstallment": "Last installment",
+      "totalInterest": "Total interest",
+      "totalPaid": "Total paid",
+      "cetMonthly": "Monthly CET",
+      "cetAnnual": "Annual CET",
+      "cetNote": "Estimate; may differ from the official CET.",
+      "cheaperBadge": "Lowest total cost",
+      "financedAmount": "Financed amount",
+      "upfrontCosts": "Upfront costs",
+      "interestSaved": "Interest saved: {{amount}}",
+      "paidInstallmentsNote": "Installments up to the current month will be treated as paid after contracting."
+    },
+    "incomeCommitment": {
+      "title": "Income commitment",
+      "netSalary": "Net salary",
+      "firstInstallment": "First installment",
+      "commitment": "Commitment",
+      "limit": "Recommended limit",
+      "exceeds": "The first installment exceeds the recommended income limit."
+    },
+    "insights": {
+      "title": "Insights",
+      "sac_cheaper_total": "SAC has the lower total cost (difference of {{difference}}).",
+      "price_cheaper_total": "Price has the lower total cost (difference of {{difference}}).",
+      "price_lower_first_installment": "Price starts with a lower installment (difference of {{difference}}).",
+      "sac_crossover_month": "The SAC installment becomes lower from month {{month}}.",
+      "installment_above_limit": "The installment commits {{percent}}% of income, above the {{limit}}% limit.",
+      "extra_saves_interest": "Extra amortizations save about {{amount}} in interest.",
+      "down_payment_gap": "Your down payment is {{percent}}%. Around {{suggested}}% often improves terms.",
+      "best_proposal_by_cet": "Best proposal by CET: {{institution}} ({{cetAnnual}} p.a.).",
+      "proposals_not_comparable": "Proposals are not directly comparable (different term or financed amount).",
+      "cet_spread": "CET spread between best and worst proposal: {{difference}}."
+    },
+    "charts": {
+      "title": "Simulation charts",
+      "balance": "Outstanding balance",
+      "installment": "Installments",
+      "baseline": "without extras"
+    },
+    "states": {
+      "error": "Could not simulate financing.",
+      "retry": "Try again",
+      "emptySimulator": "Enter value, term, and rate to see the simulation.",
+      "errorList": "Could not load financing plans.",
+      "notFound": "Financing plan not found."
+    },
+    "newPlan": "New plan",
+    "edit": "Edit",
+    "delete": "Delete",
+    "openPlan": "Open plan",
+    "discard": "Discard",
+    "unsavedTitle": "Unsaved changes",
+    "unsavedMessage": "There are unsaved changes. Discard them?",
+    "deleteTitle": "Delete plan",
+    "deleteMessage": "Are you sure you want to delete this plan? This action cannot be undone.",
+    "status": {
+      "Planning": "Planning",
+      "Contracted": "Contracted"
+    },
+    "stats": {
+      "outstanding": "Outstanding balance",
+      "nextInstallments": "This month installments",
+      "percentOfNet": "% of net salary",
+      "planning": "Plans in review",
+      "ofNet": "of {{amount}} net"
+    },
+    "tabs": {
+      "label": "Plan tabs",
+      "proposals": "Proposals",
+      "comparison": "Comparison",
+      "schedule": "Schedule",
+      "tracking": "Tracking"
+    },
+    "proposals": {
+      "subtitle": "Compare institutions and modalities side by side.",
+      "add": "Add proposal",
+      "empty": "No proposals yet.",
+      "count": "Proposals",
+      "institution": "Institution",
+      "createTitle": "New proposal",
+      "editTitle": "Edit proposal",
+      "save": "Save proposal",
+      "copyCosts": "Copy costs from previous proposal",
+      "deleteTitle": "Delete proposal",
+      "deleteMessage": "Are you sure you want to delete this proposal?"
+    },
+    "comparison": {
+      "empty": "Add proposals to compare CET and total cost.",
+      "sortCet": "By CET",
+      "sortTotalCost": "By total cost",
+      "sortLabel": "Sort comparison",
+      "totalCost": "Total cost",
+      "cetDiff": "CET difference: {{value}}",
+      "costDiff": "Cost difference: {{value}}",
+      "scenarios": "Down payment scenarios",
+      "scenariosHint": "See how down payment affects installment and financed amount.",
+      "minPercent": "Min %",
+      "maxPercent": "Max %",
+      "stepPercent": "Step %",
+      "apply": "Apply"
+    },
+    "funding": {
+      "title": "Down payment and goal",
+      "noGoal": "No goal linked to this down payment.",
+      "goal": "Goal",
+      "saved": "Saved",
+      "gap": "Gap",
+      "paceOk": "Pace covers the deadline",
+      "paceShort": "Pace is insufficient for the deadline"
+    },
+    "schedule": {
+      "allYears": "All years",
+      "yearFilter": "Filter by year",
+      "pageOf": "Page {{page}} of {{total}}",
+      "empty": "No installments in the schedule.",
+      "competence": "Competence",
+      "installment": "Installment",
+      "interest": "Interest",
+      "amortization": "Amortization",
+      "insurance": "Insurance",
+      "fee": "Fee",
+      "extra": "Extra",
+      "balance": "Balance",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "tracking": {
+      "paidByDateNotice": "Installments up to the current month are treated as paid.",
+      "progress": "Financing progress",
+      "paid": "Paid installments",
+      "remaining": "Remaining installments",
+      "nextInstallment": "Next installment",
+      "remainingInterest": "Remaining interest",
+      "estimatedEnd": "Estimated end",
+      "extrasSaved": "Interest saved with extras",
+      "registerExtra": "Register extra",
+      "saveExtra": "Save extra",
+      "syncExpenses": "Sync expenses",
+      "syncResult": "{{created}} created, {{updated}} updated, {{ignored}} ignored."
+    },
+    "contract": {
+      "action": "Contract",
+      "cancel": "Cancel contract",
+      "title": "Contract financing",
+      "proposal": "Proposal",
+      "confirm": "Confirm contract",
+      "cancelTitle": "Cancel contract",
+      "cancelMessage": "The plan will return to Planning. Synced expenses will not be removed automatically."
+    },
+    "badges": {
+      "bestCet": "Best CET",
+      "bestTotalCost": "Best total cost"
     }
   }
 }

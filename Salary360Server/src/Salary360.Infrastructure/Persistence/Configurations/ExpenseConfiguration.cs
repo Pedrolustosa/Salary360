@@ -13,6 +13,7 @@ public sealed class ExpenseConfiguration : IEntityTypeConfiguration<Expense>
         builder.HasIndex(expense => new { expense.UserId, expense.Year, expense.Month });
         builder.HasIndex(expense => new { expense.UserId, expense.CategoryId });
         builder.HasIndex(expense => expense.SeriesId);
+        builder.HasIndex(expense => new { expense.FinancingPlanId, expense.InstallmentNumber });
 
         builder.Property(expense => expense.Name).HasMaxLength(Expense.MaxNameLength).IsRequired();
         builder.Property(expense => expense.Type).HasConversion<string>().HasMaxLength(32).IsRequired();
@@ -27,5 +28,10 @@ public sealed class ExpenseConfiguration : IEntityTypeConfiguration<Expense>
             .HasForeignKey(expense => expense.CategoryId)
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired();
+
+        builder.HasOne<FinancingPlan>()
+            .WithMany()
+            .HasForeignKey(expense => expense.FinancingPlanId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

@@ -1,0 +1,97 @@
+<app-modal
+  [open]="open()"
+  [title]="title()"
+  [dirty]="form.dirty"
+  [confirmClose]="confirmClose"
+  maxWidthClass="max-w-xl"
+  (cancelled)="cancel()"
+>
+  @if (loading()) {
+    <p class="py-8 text-center text-sm text-slate-500">{{ 'common.loading' | translate }}</p>
+  } @else {
+    <form class="space-y-4" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="field-label required" for="planName">{{ 'financing.form.name' | translate }}</label>
+          <input
+            id="planName"
+            class="field"
+            type="text"
+            formControlName="name"
+            [attr.maxlength]="MaxName"
+            [placeholder]="'placeholders.financingPlanName' | translate"
+          />
+          <app-field-error [control]="form.controls.name" />
+          @if (form.controls.name.touched && form.controls.name.hasError('required') && !form.controls.name.hasError('serverError')) {
+            <p class="field-error">{{ 'validation.required' | translate }}</p>
+          }
+        </div>
+        <div>
+          <label class="field-label required" for="planAssetType">{{ 'financing.form.assetType' | translate }}</label>
+          <app-select inputId="planAssetType" formControlName="assetType" [options]="assetTypeOptions()" />
+          <app-field-error [control]="form.controls.assetType" />
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="field-label required" for="planAssetValue">{{ 'financing.form.assetValue' | translate }}</label>
+          <app-money-input
+            inputId="planAssetValue"
+            formControlName="assetValue"
+            [placeholder]="'placeholders.money' | translate"
+          />
+          <app-field-error [control]="form.controls.assetValue" />
+        </div>
+        <div>
+          <label class="field-label" for="planDownPayment">{{ 'financing.form.downPayment' | translate }}</label>
+          <app-amount-percent-input
+            inputId="planDownPayment"
+            formControlName="downPayment"
+            [baseValue]="assetValueBase()"
+            [placeholder]="'placeholders.money' | translate"
+          />
+          <app-field-error [control]="form.controls.downPayment" />
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="field-label required" for="planTerm">{{ 'financing.form.term' | translate }}</label>
+          <app-duration-input inputId="planTerm" formControlName="termMonths" />
+          <app-field-error [control]="form.controls.termMonths" />
+        </div>
+        <div>
+          <label class="field-label" for="planGoal">{{ 'financing.form.downPaymentGoal' | translate }}<span class="field-optional">{{ 'common.optional' | translate }}</span></label>
+          <app-select inputId="planGoal" formControlName="downPaymentGoalId" [options]="goalOptions()" [searchable]="true" />
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="planNotes">{{ 'financing.form.notes' | translate }}<span class="field-optional">{{ 'common.optional' | translate }}</span></label>
+        <textarea
+          id="planNotes"
+          class="field min-h-16"
+          formControlName="notes"
+          [attr.maxlength]="MaxNotes"
+          [placeholder]="'placeholders.financingNotes' | translate"
+        ></textarea>
+        <app-field-error [control]="form.controls.notes" />
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" class="btn-secondary" (click)="cancel()">{{ 'common.cancel' | translate }}</button>
+        <button type="submit" class="btn-primary" [disabled]="saving()">{{ 'financing.form.savePlan' | translate }}</button>
+      </div>
+    </form>
+  }
+</app-modal>
+
+<app-confirm-dialog
+  [open]="discardOpen()"
+  [title]="'financing.unsavedTitle' | translate"
+  [message]="'financing.unsavedMessage' | translate"
+  [confirmLabel]="'financing.discard' | translate"
+  (confirmed)="discardConfirmed()"
+  (cancelled)="discardCancelled()"
+/>

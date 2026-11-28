@@ -25,4 +25,8 @@ export enum Permission {
   GoalsCreate = 'Goals.Create',
   GoalsUpdate = 'Goals.Update',
   GoalsDelete = 'Goals.Delete',
+  FinancingView = 'Financing.View',
+  FinancingCreate = 'Financing.Create',
+  FinancingUpdate = 'Financing.Update',
+  FinancingDelete = 'Financing.Delete',
 }

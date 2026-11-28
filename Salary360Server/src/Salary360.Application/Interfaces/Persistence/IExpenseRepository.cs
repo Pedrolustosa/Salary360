@@ -40,6 +40,9 @@ public interface IExpenseRepository
     Task<HashSet<(string Name, Guid CategoryId)>> ExistingNameCategoryPairsAsync(
         Guid userId, int year, int month, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<Expense>> ListByFinancingPlanAsync(
+        Guid userId, Guid financingPlanId, CancellationToken cancellationToken = default);
+
     void Add(Expense expense);
 
     void AddRange(IEnumerable<Expense> expenses);

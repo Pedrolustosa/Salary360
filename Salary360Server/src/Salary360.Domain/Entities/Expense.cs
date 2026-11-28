@@ -28,11 +28,15 @@ public sealed class Expense : AggregateRoot
         string? notes,
         Guid? seriesId,
         DateTime createdAtUtc,
-        DateTime? paidAtUtc = null)
+        DateTime? paidAtUtc = null,
+        Guid? financingPlanId = null,
+        int? installmentNumber = null)
     {
         UserId = userId;
         CategoryId = categoryId;
         SeriesId = seriesId;
+        FinancingPlanId = financingPlanId;
+        InstallmentNumber = installmentNumber;
         CreatedAtUtc = createdAtUtc;
         Apply(name, type, amount, year, month, dueDay, isPaid, notes, createdAtUtc, paidAtUtc);
     }
@@ -60,6 +64,10 @@ public sealed class Expense : AggregateRoot
     public string? Notes { get; private set; }
 
     public Guid? SeriesId { get; private set; }
+
+    public Guid? FinancingPlanId { get; private set; }
+
+    public int? InstallmentNumber { get; private set; }
 
     public DateTime CreatedAtUtc { get; private set; }
 
@@ -107,6 +115,23 @@ public sealed class Expense : AggregateRoot
     public void ReassignCategory(Guid categoryId, DateTime updatedAtUtc)
     {
         CategoryId = categoryId;
+        UpdatedAtUtc = updatedAtUtc;
+    }
+
+    public void UpdateSyncedInstallment(decimal amount, string name, DateTime updatedAtUtc)
+    {
+        if (IsPaid)
+            throw new DomainException("Paid expenses cannot be synced.", "expense_already_paid");
+
+        if (amount <= 0 || amount > MaxAmount)
+            throw new DomainException("Amount must be positive and within the allowed range.", "must_be_positive");
+
+        var trimmedName = name.Trim();
+        if (string.IsNullOrWhiteSpace(trimmedName) || trimmedName.Length > MaxNameLength)
+            throw new DomainException("Name is invalid.", "required");
+
+        Name = trimmedName;
+        Amount = Money.Round(amount);
         UpdatedAtUtc = updatedAtUtc;
     }
 

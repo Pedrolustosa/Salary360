@@ -258,6 +258,13 @@ public sealed class ExpenseRepository(AppDbContext context) : IExpenseRepository
             .ToHashSet();
     }
 
+    public async Task<IReadOnlyList<Expense>> ListByFinancingPlanAsync(
+        Guid userId, Guid financingPlanId, CancellationToken cancellationToken = default)
+        => await context.Expenses
+            .Where(expense => expense.UserId == userId && expense.FinancingPlanId == financingPlanId)
+            .OrderBy(expense => expense.InstallmentNumber)
+            .ToListAsync(cancellationToken);
+
     public void Add(Expense expense) => context.Expenses.Add(expense);
 
     public void AddRange(IEnumerable<Expense> expenses) => context.Expenses.AddRange(expenses);

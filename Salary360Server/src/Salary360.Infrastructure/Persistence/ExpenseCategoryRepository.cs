@@ -28,6 +28,12 @@ public sealed class ExpenseCategoryRepository(AppDbContext context, TimeProvider
             category => category.UserId == userId && category.SystemKey == systemKey,
             cancellationToken);
 
+    public Task<ExpenseCategory?> GetBySystemKeyAsync(
+        Guid userId, string systemKey, CancellationToken cancellationToken = default)
+        => context.ExpenseCategories.FirstOrDefaultAsync(
+            category => category.UserId == userId && category.SystemKey == systemKey,
+            cancellationToken);
+
     public Task<int> CountByUserAsync(Guid userId, CancellationToken cancellationToken = default)
         => context.ExpenseCategories.CountAsync(category => category.UserId == userId, cancellationToken);
 

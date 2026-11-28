@@ -1,0 +1,155 @@
+<div class="space-y-4">
+  <section class="card flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-lg font-semibold">{{ 'financing.title' | translate }}</h1>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ 'financing.subtitle' | translate }}</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a routerLink="/financing/simulator" class="btn-secondary gap-2">
+        <app-icon name="sparkles" />
+        {{ 'financing.openSimulator' | translate }}
+      </a>
+      @if (canCreate()) {
+        <button type="button" class="btn-primary gap-2" (click)="openCreate()">
+          <app-icon name="plus" />
+          {{ 'financing.newPlan' | translate }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="card space-y-3">
+    @if (overviewLoading()) {
+      <app-skeleton [lines]="3" />
+    } @else if (overviewError()) {
+      <div class="space-y-2 py-4 text-center">
+        <p class="text-sm text-slate-500 dark:text-slate-400">{{ 'financing.states.errorList' | translate }}</p>
+        <button type="button" class="btn-secondary text-xs" (click)="retry()">{{ 'financing.states.retry' | translate }}</button>
+      </div>
+    } @else {
+      <div class="grid items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <app-stat-card
+          [label]="'financing.stats.outstanding' | translate"
+          [value]="outstandingDisplay()"
+          icon="building-library"
+          [tone]="StatTone.Brand"
+        />
+        <app-stat-card
+          [label]="'financing.stats.nextInstallments' | translate"
+          [value]="nextInstallmentsDisplay()"
+          icon="banknotes"
+          [tone]="StatTone.Emerald"
+        />
+        <app-stat-card
+          [label]="'financing.stats.percentOfNet' | translate"
+          [value]="percentOfNetDisplay()"
+          icon="chart-bar"
+          [tone]="StatTone.Violet"
+          [percent]="overview()?.percentOfNetSalary ?? null"
+          [hint]="percentHint()"
+        />
+        <app-stat-card
+          [label]="'financing.stats.planning' | translate"
+          [value]="planningCount()"
+          icon="squares-2x2"
+          [tone]="StatTone.Slate"
+        />
+      </div>
+    }
+  </section>
+
+  <section class="space-y-3">
+    @if (listLoading()) {
+      <div class="card"><app-skeleton [lines]="6" /></div>
+    } @else if (listError()) {
+      <div class="card space-y-2 py-8 text-center">
+        <p class="text-sm text-slate-500">{{ 'financing.states.errorList' | translate }}</p>
+        <button type="button" class="btn-secondary text-xs" (click)="retry()">{{ 'financing.states.retry' | translate }}</button>
+      </div>
+    } @else if (items().length === 0) {
+      <div class="card flex flex-col items-center gap-3 py-12 text-center">
+        <app-icon name="building-library" class="text-slate-400" />
+        <p class="max-w-md text-sm text-slate-500 dark:text-slate-400">{{ 'financing.empty' | translate }}</p>
+        <div class="flex flex-wrap justify-center gap-2">
+          <a routerLink="/financing/simulator" class="btn-secondary gap-2">
+            <app-icon name="sparkles" />
+            {{ 'financing.openSimulator' | translate }}
+          </a>
+          @if (canCreate()) {
+            <button type="button" class="btn-primary gap-2" (click)="openCreate()">
+              <app-icon name="plus" />
+              {{ 'financing.newPlan' | translate }}
+            </button>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        @for (plan of items(); track plan.id) {
+          <article class="card flex flex-col gap-3 p-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <a
+                  [routerLink]="['/financing/plans', plan.id]"
+                  class="block truncate font-semibold hover:text-brand-600 dark:hover:text-brand-400"
+                >
+                  {{ plan.name }}
+                </a>
+                <p class="truncate text-xs text-slate-500 dark:text-slate-400">
+                  {{ 'financing.assetType.' + plan.assetType | translate }}
+                </p>
+              </div>
+              <span
+                class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium"
+                [class]="
+                  plan.status === FinancingPlanStatus.Contracted
+                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                "
+              >
+                {{ 'financing.status.' + plan.status | translate }}
+              </span>
+            </div>
+
+            <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+              <dt class="text-slate-500 dark:text-slate-400">{{ 'financing.form.assetValue' | translate }}</dt>
+              <dd class="text-right font-medium tabular-nums">{{ money(plan.assetValue) }}</dd>
+              <dt class="text-slate-500 dark:text-slate-400">{{ 'financing.form.downPayment' | translate }}</dt>
+              <dd class="text-right font-medium tabular-nums">{{ money(plan.downPayment) }}</dd>
+              <dt class="text-slate-500 dark:text-slate-400">{{ 'financing.proposals.count' | translate }}</dt>
+              <dd class="text-right font-medium tabular-nums">{{ plan.proposalCount }}</dd>
+            </dl>
+
+            <div class="mt-auto flex flex-wrap gap-2 pt-1">
+              <a [routerLink]="['/financing/plans', plan.id]" class="btn-secondary text-xs">{{ 'financing.openPlan' | translate }}</a>
+              @if (canUpdate()) {
+                <button type="button" class="btn-secondary text-xs" (click)="openEdit(plan)">{{ 'financing.edit' | translate }}</button>
+              }
+              @if (canDelete()) {
+                <button type="button" class="btn-secondary text-xs text-rose-600" (click)="askDelete(plan)">
+                  {{ 'financing.delete' | translate }}
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+<app-financing-plan-form-dialog
+  [open]="formOpen()"
+  [planId]="editingId()"
+  [draft]="formDraft()"
+  (closed)="closeForm()"
+/>
+
+<app-confirm-dialog
+  [open]="deleting() !== null"
+  [title]="'financing.deleteTitle' | translate"
+  [message]="'financing.deleteMessage' | translate"
+  [confirmLabel]="'financing.delete' | translate"
+  (confirmed)="confirmDelete()"
+  (cancelled)="cancelDelete()"
+/>
