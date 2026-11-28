@@ -1,7 +1,7 @@
 # Salary360
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.4.0-blue?style=for-the-badge" alt="Version v0.4.0" />
+  <img src="https://img.shields.io/badge/version-v0.4.1-blue?style=for-the-badge" alt="Version v0.4.1" />
   <img src="https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET" />
   <img src="https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white" alt="C%23" />
   <img src="https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular" />
@@ -28,7 +28,7 @@
 
 **Salary360** is a mature full-stack product (**.NET 10** + **Angular 22**) that gives every paycheck a plan: organize the month (gross → benefits/deductions → net), compare evolution and purchasing power, track expenses against that net, allocate reserves and investments, follow savings **goals**, and plan **financing** (simulate SAC × Price, compare bank proposals, contract and sync installments as fixed expenses).
 
-At **v0.4.0** the domain surface is complete end-to-end (API + Angular screens + sample data for Development):
+At **v0.4.1** the domain surface is complete end-to-end (API + Angular screens + sample data for Development):
 
 - **Salaries** — monthly CRUD, live net with banker's rounding, evolution charts;
 - **Expenses** — personal/system categories, fixed/variable items with recurrence, month summary vs net, copy between competences;
