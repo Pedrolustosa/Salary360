@@ -7,6 +7,6 @@ public sealed record NotificationMessage(
     string Message,
     DateTime CreatedAtUtc)
 {
-    public static NotificationMessage Create(string type, string title, string message)
-        => new(Guid.NewGuid(), type, title, message, DateTime.UtcNow);
+    public static NotificationMessage Create(string type, string title, string message, DateTime createdAtUtc)
+        => new(Guid.NewGuid(), type, title, message, createdAtUtc);
 }

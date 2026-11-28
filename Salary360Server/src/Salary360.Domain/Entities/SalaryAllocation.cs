@@ -18,11 +18,12 @@ public sealed class SalaryAllocation : AggregateRoot
         Guid userId,
         int year,
         int month,
-        IEnumerable<(string Name, AllocationLineType Type, decimal Amount, Guid? GoalId)> lines)
+        IEnumerable<(string Name, AllocationLineType Type, decimal Amount, Guid? GoalId)> lines,
+        DateTime createdAtUtc)
     {
         UserId = userId;
-        CreatedAtUtc = DateTime.UtcNow;
-        Apply(year, month, lines);
+        CreatedAtUtc = createdAtUtc;
+        Apply(year, month, lines, createdAtUtc);
     }
 
     public Guid UserId { get; private set; }
@@ -48,10 +49,11 @@ public sealed class SalaryAllocation : AggregateRoot
     public void Update(
         int year,
         int month,
-        IEnumerable<(string Name, AllocationLineType Type, decimal Amount, Guid? GoalId)> lines)
-        => Apply(year, month, lines);
+        IEnumerable<(string Name, AllocationLineType Type, decimal Amount, Guid? GoalId)> lines,
+        DateTime updatedAtUtc)
+        => Apply(year, month, lines, updatedAtUtc);
 
-    public int ClearGoalLinks(Guid goalId)
+    public int ClearGoalLinks(Guid goalId, DateTime updatedAtUtc)
     {
         var count = 0;
         foreach (var line in _lines.Where(line => line.GoalId == goalId))
@@ -61,7 +63,7 @@ public sealed class SalaryAllocation : AggregateRoot
         }
 
         if (count > 0)
-            UpdatedAtUtc = DateTime.UtcNow;
+            UpdatedAtUtc = updatedAtUtc;
 
         return count;
     }
@@ -69,7 +71,8 @@ public sealed class SalaryAllocation : AggregateRoot
     private void Apply(
         int year,
         int month,
-        IEnumerable<(string Name, AllocationLineType Type, decimal Amount, Guid? GoalId)> lines)
+        IEnumerable<(string Name, AllocationLineType Type, decimal Amount, Guid? GoalId)> lines,
+        DateTime updatedAtUtc)
     {
         if (year is < 1900 or > 2100)
             throw new DomainException("Year is out of range.", "invalid_year");
@@ -111,6 +114,6 @@ public sealed class SalaryAllocation : AggregateRoot
                 _lines.Add(new AllocationLine(Id, name, type, amount, index, goalId));
         }
 
-        UpdatedAtUtc = DateTime.UtcNow;
+        UpdatedAtUtc = updatedAtUtc;
     }
 }

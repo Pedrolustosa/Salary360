@@ -12,7 +12,6 @@ using Salary360.Domain.Entities;
 using Salary360.Domain.Enums;
 using Salary360.Infrastructure.Enums;
 using Salary360.Infrastructure.Interfaces;
-using Salary360.Infrastructure.Persistence;
 using Salary360.Application.Auth.Dtos;
 
 namespace Salary360.Infrastructure.Identity;
@@ -20,9 +19,10 @@ namespace Salary360.Infrastructure.Identity;
 public sealed class IdentityService(
     UserManager<ApplicationUser> userManager,
     RoleManager<IdentityRole<Guid>> roleManager,
-    AppDbContext dbContext,
+    UserAddressStore addresses,
     IJwtTokenGenerator tokenGenerator,
     ConfirmationEmailService confirmationEmails,
+    TimeProvider time,
     ILogger<IdentityService> logger) : IIdentityService
 {
     public async Task<UserProfileDto> RegisterAsync(
@@ -35,7 +35,7 @@ public sealed class IdentityService(
         DateTimeOffset privacyPolicyAcceptedAt,
         CancellationToken cancellationToken = default)
     {
-        var now = DateTime.UtcNow;
+        var now = time.GetUtcNow().UtcDateTime;
         var user = new ApplicationUser
         {
             Id = Guid.NewGuid(),
@@ -78,6 +78,7 @@ public sealed class IdentityService(
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             logger.LogError(exception, "Failed to send the confirmation e-mail to user {UserId}", user.Id);
+            throw new EmailDeliveryException();
         }
 
         return ToProfile(user, [AppRoles.User], null);
@@ -130,7 +131,7 @@ public sealed class IdentityService(
     private async Task<TimeSpan> RemainingLockoutAsync(ApplicationUser user)
     {
         var end = await userManager.GetLockoutEndDateAsync(user);
-        var remaining = end.HasValue ? end.Value - DateTimeOffset.UtcNow : TimeSpan.Zero;
+        var remaining = end.HasValue ? end.Value - time.GetUtcNow() : TimeSpan.Zero;
         return remaining > TimeSpan.Zero ? remaining : TimeSpan.FromMinutes(1);
     }
 
@@ -178,7 +179,7 @@ public sealed class IdentityService(
         var user = await userManager.FindByIdAsync(userId.ToString())
                    ?? throw new NotFoundException(nameof(ApplicationUser), userId);
 
-        return ToProfile(user, await userManager.GetRolesAsync(user), await FindAddressAsync(user.Id, cancellationToken));
+        return ToProfile(user, await userManager.GetRolesAsync(user), await addresses.FindAsync(user.Id, cancellationToken));
     }
 
     public async Task<UserProfileDto> UpdateProfileAsync(
@@ -197,7 +198,7 @@ public sealed class IdentityService(
         user.DateOfBirth = dateOfBirth;
         user.PhoneNumber = NormalizePhone(phoneNumber);
         user.ProfilePictureUrl = string.IsNullOrWhiteSpace(profilePictureUrl) ? null : profilePictureUrl.Trim();
-        user.UpdatedAtUtc = DateTime.UtcNow;
+        user.UpdatedAtUtc = time.GetUtcNow().UtcDateTime;
 
         var result = await userManager.UpdateAsync(user);
         if (!result.Succeeded)
@@ -205,7 +206,7 @@ public sealed class IdentityService(
                 result.Errors.Select(e => e.Description).ToList(),
                 result.Errors.Select(e => e.Code).ToList());
 
-        var savedAddress = await SaveAddressAsync(user.Id, address, cancellationToken);
+        var savedAddress = await addresses.SaveAsync(user.Id, address, cancellationToken);
 
         logger.LogInformation("User {UserId} updated the profile", user.Id);
         return ToProfile(user, await userManager.GetRolesAsync(user), savedAddress);
@@ -218,7 +219,7 @@ public sealed class IdentityService(
                    ?? throw new NotFoundException(nameof(ApplicationUser), userId);
 
         user.Status = status;
-        user.UpdatedAtUtc = DateTime.UtcNow;
+        user.UpdatedAtUtc = time.GetUtcNow().UtcDateTime;
 
         var result = await userManager.UpdateAsync(user);
         if (!result.Succeeded)
@@ -227,7 +228,7 @@ public sealed class IdentityService(
                 result.Errors.Select(e => e.Code).ToList());
 
         logger.LogInformation("User {UserId} status changed to {Status}", user.Id, status);
-        return ToProfile(user, await userManager.GetRolesAsync(user), await FindAddressAsync(user.Id, cancellationToken));
+        return ToProfile(user, await userManager.GetRolesAsync(user), await addresses.FindAsync(user.Id, cancellationToken));
     }
 
     public async Task<IReadOnlyList<UserProfileDto>> ListUsersAsync(CancellationToken cancellationToken = default)
@@ -237,15 +238,11 @@ public sealed class IdentityService(
             .Take(200)
             .ToListAsync(cancellationToken);
 
-        var userIds = users.Select(user => user.Id).ToList();
-        var addresses = await dbContext.UserAddresses
-            .AsNoTracking()
-            .Where(address => userIds.Contains(address.UserId))
-            .ToDictionaryAsync(address => address.UserId, cancellationToken);
+        var addressMap = await addresses.GetByUserIdsAsync(users.Select(user => user.Id).ToList(), cancellationToken);
 
         var profiles = new List<UserProfileDto>(users.Count);
         foreach (var user in users)
-            profiles.Add(ToProfile(user, await userManager.GetRolesAsync(user), addresses.GetValueOrDefault(user.Id)));
+            profiles.Add(ToProfile(user, await userManager.GetRolesAsync(user), addressMap.GetValueOrDefault(user.Id)));
 
         return profiles;
     }
@@ -325,46 +322,6 @@ public sealed class IdentityService(
 
     private static string? NormalizePhone(string? phoneNumber)
         => string.IsNullOrWhiteSpace(phoneNumber) ? null : phoneNumber.Trim();
-
-    private Task<UserAddress?> FindAddressAsync(Guid userId, CancellationToken cancellationToken)
-        => dbContext.UserAddresses
-            .AsNoTracking()
-            .FirstOrDefaultAsync(address => address.UserId == userId, cancellationToken);
-
-    private async Task<UserAddress?> SaveAddressAsync(
-        Guid userId, UserAddressDto? dto, CancellationToken cancellationToken)
-    {
-        var existing = await dbContext.UserAddresses
-            .FirstOrDefaultAsync(address => address.UserId == userId, cancellationToken);
-
-        if (dto is null)
-        {
-            if (existing is not null)
-            {
-                dbContext.UserAddresses.Remove(existing);
-                await dbContext.SaveChangesAsync(cancellationToken);
-            }
-
-            return null;
-        }
-
-        if (existing is null)
-        {
-            existing = new UserAddress(
-                userId, dto.PostalCode, dto.Street, dto.Number, dto.Complement,
-                dto.Neighborhood, dto.City, dto.State, dto.Country);
-            dbContext.UserAddresses.Add(existing);
-        }
-        else
-        {
-            existing.Update(
-                dto.PostalCode, dto.Street, dto.Number, dto.Complement,
-                dto.Neighborhood, dto.City, dto.State, dto.Country);
-        }
-
-        await dbContext.SaveChangesAsync(cancellationToken);
-        return existing;
-    }
 
     private static UserProfileDto ToProfile(ApplicationUser user, IEnumerable<string> roles, UserAddress? address) => new(
         user.Id,

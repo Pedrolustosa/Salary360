@@ -166,5 +166,5 @@ public sealed class SalaryProjectionCalculatorTests
         int month,
         decimal gross,
         IEnumerable<(string Name, SalaryItemType Type, decimal Amount)>? items = null)
-        => new(userId, year, month, gross, null, items ?? []);
+        => new(userId, year, month, gross, null, items ?? [], DateTime.UtcNow);
 }

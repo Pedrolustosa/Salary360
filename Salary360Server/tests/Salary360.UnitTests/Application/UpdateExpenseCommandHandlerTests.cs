@@ -37,7 +37,7 @@ public sealed class UpdateExpenseCommandHandlerTests
     {
         var (userId, category, first, second) = BuildSeries();
         var third = new Expense(
-            userId, category.Id, "Rent", ExpenseType.Fixed, 100m, 2024, 3, 5, false, null, first.SeriesId);
+            userId, category.Id, "Rent", ExpenseType.Fixed, 100m, 2024, 3, 5, false, null, first.SeriesId, DateTime.UtcNow);
         currentUser.GetUserId().Returns(userId);
         expenseRepository.GetByIdAsync(second.Id, Arg.Any<CancellationToken>()).Returns(second);
         categoryRepository.GetByIdAsync(category.Id, Arg.Any<CancellationToken>()).Returns(category);
@@ -74,15 +74,15 @@ public sealed class UpdateExpenseCommandHandlerTests
     }
 
     private UpdateExpenseCommandHandler CreateHandler()
-        => new(expenseRepository, categoryRepository, unitOfWork, currentUser);
+        => new(expenseRepository, categoryRepository, unitOfWork, currentUser, TimeProvider.System);
 
     private static (Guid UserId, ExpenseCategory Category, Expense First, Expense Second) BuildSeries()
     {
         var userId = Guid.NewGuid();
-        var category = new ExpenseCategory(userId, "Housing", null, CategoryColor.Blue, CategoryIcon.Home);
+        var category = new ExpenseCategory(userId, "Housing", null, CategoryColor.Blue, CategoryIcon.Home, DateTime.UtcNow);
         var seriesId = Guid.NewGuid();
-        var first = new Expense(userId, category.Id, "Rent", ExpenseType.Fixed, 100m, 2024, 1, 5, false, null, seriesId);
-        var second = new Expense(userId, category.Id, "Rent", ExpenseType.Fixed, 100m, 2024, 2, 5, false, null, seriesId);
+        var first = new Expense(userId, category.Id, "Rent", ExpenseType.Fixed, 100m, 2024, 1, 5, false, null, seriesId, DateTime.UtcNow);
+        var second = new Expense(userId, category.Id, "Rent", ExpenseType.Fixed, 100m, 2024, 2, 5, false, null, seriesId, DateTime.UtcNow);
         return (userId, category, first, second);
     }
 

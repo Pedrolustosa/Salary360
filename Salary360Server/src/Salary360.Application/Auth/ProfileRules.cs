@@ -22,11 +22,12 @@ public static class ProfileRules
             .Matches("[A-Z]").WithErrorCode("password_uppercase")
             .Matches("[0-9]").WithErrorCode("password_digit");
 
-    public static IRuleBuilderOptions<T, DateOnly> ValidDateOfBirth<T>(this IRuleBuilder<T, DateOnly> rule)
+    public static IRuleBuilderOptions<T, DateOnly> ValidDateOfBirth<T>(
+        this IRuleBuilder<T, DateOnly> rule, TimeProvider time)
         => rule
             .NotEqual(default(DateOnly))
             .Must(date => date >= new DateOnly(1900, 1, 1))
-            .Must(date => date <= DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)));
+            .Must(date => date <= DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime.AddDays(1)));
 
     public static IRuleBuilderOptions<T, string?> ValidOptionalProfilePictureUrl<T>(this IRuleBuilder<T, string?> rule)
         => rule.Must(url => string.IsNullOrWhiteSpace(url) || IsHttpUrl(url))

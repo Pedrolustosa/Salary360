@@ -217,7 +217,7 @@ public sealed class ExpensesSampleDataSeederTests : IAsyncLifetime
                 competence.Month,
                 gross,
                 null,
-                [("INSS", SalaryItemType.Deduction, 500m)]));
+                [("INSS", SalaryItemType.Deduction, 500m)], DateTime.UtcNow));
         }
 
         await context.SaveChangesAsync();

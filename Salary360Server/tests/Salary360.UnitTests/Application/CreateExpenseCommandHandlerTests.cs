@@ -21,7 +21,7 @@ public sealed class CreateExpenseCommandHandlerTests
     public async Task HandleAsync_MonthlyRecurrence_CreatesRequestedCount()
     {
         var userId = Guid.NewGuid();
-        var category = new ExpenseCategory(userId, "Food", null, CategoryColor.Orange, CategoryIcon.ShoppingBag);
+        var category = new ExpenseCategory(userId, "Food", null, CategoryColor.Orange, CategoryIcon.ShoppingBag, DateTime.UtcNow);
         currentUser.GetUserId().Returns(userId);
         categoryRepository.GetByIdAsync(category.Id, Arg.Any<CancellationToken>()).Returns(category);
         expenseRepository.CountInMonthAsync(userId, Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
@@ -56,7 +56,7 @@ public sealed class CreateExpenseCommandHandlerTests
     public async Task HandleAsync_RecurrenceWrapsYear()
     {
         var userId = Guid.NewGuid();
-        var category = new ExpenseCategory(userId, "Rent", null, CategoryColor.Blue, CategoryIcon.Home);
+        var category = new ExpenseCategory(userId, "Rent", null, CategoryColor.Blue, CategoryIcon.Home, DateTime.UtcNow);
         currentUser.GetUserId().Returns(userId);
         categoryRepository.GetByIdAsync(category.Id, Arg.Any<CancellationToken>()).Returns(category);
         expenseRepository.CountInMonthAsync(userId, Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
@@ -85,7 +85,7 @@ public sealed class CreateExpenseCommandHandlerTests
     public async Task HandleAsync_MonthAtLimit_ThrowsConflict()
     {
         var userId = Guid.NewGuid();
-        var category = new ExpenseCategory(userId, "Other", null, CategoryColor.Slate, CategoryIcon.EllipsisHorizontal);
+        var category = new ExpenseCategory(userId, "Other", null, CategoryColor.Slate, CategoryIcon.EllipsisHorizontal, DateTime.UtcNow);
         currentUser.GetUserId().Returns(userId);
         categoryRepository.GetByIdAsync(category.Id, Arg.Any<CancellationToken>()).Returns(category);
         var now = DateTime.UtcNow;

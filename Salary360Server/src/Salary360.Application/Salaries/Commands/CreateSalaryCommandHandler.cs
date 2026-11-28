@@ -11,7 +11,8 @@ namespace Salary360.Application.Salaries.Commands;
 public sealed class CreateSalaryCommandHandler(
     ISalaryRecordRepository repository,
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser) : ICommandHandler<CreateSalaryCommand, SalaryRecordDto>
+    ICurrentUser currentUser,
+    TimeProvider time) : ICommandHandler<CreateSalaryCommand, SalaryRecordDto>
 {
     public async Task<SalaryRecordDto> HandleAsync(
         CreateSalaryCommand request, CancellationToken cancellationToken = default)
@@ -26,7 +27,8 @@ public sealed class CreateSalaryCommandHandler(
             request.Month,
             request.GrossAmount,
             request.Notes,
-            request.Items.Select(item => (item.Name.Trim(), item.Type, item.Amount)));
+            request.Items.Select(item => (item.Name.Trim(), item.Type, item.Amount)),
+            time.GetUtcNow().UtcDateTime);
 
         repository.Add(record);
         await unitOfWork.SaveChangesAsync(cancellationToken);

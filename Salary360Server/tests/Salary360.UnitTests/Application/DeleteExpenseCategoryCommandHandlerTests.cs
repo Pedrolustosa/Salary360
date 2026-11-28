@@ -19,7 +19,7 @@ public sealed class DeleteExpenseCategoryCommandHandlerTests
     public async Task HandleAsync_InUseWithoutReassign_ThrowsConflict()
     {
         var userId = Guid.NewGuid();
-        var category = new ExpenseCategory(userId, "Food", null, CategoryColor.Orange, CategoryIcon.ShoppingBag);
+        var category = new ExpenseCategory(userId, "Food", null, CategoryColor.Orange, CategoryIcon.ShoppingBag, DateTime.UtcNow);
         currentUser.GetUserId().Returns(userId);
         repository.GetByIdAsync(category.Id, Arg.Any<CancellationToken>()).Returns(category);
         repository.CountExpensesAsync(category.Id, Arg.Any<CancellationToken>()).Returns(2);
@@ -36,8 +36,8 @@ public sealed class DeleteExpenseCategoryCommandHandlerTests
     public async Task HandleAsync_InUseWithReassign_ReassignsAndDeletes()
     {
         var userId = Guid.NewGuid();
-        var source = new ExpenseCategory(userId, "Food", null, CategoryColor.Orange, CategoryIcon.ShoppingBag);
-        var target = new ExpenseCategory(userId, "Other", null, CategoryColor.Slate, CategoryIcon.EllipsisHorizontal);
+        var source = new ExpenseCategory(userId, "Food", null, CategoryColor.Orange, CategoryIcon.ShoppingBag, DateTime.UtcNow);
+        var target = new ExpenseCategory(userId, "Other", null, CategoryColor.Slate, CategoryIcon.EllipsisHorizontal, DateTime.UtcNow);
         currentUser.GetUserId().Returns(userId);
         repository.GetByIdAsync(source.Id, Arg.Any<CancellationToken>()).Returns(source);
         repository.GetByIdAsync(target.Id, Arg.Any<CancellationToken>()).Returns(target);

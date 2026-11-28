@@ -24,12 +24,12 @@ public sealed class SalaryRecordUpdatePersistenceTests
 
         var record = new SalaryRecord(
             Guid.NewGuid(), 2024, 3, 5000m, null,
-            [("VR", SalaryItemType.Benefit, 400m), ("INSS", SalaryItemType.Deduction, 500m)]);
+            [("VR", SalaryItemType.Benefit, 400m), ("INSS", SalaryItemType.Deduction, 500m)], DateTime.UtcNow);
         context.SalaryRecords.Add(record);
         await context.SaveChangesAsync();
 
         var loaded = await context.SalaryRecords.Include(r => r.Items).SingleAsync(r => r.Id == record.Id);
-        loaded.Update(2024, 3, 6000m, "U", [("Bonus", SalaryItemType.Benefit, 100m)]);
+        loaded.Update(2024, 3, 6000m, "U", [("Bonus", SalaryItemType.Benefit, 100m)], DateTime.UtcNow);
         var rows = await context.SaveChangesAsync();
 
         Assert.True(rows > 0);

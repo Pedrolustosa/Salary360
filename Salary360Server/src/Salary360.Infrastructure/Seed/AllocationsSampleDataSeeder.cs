@@ -37,6 +37,7 @@ public sealed class AllocationsSampleDataSeeder(
         if (user is null)
             return;
 
+        var now = timeProvider.GetUtcNow().UtcDateTime;
         var created = 0;
         for (var offset = 0; offset < months; offset++)
         {
@@ -55,7 +56,7 @@ public sealed class AllocationsSampleDataSeeder(
                 ("Investment ETF", AllocationLineType.Investment, 300m, null)
             };
 
-            dbContext.SalaryAllocations.Add(new SalaryAllocation(user.Id, competence.Year, competence.Month, lines));
+            dbContext.SalaryAllocations.Add(new SalaryAllocation(user.Id, competence.Year, competence.Month, lines, now));
             created++;
         }
 

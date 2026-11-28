@@ -13,13 +13,13 @@ describe('ContributionDialog', () => {
   const goals = { addContribution: vi.fn(), updateContribution: vi.fn() };
   const toastr = { success: vi.fn(), warning: vi.fn() };
 
-  type Internals = {
+  interface Internals {
     form: {
       getRawValue(): { kind: ContributionKind; amount: number | null; note: string };
       controls: { amount: { value: number | null } };
     };
     save(): void;
-  };
+  }
 
   function internals(): Internals {
     return fixture.componentInstance as unknown as Internals;

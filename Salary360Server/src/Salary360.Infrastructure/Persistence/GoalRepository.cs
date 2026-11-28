@@ -41,34 +41,29 @@ public sealed class GoalRepository(AppDbContext context) : IGoalRepository
         if (type.HasValue)
             query = query.Where(goal => goal.Type == type.Value);
 
-        var candidates = await query
-            .OrderBy(goal => goal.Name)
-            .ToListAsync(cancellationToken);
-
         if (isCompleted.HasValue)
-            candidates = candidates.Where(goal => goal.IsCompleted == isCompleted.Value).ToList();
+            query = ApplyCompletionFilter(query, isCompleted.Value);
 
-        var total = candidates.Count;
-        var items = candidates
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query
+            .OrderBy(goal => goal.Name)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .ToList();
+            .ToListAsync(cancellationToken);
 
         return (items, total);
     }
 
     public async Task<IReadOnlyList<Goal>> ListActiveLinkableAsync(
         Guid userId, CancellationToken cancellationToken = default)
-    {
-        var goals = await context.Goals
-            .AsNoTracking()
-            .Include(goal => goal.Contributions)
-            .Where(goal => goal.UserId == userId && !goal.IsArchived)
+        => await ApplyCompletionFilter(
+                context.Goals
+                    .AsNoTracking()
+                    .Include(goal => goal.Contributions)
+                    .Where(goal => goal.UserId == userId && !goal.IsArchived),
+                completed: false)
             .OrderBy(goal => goal.Name)
             .ToListAsync(cancellationToken);
-
-        return goals.Where(goal => !goal.IsCompleted).ToList();
-    }
 
     public async Task<IReadOnlyList<Goal>> ListActiveForOverviewAsync(
         Guid userId, CancellationToken cancellationToken = default)
@@ -97,4 +92,30 @@ public sealed class GoalRepository(AppDbContext context) : IGoalRepository
     public void AddContribution(GoalContribution contribution) => context.GoalContributions.Add(contribution);
 
     public void Remove(Goal goal) => context.Goals.Remove(goal);
+
+    private static IQueryable<Goal> ApplyCompletionFilter(IQueryable<Goal> query, bool completed)
+    {
+        if (completed)
+        {
+            return query.Where(goal =>
+                goal.InitialAmount
+                + goal.Contributions
+                    .Where(contribution => contribution.Kind == ContributionKind.Deposit)
+                    .Sum(contribution => contribution.Amount)
+                - goal.Contributions
+                    .Where(contribution => contribution.Kind == ContributionKind.Withdrawal)
+                    .Sum(contribution => contribution.Amount)
+                >= goal.TargetAmount);
+        }
+
+        return query.Where(goal =>
+            goal.InitialAmount
+            + goal.Contributions
+                .Where(contribution => contribution.Kind == ContributionKind.Deposit)
+                .Sum(contribution => contribution.Amount)
+            - goal.Contributions
+                .Where(contribution => contribution.Kind == ContributionKind.Withdrawal)
+                .Sum(contribution => contribution.Amount)
+            < goal.TargetAmount);
+    }
 }

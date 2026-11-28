@@ -25,6 +25,7 @@ public sealed class SalarySampleDataSeeder(
         var settings = seedOptions.Value;
         var volume = SampleDataVolumeCounts.Parse(settings.SampleData.Volume);
         var utcNow = timeProvider.GetUtcNow();
+        var createdAtUtc = utcNow.UtcDateTime;
         var currentMonth = new DateOnly(utcNow.Year, utcNow.Month, 1);
 
         await SeedForEmailAsync(
@@ -32,6 +33,7 @@ public sealed class SalarySampleDataSeeder(
             SampleDataVolumeCounts.UserRecordCount(volume),
             isAdminProfile: false,
             currentMonth,
+            createdAtUtc,
             UserRandomSeed,
             cancellationToken);
 
@@ -40,6 +42,7 @@ public sealed class SalarySampleDataSeeder(
             SampleDataVolumeCounts.AdminRecordCount(volume),
             isAdminProfile: true,
             currentMonth,
+            createdAtUtc,
             AdminRandomSeed,
             cancellationToken);
     }
@@ -49,6 +52,7 @@ public sealed class SalarySampleDataSeeder(
         int targetCount,
         bool isAdminProfile,
         DateOnly currentMonth,
+        DateTime createdAtUtc,
         int randomSeed,
         CancellationToken cancellationToken)
     {
@@ -104,7 +108,8 @@ public sealed class SalarySampleDataSeeder(
                 ordered.Count,
                 careerStartYear,
                 isAdminProfile,
-                random);
+                random,
+                createdAtUtc);
             dbContext.SalaryRecords.Add(record);
             created++;
         }
@@ -161,13 +166,14 @@ public sealed class SalarySampleDataSeeder(
         int totalCount,
         int careerStartYear,
         bool isAdminProfile,
-        Random random)
+        Random random,
+        DateTime createdAtUtc)
     {
         var yearsOfCareer = year - careerStartYear;
         var gross = BuildGross(year, month, yearsOfCareer, indexFromOldest, totalCount, isAdminProfile);
         var notes = BuildNotes(year, month, indexFromOldest, totalCount);
         var items = BuildItems(year, month, indexFromOldest, totalCount, gross, isAdminProfile, random);
-        return new SalaryRecord(userId, year, month, gross, notes, items);
+        return new SalaryRecord(userId, year, month, gross, notes, items, createdAtUtc);
     }
 
     private static decimal BuildGross(

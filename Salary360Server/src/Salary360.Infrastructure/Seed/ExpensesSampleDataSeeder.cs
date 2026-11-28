@@ -328,13 +328,14 @@ public sealed class ExpensesSampleDataSeeder(
             .Where(category => category.SystemKey is not null)
             .ToDictionary(category => category.SystemKey!, category => category.Id);
 
+        var now = timeProvider.GetUtcNow().UtcDateTime;
         var added = false;
         foreach (var (systemKey, color, icon) in DefaultExpenseCategories.All)
         {
             if (map.ContainsKey(systemKey))
                 continue;
 
-            var category = new ExpenseCategory(userId, null, systemKey, color, icon);
+            var category = new ExpenseCategory(userId, null, systemKey, color, icon, now);
             dbContext.ExpenseCategories.Add(category);
             map[systemKey] = category.Id;
             added = true;
@@ -369,6 +370,7 @@ public sealed class ExpensesSampleDataSeeder(
             return;
         }
 
+        var now = timeProvider.GetUtcNow().UtcDateTime;
         dbContext.Expenses.Add(new Expense(
             userId,
             categoryId,
@@ -381,7 +383,8 @@ public sealed class ExpensesSampleDataSeeder(
             isPaid,
             notes,
             seriesId,
-            isPaid ? DateTime.UtcNow : null));
+            now,
+            isPaid ? now : null));
 
         existingKeys.Add(key);
         created++;

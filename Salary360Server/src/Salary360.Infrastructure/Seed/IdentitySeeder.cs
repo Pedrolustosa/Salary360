@@ -23,6 +23,8 @@ public static class IdentitySeeder
         var dbContext = services.GetRequiredService<AppDbContext>();
         var settings = services.GetRequiredService<IOptions<SeedSettings>>().Value;
         var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(IdentitySeeder));
+        var time = services.GetRequiredService<TimeProvider>();
+        var now = time.GetUtcNow();
 
         foreach (var (roleName, permissions) in AppPermissions.ByRole)
         {
@@ -36,8 +38,8 @@ public static class IdentitySeeder
             await SyncPermissionsAsync(roleManager, role, permissions);
         }
 
-        await SeedUserAsync(userManager, dbContext, settings.Admin, AppRoles.Admin, logger, cancellationToken);
-        await SeedUserAsync(userManager, dbContext, settings.User, AppRoles.User, logger, cancellationToken);
+        await SeedUserAsync(userManager, dbContext, settings.Admin, AppRoles.Admin, logger, now, cancellationToken);
+        await SeedUserAsync(userManager, dbContext, settings.User, AppRoles.User, logger, now, cancellationToken);
     }
 
     private static async Task SyncPermissionsAsync(
@@ -62,6 +64,7 @@ public static class IdentitySeeder
         SeedUserSettings settings,
         string role,
         ILogger logger,
+        DateTimeOffset now,
         CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(settings.Email) || string.IsNullOrWhiteSpace(settings.Password))
@@ -83,10 +86,10 @@ public static class IdentitySeeder
                 PhoneNumber = string.IsNullOrWhiteSpace(settings.PhoneNumber) ? null : settings.PhoneNumber,
                 ProfilePictureUrl = string.IsNullOrWhiteSpace(settings.ProfilePictureUrl) ? null : settings.ProfilePictureUrl,
                 Status = UserStatus.Active,
-                TermsAcceptedAt = DateTimeOffset.UtcNow,
-                PrivacyPolicyAcceptedAt = DateTimeOffset.UtcNow,
-                CreatedAtUtc = DateTime.UtcNow,
-                UpdatedAtUtc = DateTime.UtcNow,
+                TermsAcceptedAt = now,
+                PrivacyPolicyAcceptedAt = now,
+                CreatedAtUtc = now.UtcDateTime,
+                UpdatedAtUtc = now.UtcDateTime,
                 EmailConfirmed = true
             };
 

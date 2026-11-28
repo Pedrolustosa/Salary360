@@ -1,11 +1,12 @@
 # Salary360
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.3.0-blue?style=for-the-badge" alt="Version v0.3.0" />
+  <img src="https://img.shields.io/badge/version-v0.3.1-blue?style=for-the-badge" alt="Version v0.3.1" />
   <img src="https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET" />
   <img src="https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white" alt="C%23" />
   <img src="https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular" />
   <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/ESLint-4B32C3?style=for-the-badge&logo=eslint&logoColor=white" alt="ESLint" />
   <img src="https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind%20CSS" />
   <img src="https://img.shields.io/badge/Sass-CC6699?style=for-the-badge&logo=sass&logoColor=white" alt="Sass" />
   <img src="https://img.shields.io/badge/Chart%20js-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white" alt="Chart%20js" />
@@ -25,32 +26,35 @@
 
 ## Purpose of this repository
 
-This repository is **Salary360**, a full-stack application built with **.NET 10** and **Angular 22** to organize monthly salaries (gross → benefits/deductions → net), show evolution and salary intelligence, track **categories and monthly expenses** against the net of the same competence, plan **salary allocation** (reserves and investments), and follow **goals** with contributions, pace and projection.
+**Salary360** is a mature full-stack product (**.NET 10** + **Angular 22**) that gives every paycheck a plan: organize the month (gross → benefits/deductions → net), compare evolution and purchasing power, track expenses against that net, allocate reserves and investments, and follow savings **goals** with contributions, pace and projection.
 
-It still ships the shared platform pieces useful as a template:
+At **v0.3.1** the domain surface is complete end-to-end (API + Angular screens + sample data for Development):
 
-- a clean, layered backend architecture;
-- a complete **authentication** flow (sign-up with e-mail confirmation, resend of the confirmation link, login with JWT Bearer, roles);
-- an Angular client with an application **shell (sidebar + navbar)**, a **real-time notification bell** (SignalR), Heroicons, the standard libraries already configured, **light/dark theme** and full **internationalization** (pt-BR, en-US, es-ES);
-- the **Salaries** domain (CRUD + evolution charts) and **Expenses** domain (categories, fixed/variable expenses with recurrence, month summary vs net);
-- **automated tests** for the backend (xUnit unit and integration tests) and the frontend (Vitest);
-- **secrets kept out of the repository** with `dotnet user-secrets` and setup scripts.
+- **Salaries** — monthly CRUD, live net with banker's rounding, evolution charts;
+- **Expenses** — personal/system categories, fixed/variable items with recurrence, month summary vs net, copy between competences;
+- **Allocations** — reserve/investment lines per competence, optional link from reserves to active goals;
+- **Goals** — targets, contributions, pace/projection via `TimeProvider`, archive rules;
+- **Salary intelligence** — summary, series, IBGE/IPCA purchasing power, deterministic insights, OLS projection;
+- **Platform** — Identity (confirm e-mail + resend), JWT + role permissions, SignalR notifications, profile/address, admin matrix, light/dark theme, i18n (pt-BR | en-US | es-ES);
+- **Quality** — Clean Architecture + CQRS, ProblemDetails, FluentValidation, ESLint, `TreatWarningsAsErrors`, xUnit + Vitest, secrets outside the repo.
 
 ## What is included
 
 | Area | Included |
 | --- | --- |
-| Architecture | Clean Architecture, DDD building blocks, CQRS (own lightweight dispatcher, no MediatR), dependency injection (IoC), centralized exception handling, structured JSON logging |
-| Code organization | One type per file; interfaces live in `Interfaces/` and enums in `Enums/` folders (backend) or `interfaces/` and `enums/` (frontend), never inside class files |
-| Authentication | ASP.NET Core Identity, JWT Bearer, sign-up with **e-mail confirmation**, **resend confirmation link**, lockout, rate limiting on auth endpoints |
-| Authorization | Roles `Admin` and `User` and **role-based permissions** (`Resource.Action` with View/Create/Update/Delete) stored as role claims, copied into the JWT and enforced by one policy per permission |
-| User data | Display name, **date of birth**, **phone**, **created at**, **updated at**, e-mail, roles; profile screen and admin user list |; **status** (Active/Inactive), **TermsAcceptedAt** and **PrivacyPolicyAcceptedAt** (`DateTimeOffset?`, set at sign-up when both are accepted), **ProfilePictureUrl**, and an optional **address** stored in a separate `UserAddress` entity (postal code, street, number, complement, neighborhood, city, state, country ISO code)
-| Data | Entity Framework Core 10 + SQLite, migrations-ready, idempotent **seed** of the Admin and User accounts |
-| E-mail | `IEmailSender` with SMTP (MailKit) and Log implementations, HTML **templates** for account creation and link resend |
-| Real time | ASP.NET Core **SignalR** hub (`/hubs/notifications`, JWT via query string), `INotificationPublisher` abstraction in Application, `@microsoft/signalr` client with automatic reconnect |
-| Frontend | Angular 22 (standalone components split into `.ts` / `.html` / `.scss`), Tailwind CSS, Chart.js, ngx-toastr, ngx-translate (pt-BR, en-US, es-ES), light/dark theme with persisted choice and system preference detection |
-| Tests | xUnit unit tests, `WebApplicationFactory` integration tests (SQLite, fake e-mail sender, fake secrets) and Angular Vitest specs for services, interceptors, guards, validators, masks and components |
-| Errors and security | RFC 9457 `ProblemDetails` with stable `code`s, FluentValidation on every input, native rate limiting (3 login attempts per 5 minutes) and Identity lockout, secrets in user-secrets |
+| Architecture | Clean Architecture, DDD building blocks, CQRS (own lightweight dispatcher, no MediatR), IoC composition root, `TimeProvider` for clocks, centralized exception handling, structured JSON logging |
+| Code organization | One type per file; interfaces in `Interfaces/` / `interfaces/`, enums in `Enums/` / `enums/`; HTTP contracts under `Contracts/Requests|Responses` |
+| Domains | Salaries, Expenses (+ categories), Allocations, Goals (+ contributions), Salary intelligence (IPCA), Auth/Profile, Users/Roles, Notifications |
+| Authentication | ASP.NET Core Identity, JWT Bearer, sign-up with **e-mail confirmation**, **resend**, lockout, rate limiting; failed confirmation delivery returns `503 email_delivery_failed` |
+| Authorization | Roles `Admin` / `User` and **permissions** (`Resource.Action`) as role claims in the JWT, one policy per permission |
+| User data | Display name, date of birth, phone, status (Active/Inactive), terms/privacy timestamps, profile picture URL, optional `UserAddress`, created/updated timestamps; profile screen and admin user list |
+| Data | EF Core 10 + SQLite, migrations applied at startup, idempotent identity seed + Development sample data (salaries, expenses, allocations, goals) |
+| E-mail | `IEmailSender` (SMTP MailKit / Log), shared HTML confirmation template with body/footer placeholders |
+| Real time | SignalR hub `/hubs/notifications` (JWT query string), `INotificationPublisher`, Angular client with reconnect |
+| Frontend | Angular 22 standalone (`.ts` / `.html` / `.scss`), signals + OnPush, Tailwind, Chart.js, custom form controls (no native date/select), ngx-toastr, ngx-translate, light/dark theme |
+| Quality gates | `TreatWarningsAsErrors`, ESLint (`npm run lint`), Prettier, nullable + latest analysis level |
+| Tests | xUnit unit + `WebApplicationFactory` integration tests; Angular Vitest (~170+ specs) for services, guards, interceptors and pages |
+| Errors and security | RFC 9457 `ProblemDetails` with stable snake_case `code`s, FluentValidation on every command, rate limiting + Identity lockout, secrets in user-secrets |
 
 ## Repository layout
 
@@ -179,6 +183,7 @@ cd Salary360Client
 npm install
 npm start          # http://localhost:4200
 npm run build
+npm run lint
 ```
 
 ## Theme and internationalization
@@ -232,11 +237,12 @@ At login the API returns `roles` and `permissions`, and the JWT carries one `per
 ## Running the tests
 
 ```bash
-cd Salary360Server && dotnet test        # unit + integration tests
-cd Salary360Client && npm test           # Angular (Vitest) specs
+cd Salary360Server && dotnet test        # unit + integration tests (~270+)
+cd Salary360Client && npm test           # Angular Vitest specs (~170+)
+cd Salary360Client && npm run lint       # ESLint (angular-eslint)
 ```
 
-The integration tests start the API in the `Testing` environment with a temporary SQLite file, a fake e-mail sender and fake secrets provided in memory, so they never read your user-secrets or touch real services.
+Backend builds treat warnings as errors (`TreatWarningsAsErrors`). Integration tests start the API in `Testing` with a temporary SQLite file, a fake e-mail sender and in-memory secrets, so they never read your user-secrets or hit real SMTP/IBGE.
 
 ## Errors, validation and rate limiting
 
@@ -253,6 +259,7 @@ Every error response is an RFC 9457 `ProblemDetails` JSON with `status`, `title`
 | 409 | `conflict` | Warning toast (e.g. e-mail already registered) |
 | 422 | e.g. `cannot_deactivate_self` | Warning toast |
 | 429 | `too_many_requests` | Warning toast, login button disabled with a countdown (`Retry-After`) |
+| 503 | `email_delivery_failed` | Account may already exist; offer to resend the confirmation link |
 | 5xx | `internal_error` | Generic error toast (and `/error/500` on navigation); details only in the logs |
 
 **Validation:** the Angular forms validate for convenience, but FluentValidation validates every command and DTO on the server before its handler runs, so requests that bypass the UI are rejected with the same limits (lengths, e-mail, password policy, E.164 phone, http(s) picture URL, birth date, consents, country code).
@@ -281,6 +288,12 @@ The confirmation token is valid for 24 hours.
 | PUT | `/api/users/{id}/status` | Bearer + `Users.Update` | Activates or deactivates a user (you cannot deactivate yourself) |
 | PUT | `/api/roles/{name}/permissions` | Bearer + `Roles.Update` | Replaces the permissions of a role (the `Admin` role is locked) |
 | POST | `/api/notifications/test` | Bearer | Pushes a test notification to the caller through SignalR |
+| GET/POST | `/api/expense-categories` | Bearer + `Expenses.*` | List/create categories; `POST .../defaults` seeds system keys |
+| PUT/DELETE | `/api/expense-categories/{id}` | Bearer + `Expenses.Update\|Delete` | Update or delete a category |
+| GET/POST | `/api/expenses` | Bearer + `Expenses.*` | List (filters + paging) / create; `GET .../summary`, `GET .../series`, `POST .../copy` |
+| GET/PUT/DELETE | `/api/expenses/{id}` | Bearer + `Expenses.*` | Own expense; PATCH paid; delete/update with `scope` for series |
+| GET/PUT | `/api/allocations` | Bearer + `Allocations.*` | Monthly allocation; `POST .../copy` |
+| GET/POST | `/api/goals` | Bearer + `Goals.*` | List/create goals; detail, archive, contributions under `/api/goals/{id}/...` |
 | POST | `/api/salaries` | Bearer + `Salaries.Create` | Creates a salary for a competence (`201` + Location); `409` if the month already exists |
 | GET | `/api/salaries` | Bearer + `Salaries.View` | Paged list (`year`, `page`, `pageSize` ≤ 50), newest competence first |
 | GET | `/api/salaries/evolution` | Bearer + `Salaries.View` | Chart series (`mode=Month\|Year`, `month`, `fromYear`, `toYear`; gaps as `null`) |
@@ -340,25 +353,24 @@ From then on, startup applies pending migrations automatically.
 
 ### E-mail templates
 
-HTML templates live in `src/Salary360.Infrastructure/Email/Templates/` (`account-confirmation.html` and `resend-confirmation.html`) and are embedded in the assembly. Customize the layout and text freely; the available placeholders are `{{ProjectName}}`, `{{UserName}}` and `{{ConfirmationLink}}` (values are HTML-encoded). Subjects are defined in `ConfirmationEmailService`.
+HTML templates live in `src/Salary360.Infrastructure/Email/Templates/` (shared `email-confirmation.html`, embedded in the assembly). Placeholders: `{{ProjectName}}`, `{{UserName}}`, `{{ConfirmationLink}}`, `{{BodyMessage}}`, `{{FooterMessage}}` (HTML-encoded). Subjects and body/footer copy are chosen in `ConfirmationEmailService` per confirmation kind.
 
-## Using this skeleton for a new project
+## Extending the product
 
-1. Copy the repository and rename `Salary360` in folders, `.csproj` files, the `.slnx`, namespaces and the Angular project/package name.
-2. Set the new name and description in:
-   - `Salary360.API/appsettings.json` → `Project`, `Jwt:Issuer`, `Jwt:Audience`, `Email:FromName`, seed e-mails;
-   - `Salary360Client/src/environments/*.ts` → `appName`;
-   - `Salary360Client/public/i18n/*.json` → `app.description`;
-   - this `README.md`.
-3. Adjust the e-mail templates to your brand.
-4. Add your domain: new feature folders in Domain, Application, Infrastructure and API (use `Auth` in the Application layer as a model), and new routes under `Salary360Client/src/app/features/`.
+The codebase is a finished Salary360 product, not an empty starter. To grow it:
+
+1. Keep naming consistent (`Salary360` folders, `.csproj`, `.slnx`, namespaces, Angular package) or rename deliberately across all layers.
+2. Adjust brand copy in `appsettings.json` (`Project`), `environments/*.ts` (`appName`), `public/i18n/*.json` (`app.description`) and this README.
+3. Customize `email-confirmation.html` and confirmation subjects.
+4. Add a new domain with feature folders in Domain → Application → Infrastructure → API, plus Angular routes under `features/` (mirror `Goals` or `Expenses`).
 
 ## Design notes
 
-- **CQRS without MediatR:** `IDispatcher` resolves the handler, runs the FluentValidation validators and logs the execution. Request payloads are never logged because they may contain credentials.
-- **Identity stays in the Infrastructure layer.** Domain and Application only know `IIdentityService` and `ICurrentUser`.
-- **Errors:** a single exception handler converts exceptions into RFC 9457 problem responses; on the client, a single interceptor turns failed calls into translated toasts.
-- **No `Directory.Build.props`:** shared project properties are repeated in each `.csproj` by design.
-- NuGet packages use floating versions (`10.0.*`, `12.*`, …) to follow the latest patch; pin them (or enable a lock file) when the project stabilizes.
-- `ngx-toastr` still declares an Angular 21 peer dependency; `package.json` contains an `overrides` entry that aligns it with Angular 22.
-- In production, **persist the ASP.NET Core Data Protection keys** (volume or shared storage). Otherwise confirmation links already sent stop working after every container restart.
+- **CQRS without MediatR:** `IDispatcher` resolves the handler, runs FluentValidation and logs execution. Request payloads are never logged (credentials).
+- **Identity stays in Infrastructure.** Domain and Application only know `IIdentityService` and `ICurrentUser`; address persistence is isolated in `UserAddressStore`.
+- **Clocks:** Domain entities take `DateTime` timestamps; Application/Infrastructure obtain them from `TimeProvider` (testable, no `DateTime.UtcNow` in Domain).
+- **Errors:** one exception handler → RFC 9457 ProblemDetails; one Angular interceptor → translated toasts / error pages.
+- **Shared MSBuild:** `Salary360Server/Directory.Build.props` sets `Version`, nullable, analysis level, `EnforceCodeStyleInBuild` and `TreatWarningsAsErrors`.
+- NuGet packages use floating versions (`10.0.*`, `12.*`, …); pin them when the release process requires it.
+- `ngx-toastr` still declares an Angular 21 peer dependency; `package.json` `overrides` align it with Angular 22.
+- In production, **persist ASP.NET Core Data Protection keys** (volume or shared storage) so confirmation links survive restarts.

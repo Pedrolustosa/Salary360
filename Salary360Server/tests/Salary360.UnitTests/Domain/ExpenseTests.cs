@@ -6,6 +6,8 @@ namespace Salary360.UnitTests.Domain;
 
 public sealed class ExpenseTests
 {
+    private static readonly DateTime FixedUtc = new(2024, 6, 15, 0, 0, 0, DateTimeKind.Utc);
+
     [Fact]
     public void Create_PaidAtWithoutIsPaid_Throws()
     {
@@ -16,21 +18,33 @@ public sealed class ExpenseTests
     }
 
     [Fact]
-    public void Create_IsPaidWithoutPaidAt_SetsPaidAtUtc()
+    public void Create_IsPaidWithoutPaidAt_FallsBackToCreatedAtUtc()
     {
-        var before = DateTime.UtcNow.AddSeconds(-1);
         var expense = Create(isPaid: true, paidAtUtc: null);
 
         Assert.True(expense.IsPaid);
-        Assert.NotNull(expense.PaidAtUtc);
-        Assert.True(expense.PaidAtUtc >= before);
+        Assert.Equal(FixedUtc, expense.PaidAtUtc);
+        Assert.Equal(FixedUtc, expense.UpdatedAtUtc);
+    }
+
+    [Fact]
+    public void SetPaid_True_WithoutPaidAt_UsesUpdatedAtUtc()
+    {
+        var expense = Create(isPaid: false);
+        var updatedAtUtc = FixedUtc.AddDays(2);
+
+        expense.SetPaid(true, updatedAtUtc);
+
+        Assert.True(expense.IsPaid);
+        Assert.Equal(updatedAtUtc, expense.PaidAtUtc);
+        Assert.Equal(updatedAtUtc, expense.UpdatedAtUtc);
     }
 
     [Fact]
     public void SetPaid_False_ClearsPaidAt()
     {
         var expense = Create(isPaid: true, paidAtUtc: DateTime.UtcNow);
-        expense.SetPaid(false);
+        expense.SetPaid(false, FixedUtc);
 
         Assert.False(expense.IsPaid);
         Assert.Null(expense.PaidAtUtc);
@@ -88,5 +102,6 @@ public sealed class ExpenseTests
             isPaid,
             null,
             null,
+            FixedUtc,
             paidAtUtc);
 }

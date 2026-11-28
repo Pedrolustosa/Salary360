@@ -13,12 +13,14 @@ public sealed class SaveAllocationCommandHandler(
     ISalaryAllocationRepository allocationRepository,
     IGoalRepository goalRepository,
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser) : ICommandHandler<SaveAllocationCommand, SalaryAllocationDto>
+    ICurrentUser currentUser,
+    TimeProvider time) : ICommandHandler<SaveAllocationCommand, SalaryAllocationDto>
 {
     public async Task<SalaryAllocationDto> HandleAsync(
         SaveAllocationCommand request, CancellationToken cancellationToken = default)
     {
         var userId = currentUser.GetUserId();
+        var now = time.GetUtcNow().UtcDateTime;
         var goalIds = request.Lines
             .Where(line => line.GoalId.HasValue)
             .Select(line => line.GoalId!.Value)
@@ -56,12 +58,12 @@ public sealed class SaveAllocationCommandHandler(
 
         if (existing is null)
         {
-            existing = new SalaryAllocation(userId, request.Year, request.Month, lines);
+            existing = new SalaryAllocation(userId, request.Year, request.Month, lines, now);
             allocationRepository.Add(existing);
         }
         else
         {
-            existing.Update(request.Year, request.Month, lines);
+            existing.Update(request.Year, request.Month, lines, now);
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

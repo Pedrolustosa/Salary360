@@ -18,15 +18,14 @@ export class BirthdayService {
     if (!userId || !this.isBirthday()) return;
 
     const key = `${STORAGE_PREFIX}${userId}`;
-    let alreadyCelebrated = false;
     try {
-      alreadyCelebrated = localStorage.getItem(key) === todayIsoDate();
-      if (!alreadyCelebrated) localStorage.setItem(key, todayIsoDate());
+      if (localStorage.getItem(key) === todayIsoDate()) return;
+      localStorage.setItem(key, todayIsoDate());
     } catch {
-      alreadyCelebrated = false;
+      void 0;
     }
 
-    if (!alreadyCelebrated) this.celebratingState.set(true);
+    this.celebratingState.set(true);
   }
 
   celebrate(): void {

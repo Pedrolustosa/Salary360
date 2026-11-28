@@ -67,8 +67,8 @@ public sealed class DeleteExpenseCommandHandlerTests
         var userId = Guid.NewGuid();
         var categoryId = Guid.NewGuid();
         var seriesId = Guid.NewGuid();
-        var first = new Expense(userId, categoryId, "Rent", ExpenseType.Fixed, 100m, 2024, 1, 5, false, null, seriesId);
-        var second = new Expense(userId, categoryId, "Rent", ExpenseType.Fixed, 100m, 2024, 2, 5, false, null, seriesId);
+        var first = new Expense(userId, categoryId, "Rent", ExpenseType.Fixed, 100m, 2024, 1, 5, false, null, seriesId, DateTime.UtcNow);
+        var second = new Expense(userId, categoryId, "Rent", ExpenseType.Fixed, 100m, 2024, 2, 5, false, null, seriesId, DateTime.UtcNow);
         return (userId, first, second);
     }
 }

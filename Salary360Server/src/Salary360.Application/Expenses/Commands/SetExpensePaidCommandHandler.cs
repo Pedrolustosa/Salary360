@@ -10,7 +10,8 @@ namespace Salary360.Application.Expenses.Commands;
 public sealed class SetExpensePaidCommandHandler(
     IExpenseRepository expenseRepository,
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser) : ICommandHandler<SetExpensePaidCommand, ExpenseDto>
+    ICurrentUser currentUser,
+    TimeProvider time) : ICommandHandler<SetExpensePaidCommand, ExpenseDto>
 {
     public async Task<ExpenseDto> HandleAsync(
         SetExpensePaidCommand request, CancellationToken cancellationToken = default)
@@ -19,7 +20,7 @@ public sealed class SetExpensePaidCommandHandler(
         if (expense is null || expense.UserId != currentUser.GetUserId())
             throw new NotFoundException("Expense", request.Id);
 
-        expense.SetPaid(request.IsPaid);
+        expense.SetPaid(request.IsPaid, time.GetUtcNow().UtcDateTime);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return expense.ToDto();
 }

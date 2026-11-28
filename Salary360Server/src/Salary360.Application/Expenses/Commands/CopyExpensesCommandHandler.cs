@@ -11,12 +11,14 @@ namespace Salary360.Application.Expenses.Commands;
 public sealed class CopyExpensesCommandHandler(
     IExpenseRepository expenseRepository,
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser) : ICommandHandler<CopyExpensesCommand, CopyExpensesResultDto>
+    ICurrentUser currentUser,
+    TimeProvider time) : ICommandHandler<CopyExpensesCommand, CopyExpensesResultDto>
 {
     public async Task<CopyExpensesResultDto> HandleAsync(
         CopyExpensesCommand request, CancellationToken cancellationToken = default)
     {
         var userId = currentUser.GetUserId();
+        var now = time.GetUtcNow().UtcDateTime;
         var source = await expenseRepository.ListForMonthAsync(
             userId, request.FromYear, request.FromMonth, request.OnlyFixed, cancellationToken);
 
@@ -52,7 +54,8 @@ public sealed class CopyExpensesCommandHandler(
                 expense.DueDay,
                 isPaid: false,
                 expense.Notes,
-                seriesId: null));
+                seriesId: null,
+                createdAtUtc: now));
 
             existing.Add(key);
             created++;

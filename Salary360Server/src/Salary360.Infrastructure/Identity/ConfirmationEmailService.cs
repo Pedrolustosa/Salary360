@@ -34,18 +34,29 @@ public sealed class ConfirmationEmailService(
         var link = $"{clientOptions.Value.BaseUrl.TrimEnd('/')}/confirm-email?userId={user.Id}&token={encodedToken}";
 
         var projectName = projectOptions.Value.Name;
+        var isCreated = kind == ConfirmationEmailKind.AccountCreated;
         var values = new Dictionary<string, string>
         {
             ["ProjectName"] = projectName,
             ["UserName"] = user.DisplayName,
-            ["ConfirmationLink"] = link
+            ["ConfirmationLink"] = link,
+            ["BodyMessage"] = isCreated
+                ? "We received your registration. To activate your account, confirm your e-mail by clicking the button below."
+                : "You requested a new link to confirm your e-mail. Previous links are no longer valid.",
+            ["FooterMessage"] = isCreated
+                ? "If you did not create this account, you can ignore this message."
+                : "If you did not request this e-mail, you can ignore this message."
         };
 
-        var (template, subject) = kind == ConfirmationEmailKind.AccountCreated
-            ? (EmailTemplates.AccountConfirmation, $"Confirm your {projectName} registration")
-            : (EmailTemplates.ResendConfirmation, $"New confirmation link - {projectName}");
+        var subject = isCreated
+            ? $"Confirm your {projectName} registration"
+            : $"New confirmation link - {projectName}";
 
-        await emailSender.SendAsync(user.Email!, subject, templateRenderer.Render(template, values), cancellationToken);
+        await emailSender.SendAsync(
+            user.Email!,
+            subject,
+            templateRenderer.Render(EmailTemplates.EmailConfirmation, values),
+            cancellationToken);
         logger.LogInformation("Confirmation e-mail ({Kind}) sent for user {UserId}", kind, user.Id);
     }
 

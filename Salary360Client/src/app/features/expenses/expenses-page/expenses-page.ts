@@ -6,12 +6,11 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
-import { Subject, catchError, debounceTime, merge, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Permission } from '../../../core/auth/enums/permission.enum';
 import { formatMoney } from '../../../core/format/money';
@@ -31,20 +30,15 @@ import { StatCard } from '../../../shared/stat-card/stat-card';
 import { StatTone } from '../../../shared/stat-card/enums/stat-tone.enum';
 import { SegmentedControl } from '../../../shared/segmented-control/segmented-control';
 import { SegmentedOption } from '../../../shared/segmented-control/interfaces/segmented-option.interface';
-import { SalaryService } from '../../../core/salaries/salary.service';
 import { ExpenseFormDialog } from '../expense-form-dialog/expense-form-dialog';
 import { ExpenseChangeScope } from '../enums/expense-change-scope.enum';
 import { ExpenseType } from '../enums/expense-type.enum';
-import { ExpenseCategoryListItem } from '../interfaces/expense-category-list-item.interface';
 import { ExpenseListItem } from '../interfaces/expense-list-item.interface';
-import { ExpenseMonthSummary } from '../interfaces/expense-month-summary.interface';
-import { ExpenseSeriesPoint } from '../interfaces/expense-series-point.interface';
-import { ExpenseCategoryService } from '../services/expense-category.service';
-import { ExpenseService } from '../services/expense.service';
+import { ExpensesPageFacade } from '../services/expenses-page-facade';
 import { categoryColorClasses } from '../../../shared/utils/category-color-classes';
 import { categoryDisplayName } from '../utils/category-display';
 import { categoryIconName } from '../utils/category-icon-name';
-import { seriesFromMonths, shiftCompetence } from '../utils/competence';
+import { shiftCompetence } from '../utils/competence';
 import { isExpenseOverdue } from '../utils/expense-overdue';
 
 @Component({
@@ -68,17 +62,15 @@ import { isExpenseOverdue } from '../utils/expense-overdue';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './expenses-page.html',
   styleUrl: './expenses-page.scss',
+  providers: [ExpensesPageFacade],
 })
 export class ExpensesPage {
-  private readonly expenses = inject(ExpenseService);
-  private readonly categoriesApi = inject(ExpenseCategoryService);
-  private readonly salaries = inject(SalaryService);
+  private readonly facade = inject(ExpensesPageFacade);
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
   private readonly toastr = inject(ToastrService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly reload$ = new Subject<void>();
 
   protected readonly StatTone = StatTone;
   protected readonly ExpenseType = ExpenseType;
@@ -87,27 +79,24 @@ export class ExpensesPage {
   protected readonly isOverdue = isExpenseOverdue;
 
   private readonly now = new Date();
-  protected readonly competence = signal<MonthYearValue>({
-    year: this.now.getFullYear(),
-    month: this.now.getMonth() + 1,
-  });
-  protected readonly page = signal(1);
-  protected readonly pageSize = 20;
-  protected readonly categoryFilter = signal('');
-  protected readonly typeFilter = signal('');
-  protected readonly paidFilter = signal('');
+  protected readonly competence = this.facade.competence;
+  protected readonly page = this.facade.page;
+  protected readonly pageSize = this.facade.pageSize;
+  protected readonly categoryFilter = this.facade.categoryFilter;
+  protected readonly typeFilter = this.facade.typeFilter;
+  protected readonly paidFilter = this.facade.paidFilter;
 
-  protected readonly categories = signal<ExpenseCategoryListItem[]>([]);
-  protected readonly summary = signal<ExpenseMonthSummary | null>(null);
-  protected readonly summaryLoading = signal(true);
-  protected readonly summaryError = signal(false);
-  protected readonly series = signal<ExpenseSeriesPoint[]>([]);
-  protected readonly seriesLoading = signal(true);
-  protected readonly seriesError = signal(false);
-  protected readonly items = signal<ExpenseListItem[]>([]);
-  protected readonly totalCount = signal(0);
-  protected readonly listLoading = signal(true);
-  protected readonly listError = signal(false);
+  protected readonly categories = this.facade.categories;
+  protected readonly summary = this.facade.summary;
+  protected readonly summaryLoading = this.facade.summaryLoading;
+  protected readonly summaryError = this.facade.summaryError;
+  protected readonly series = this.facade.series;
+  protected readonly seriesLoading = this.facade.seriesLoading;
+  protected readonly seriesError = this.facade.seriesError;
+  protected readonly items = this.facade.items;
+  protected readonly totalCount = this.facade.totalCount;
+  protected readonly listLoading = this.facade.listLoading;
+  protected readonly listError = this.facade.listError;
 
   protected readonly formOpen = signal(false);
   protected readonly editingId = signal<string | null>(null);
@@ -126,7 +115,7 @@ export class ExpensesPage {
   protected readonly canCreate = computed(() => this.auth.hasPermission(Permission.ExpensesCreate));
   protected readonly canUpdate = computed(() => this.auth.hasPermission(Permission.ExpensesUpdate));
   protected readonly canDelete = computed(() => this.auth.hasPermission(Permission.ExpensesDelete));
-  protected readonly totalPages = computed(() => Math.max(1, Math.ceil(this.totalCount() / this.pageSize)));
+  protected readonly totalPages = this.facade.totalPages;
 
   protected readonly categoryFilterOptions = computed<SelectOption[]>(() => [
     { value: '', label: this.translate.instant('expenses.allCategories') },
@@ -213,107 +202,6 @@ export class ExpensesPage {
 
   protected readonly yFormatter = (value: number): string => formatMoney(value, this.language.current());
 
-  private readonly listQuery = computed(() => ({
-    year: this.competence().year,
-    month: this.competence().month,
-    categoryId: this.categoryFilter() || null,
-    type: (this.typeFilter() || null) as ExpenseType | null,
-    isPaid: this.paidFilter() === '' ? null : this.paidFilter() === 'true',
-    page: this.page(),
-    pageSize: this.pageSize,
-  }));
-
-  constructor() {
-    this.loadCategories();
-
-    const competence$ = merge(
-      toObservable(this.competence),
-      this.reload$,
-      this.expenses.changed$,
-      this.salaries.changed$,
-    ).pipe(debounceTime(200));
-
-    competence$
-      .pipe(
-        tap(() => {
-          this.summaryLoading.set(true);
-          this.summaryError.set(false);
-        }),
-        switchMap(() => {
-          const { year, month } = this.competence();
-          return this.expenses.summary(year, month).pipe(
-            tap((data) => {
-              this.summary.set(data);
-              this.summaryLoading.set(false);
-            }),
-            catchError(() => {
-              this.summary.set(null);
-              this.summaryLoading.set(false);
-              this.summaryError.set(true);
-              return of(null);
-            }),
-          );
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe();
-
-    competence$
-      .pipe(
-        tap(() => {
-          this.seriesLoading.set(true);
-          this.seriesError.set(false);
-        }),
-        switchMap(() => {
-          const range = seriesFromMonths(this.competence(), 12);
-          return this.expenses.series(range.from.year, range.from.month, range.to.year, range.to.month).pipe(
-            tap((data) => {
-              this.series.set(data);
-              this.seriesLoading.set(false);
-            }),
-            catchError(() => {
-              this.series.set([]);
-              this.seriesLoading.set(false);
-              this.seriesError.set(true);
-              return of([]);
-            }),
-          );
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe();
-
-    merge(toObservable(this.listQuery), this.reload$, this.expenses.changed$, this.salaries.changed$)
-      .pipe(
-        debounceTime(200),
-        tap(() => {
-          this.listLoading.set(true);
-          this.listError.set(false);
-        }),
-        switchMap(() =>
-          this.expenses.list(this.listQuery()).pipe(
-            tap((result) => {
-              this.items.set(result.items);
-              this.totalCount.set(result.total);
-              this.page.set(result.page);
-              this.listLoading.set(false);
-            }),
-            catchError(() => {
-              this.items.set([]);
-              this.totalCount.set(0);
-              this.listLoading.set(false);
-              this.listError.set(true);
-              return of(null);
-            }),
-          ),
-        ),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe();
-
-    this.categoriesApi.changed$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.loadCategories());
-  }
-
   protected money(value: number): string {
     return formatMoney(value, this.language.current());
   }
@@ -382,21 +270,16 @@ export class ExpensesPage {
   }
 
   protected onFormSaved(): void {
-    this.reload$.next();
+    this.facade.reload();
   }
 
   protected onCategoriesChanged(): void {
-    this.loadCategories();
+    this.facade.loadCategories();
   }
 
   protected togglePaid(item: ExpenseListItem): void {
     if (!this.canUpdate()) return;
-    this.expenses
-      .setPaid(item.id, !item.isPaid)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => this.reload$.next(),
-      });
+    this.facade.setPaid(item.id, !item.isPaid).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 
   protected askDelete(item: ExpenseListItem): void {
@@ -422,14 +305,13 @@ export class ExpensesPage {
   protected confirmDelete(): void {
     const item = this.deleting();
     if (!item) return;
-    this.expenses
+    this.facade
       .delete(item.id, this.deleteScope())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.cancelDelete();
           this.toastr.success(this.translate.instant('toast.expenseDeleted'));
-          this.reload$.next();
         },
         error: () => this.cancelDelete(),
       });
@@ -437,17 +319,9 @@ export class ExpensesPage {
 
   protected copyPreviousMonth(): void {
     if (!this.canCreate() || this.copying()) return;
-    const current = this.competence();
-    const previous = shiftCompetence(current, -1);
     this.copying.set(true);
-    this.expenses
-      .copy({
-        fromYear: previous.year,
-        fromMonth: previous.month,
-        toYear: current.year,
-        toMonth: current.month,
-        onlyFixed: true,
-      })
+    this.facade
+      .copyPreviousMonth()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {
@@ -455,31 +329,20 @@ export class ExpensesPage {
           this.toastr.success(
             this.translate.instant('toast.expensesCopied', { created: result.created, skipped: result.skipped }),
           );
-          this.reload$.next();
         },
         error: () => this.copying.set(false),
       });
   }
 
   protected retrySummary(): void {
-    this.reload$.next();
+    this.facade.reload();
   }
 
   protected retrySeries(): void {
-    this.reload$.next();
+    this.facade.reload();
   }
 
   protected retryList(): void {
-    this.reload$.next();
-  }
-
-  private loadCategories(): void {
-    this.categoriesApi
-      .list()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (items) => this.categories.set(items),
-        error: () => this.categories.set([]),
-      });
+    this.facade.reload();
   }
 }

@@ -29,10 +29,10 @@ public sealed class SalaryRecordRepositoryEvolutionTests : IAsyncLifetime
         repository = new SalaryRecordRepository(context);
 
         context.SalaryRecords.Add(new SalaryRecord(userId, 2022, 9, 3000m, null,
-            [("B", SalaryItemType.Benefit, 100m)]));
+            [("B", SalaryItemType.Benefit, 100m)], DateTime.UtcNow));
         context.SalaryRecords.Add(new SalaryRecord(userId, 2024, 9, 4000m, null,
-            [("D", SalaryItemType.Deduction, 200m)]));
-        context.SalaryRecords.Add(new SalaryRecord(userId, 2024, 3, 5000m, null, []));
+            [("D", SalaryItemType.Deduction, 200m)], DateTime.UtcNow));
+        context.SalaryRecords.Add(new SalaryRecord(userId, 2024, 3, 5000m, null, [], DateTime.UtcNow));
         await context.SaveChangesAsync();
     }
 
