@@ -89,6 +89,23 @@ export const routes: Routes = [
         canActivate: [permissionGuard(Permission.ExpensesView)],
         loadComponent: () => import('./features/expenses/expenses-page/expenses-page').then((m) => m.ExpensesPage),
       },
+      {
+        path: 'allocations',
+        canActivate: [permissionGuard(Permission.AllocationsView)],
+        loadComponent: () =>
+          import('./features/allocations/allocations-page/allocations-page').then((m) => m.AllocationsPage),
+      },
+      {
+        path: 'goals',
+        canActivate: [permissionGuard(Permission.GoalsView)],
+        loadComponent: () => import('./features/goals/goals-page/goals-page').then((m) => m.GoalsPage),
+      },
+      {
+        path: 'goals/:id',
+        canActivate: [permissionGuard(Permission.GoalsView)],
+        loadComponent: () =>
+          import('./features/goals/goal-detail-page/goal-detail-page').then((m) => m.GoalDetailPage),
+      },
     ],
   },
   {

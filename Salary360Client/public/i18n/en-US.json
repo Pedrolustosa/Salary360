@@ -12,7 +12,9 @@
     "salaries": "Salaries",
     "evolution": "Evolution",
     "salaryIntelligence": "Salary intelligence",
-    "expenses": "Expenses"
+    "expenses": "Expenses",
+    "allocations": "Allocation",
+    "goals": "Goals"
   },
   "auth": {
     "loginSubtitle": "Every paycheck with a purpose.",
@@ -69,7 +71,19 @@
     "categoryCreated": "Category created successfully.",
     "categoryUpdated": "Category updated successfully.",
     "categoryDeleted": "Category deleted successfully.",
-    "defaultsCreated": "{{created}} default categories created."
+    "defaultsCreated": "{{created}} default categories created.",
+    "goalCreated": "Goal created successfully.",
+    "goalUpdated": "Goal updated successfully.",
+    "goalDeleted": "Goal deleted successfully.",
+    "goalArchived": "Goal archived.",
+    "goalUnarchived": "Goal restored.",
+    "goalUnlinked": "{{count}} allocation line(s) were unlinked from the goal.",
+    "contributionAdded": "Transaction recorded successfully.",
+    "contributionUpdated": "Transaction updated successfully.",
+    "contributionDeleted": "Transaction deleted successfully.",
+    "allocationSaved": "Allocation saved successfully.",
+    "allocationCopied": "{{count}} lines copied from the previous month.",
+    "allocationLinksDropped": "{{count}} goal link(s) were removed because they were not valid."
   },
   "errors": {
     "network": "Could not reach the server.",
@@ -108,7 +122,27 @@
       "category_in_use": "The category is in use and must be reassigned.",
       "category_not_found": "Category not found.",
       "too_many_categories": "Category limit reached.",
-      "too_many_expenses_in_month": "Monthly expense limit reached."
+      "too_many_expenses_in_month": "Monthly expense limit reached.",
+      "required": "Required field.",
+      "max_length": "Text exceeds the allowed limit.",
+      "must_be_positive": "Enter a value greater than zero.",
+      "invalid_month": "Invalid month.",
+      "invalid_year": "Invalid year.",
+      "invalid_goal_type": "Invalid goal type.",
+      "invalid_kind": "Invalid transaction type.",
+      "deadline_in_past": "The deadline cannot be in the past.",
+      "deadline_too_far": "The deadline exceeds the allowed limit.",
+      "future_competence": "The competence cannot be in the future.",
+      "too_many_goals": "Goal limit reached.",
+      "too_many_contributions": "Transaction limit for this goal reached.",
+      "insufficient_saved": "The saved amount cannot become negative.",
+      "goal_not_found": "Goal not found.",
+      "goal_archived": "The goal is archived.",
+      "goal_not_linkable": "This goal cannot be linked.",
+      "link_requires_reserve": "Only reserve lines can be linked to a goal.",
+      "invalid_color": "Invalid color.",
+      "invalid_icon": "Invalid icon.",
+      "too_many_lines": "Maximum of 50 lines per allocation."
     },
     "fields": {
       "required": "This field is required.",
@@ -137,7 +171,19 @@
       "invalid_recurrence_count": "Invalid recurrence count.",
       "invalid_scope": "Invalid scope.",
       "invalid_color": "Invalid color.",
-      "invalid_icon": "Invalid icon."
+      "invalid_icon": "Invalid icon.",
+      "invalid_goal_type": "Invalid goal type.",
+      "invalid_kind": "Invalid transaction type.",
+      "deadline_in_past": "The deadline cannot be in the past.",
+      "deadline_too_far": "The deadline exceeds the allowed limit.",
+      "too_many_goals": "Goal limit reached.",
+      "too_many_contributions": "Transaction limit for this goal reached.",
+      "insufficient_saved": "The saved amount cannot become negative.",
+      "goal_not_found": "Goal not found.",
+      "goal_archived": "The goal is archived.",
+      "goal_not_linkable": "This goal cannot be linked.",
+      "link_requires_reserve": "Only reserve lines can be linked to a goal.",
+      "too_many_lines": "Maximum of 50 lines per allocation."
     }
   },
   "home": {
@@ -395,7 +441,9 @@
       "Users": "Users",
       "Roles": "Roles",
       "Salaries": "Salaries",
-      "Expenses": "Expenses"
+      "Expenses": "Expenses",
+      "Allocations": "Allocation",
+      "Goals": "Goals"
     },
     "actions": {
       "View": "View",
@@ -471,7 +519,11 @@
     "itemName": "E.g. Meal voucher",
     "categoryName": "E.g. Gym",
     "expenseName": "E.g. Rent",
-    "expenseNotes": "E.g. Auto-debit"
+    "expenseNotes": "E.g. Auto-debit",
+    "goalName": "E.g.: Trip to Japan",
+    "goalNotes": "E.g.: Savings for the tickets",
+    "contributionNote": "E.g.: Work bonus",
+    "allocationLine": "E.g.: Emergency fund"
   },
   "date": {
     "placeholderDmy": "dd/mm/yyyy",
@@ -587,6 +639,157 @@
     "reassignTo": "Target category",
     "states": {
       "error": "Could not load categories.",
+      "retry": "Try again"
+    }
+  },
+  "goals": {
+    "title": "Goals",
+    "subtitle": "Track your financial goals and the pace of each one.",
+    "new": "New goal",
+    "allTypes": "All types",
+    "statusLabel": "Goal status",
+    "allKinds": "All transactions",
+    "details": "Details",
+    "contribute": "Add transaction",
+    "registerPending": "Register pending",
+    "edit": "Edit",
+    "archive": "Archive",
+    "unarchive": "Restore",
+    "delete": "Delete",
+    "deleteTitle": "Delete goal",
+    "deleteMessage": "Are you sure you want to delete this goal? Linked allocation lines will be unlinked.",
+    "back": "Back",
+    "deadline": "Deadline",
+    "requiredPerMonth": "Required per month",
+    "plannedThisMonth": "Planned this month",
+    "pendingThisMonth": "Pending this month",
+    "monthsLeft": "months left",
+    "pageOf": "Page {{page}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "status": {
+      "Active": "Active",
+      "Completed": "Completed",
+      "Archived": "Archived"
+    },
+    "type": {
+      "EmergencyFund": "Emergency fund",
+      "Travel": "Travel",
+      "Property": "Property",
+      "Vehicle": "Vehicle",
+      "Education": "Education",
+      "Purchase": "Purchase",
+      "Other": "Other"
+    },
+    "pace": {
+      "Completed": "Completed",
+      "Overdue": "Overdue",
+      "Ahead": "Ahead",
+      "OnTrack": "On track",
+      "Behind": "Behind"
+    },
+    "kind": {
+      "Deposit": "Deposit",
+      "Withdrawal": "Withdrawal"
+    },
+    "empty": {
+      "Active": "No active goals. Create the first one to get started.",
+      "Completed": "No completed goals yet.",
+      "Archived": "No archived goals."
+    },
+    "states": {
+      "error": "Could not load this data.",
+      "retry": "Try again",
+      "notFound": "Goal not found."
+    },
+    "stats": {
+      "saved": "Total saved",
+      "target": "Total targets",
+      "required": "Required per month",
+      "planned": "Planned this month",
+      "ofNet": "{{percent}}% of net",
+      "savedShort": "Saved",
+      "targetShort": "Target",
+      "remaining": "Remaining"
+    },
+    "estimate": {
+      "label": "Forecast",
+      "on": "Estimated completion in {{date}}",
+      "none": "No forecast. Record deposits to estimate.",
+      "completed": "Goal completed",
+      "average": "Recent net average: {{amount}}/month"
+    },
+    "chart": {
+      "title": "Goal progress",
+      "saved": "Saved",
+      "expected": "Expected",
+      "empty": "No data for the chart."
+    },
+    "form": {
+      "createTitle": "New goal",
+      "editTitle": "Edit goal",
+      "name": "Name",
+      "type": "Type",
+      "target": "Target amount",
+      "initial": "Initial amount",
+      "deadline": "Deadline",
+      "color": "Color",
+      "icon": "Icon",
+      "notes": "Notes",
+      "save": "Save"
+    },
+    "contribution": {
+      "createTitle": "New transaction",
+      "editTitle": "Edit transaction",
+      "kind": "Type",
+      "amount": "Amount",
+      "competence": "Competence",
+      "note": "Note",
+      "save": "Save"
+    },
+    "contributions": {
+      "title": "Transactions",
+      "empty": "No transactions recorded.",
+      "delete": "Delete transaction",
+      "deleteTitle": "Delete transaction",
+      "deleteMessage": "Are you sure you want to delete this transaction?"
+    }
+  },
+  "allocations": {
+    "title": "Salary allocation",
+    "subtitle": "Define how much of each salary goes to reserves and investments.",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "copyPrevious": "Copy from previous month",
+    "copyTitle": "Copy allocation",
+    "copyMessage": "This month’s current allocation will be replaced by the previous month’s. Continue?",
+    "copyConfirm": "Copy",
+    "empty": "No allocation for this month.",
+    "addReserve": "Add reserve",
+    "addInvestment": "Add investment",
+    "addLine": "Add line",
+    "removeLine": "Remove line",
+    "lineName": "Line name",
+    "goal": "Linked goal",
+    "noGoal": "No goal",
+    "invalidGoalLink": "The linked goal is no longer valid. Pick another one or remove the link.",
+    "save": "Save allocation",
+    "sectionEmpty": "No lines in this section.",
+    "section": {
+      "Reserve": "Reserves",
+      "Investment": "Investments"
+    },
+    "sectionHint": {
+      "Reserve": "Saved amounts, which can be linked to a goal.",
+      "Investment": "Amounts put into investments."
+    },
+    "stats": {
+      "reserve": "Reserves",
+      "investment": "Investments",
+      "total": "Total allocated"
+    },
+    "states": {
+      "error": "Could not load the allocation.",
       "retry": "Try again"
     }
   }

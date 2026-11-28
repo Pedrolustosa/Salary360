@@ -1,0 +1,24 @@
+using Salary360.Domain.Entities;
+
+namespace Salary360.Application.Interfaces.Persistence;
+
+public interface ISalaryAllocationRepository
+{
+    Task<SalaryAllocation?> GetByCompetenceAsync(
+        Guid userId, int year, int month, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<SalaryAllocation>> ListWithGoalAsync(
+        Guid goalId, CancellationToken cancellationToken = default);
+
+    Task<int> UnlinkGoalAsync(Guid goalId, CancellationToken cancellationToken = default);
+
+    Task<decimal> SumPlannedForGoalInMonthAsync(
+        Guid userId, Guid goalId, int year, int month, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyDictionary<Guid, decimal>> SumPlannedForGoalsInMonthAsync(
+        Guid userId, IEnumerable<Guid> goalIds, int year, int month, CancellationToken cancellationToken = default);
+
+    void Add(SalaryAllocation allocation);
+
+    void Remove(SalaryAllocation allocation);
+}

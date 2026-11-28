@@ -9,6 +9,9 @@ using Salary360.Application.Common;
 using Salary360.Application.Common.Interfaces;
 using Salary360.Application.Expenses.Interfaces;
 using Salary360.Application.Expenses.Services;
+using Salary360.Application.Goals;
+using Salary360.Application.Goals.Interfaces;
+using Salary360.Application.Goals.Services;
 using Salary360.Application.Interfaces.Email;
 using Salary360.Application.Interfaces.Identity;
 using Salary360.Application.Interfaces.Messaging;
@@ -65,6 +68,10 @@ public static class DependencyInjection
         services.AddSingleton<IPurchasingPowerCalculator, PurchasingPowerCalculator>();
         services.AddSingleton<ISalaryInsightGenerator, SalaryInsightGenerator>();
         services.AddSingleton<ISalaryProjectionCalculator, SalaryProjectionCalculator>();
+        services.AddSingleton<IGoalProgressCalculator, GoalProgressCalculator>();
+        services.AddSingleton<IGoalPaceEvaluator, GoalPaceEvaluator>();
+        services.AddSingleton<IGoalProjectionCalculator, GoalProjectionCalculator>();
+        services.AddScoped<GoalMetricsBuilder>();
         services.AddScoped<IDefaultExpenseCategoryService, DefaultExpenseCategoryService>();
 
         return services;
@@ -98,6 +105,8 @@ public static class DependencyInjection
 
         services.AddScoped<ISampleDataSeeder, SalarySampleDataSeeder>();
         services.AddScoped<ISampleDataSeeder, ExpensesSampleDataSeeder>();
+        services.AddScoped<ISampleDataSeeder, AllocationsSampleDataSeeder>();
+        services.AddScoped<ISampleDataSeeder, GoalsSampleDataSeeder>();
 
         services.AddMemoryCache();
         services.AddHttpClient(IbgeInflationProvider.HttpClientName, (sp, client) =>
@@ -128,6 +137,8 @@ public static class DependencyInjection
         services.AddScoped<ISalaryRecordRepository, SalaryRecordRepository>();
         services.AddScoped<IExpenseCategoryRepository, ExpenseCategoryRepository>();
         services.AddScoped<IExpenseRepository, ExpenseRepository>();
+        services.AddScoped<ISalaryAllocationRepository, SalaryAllocationRepository>();
+        services.AddScoped<IGoalRepository, GoalRepository>();
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
 
         services.AddIdentityCore<ApplicationUser>(options =>

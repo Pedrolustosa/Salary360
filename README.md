@@ -1,7 +1,7 @@
 # Salary360
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.2.0-blue?style=for-the-badge" alt="Version v0.2.0" />
+  <img src="https://img.shields.io/badge/version-v0.3.0-blue?style=for-the-badge" alt="Version v0.3.0" />
   <img src="https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET" />
   <img src="https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white" alt="C%23" />
   <img src="https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular" />
@@ -25,7 +25,7 @@
 
 ## Purpose of this repository
 
-This repository is **Salary360**, a full-stack application built with **.NET 10** and **Angular 22** to organize monthly salaries (gross → benefits/deductions → net), show evolution and salary intelligence, and track **categories and monthly expenses** against the net of the same competence.
+This repository is **Salary360**, a full-stack application built with **.NET 10** and **Angular 22** to organize monthly salaries (gross → benefits/deductions → net), show evolution and salary intelligence, track **categories and monthly expenses** against the net of the same competence, plan **salary allocation** (reserves and investments), and follow **goals** with contributions, pace and projection.
 
 It still ships the shared platform pieces useful as a template:
 
@@ -62,8 +62,8 @@ Salary360/
 │       ├── core/                    auth, API helpers, interceptors, language and theme services (each with interfaces/, enums/, constants/)
 │       ├── layout/                  shell, sidebar, navbar, notification bell
 │       ├── features/                auth, home, admin, profile, salaries, evolution,
-│       │                            salary-intelligence, expenses
-│       └── shared/                  icon (Heroicons), charts, form controls, modal, theme toggle
+│       │                            salary-intelligence, expenses, allocations, goals
+│       └── shared/                  icon (Heroicons), charts, form controls, modal, theme toggle, progress-bar, icon-picker
 └── Salary360Server/
     ├── src/
     │   ├── Salary360.API/           controllers, JWT setup, CORS, rate limiting, exception handler
@@ -109,6 +109,8 @@ After identity seed, Development can load idempotent fictional sample data so ev
 | User addresses | Yes (with identity users) | From `Seed:*:Address` |
 | Salaries (`SalaryRecord` / `SalaryItem`) | Yes (`SalarySampleDataSeeder`) | Only when sample data is enabled |
 | Expenses (`ExpenseCategory` / `Expense`) | Yes (`ExpensesSampleDataSeeder`) | Default categories; fixed series (rent/streaming); variables; paid mix; over-net month; gap month without salary; max amount + max notes; education series; smaller admin set; never future competences |
+| Allocations (`SalaryAllocation` / `AllocationLine`) | Yes (`AllocationsSampleDataSeeder`) | Reserve + investment lines for recent competences; runs before goals |
+| Goals (`Goal` / `GoalContribution`) | Yes (`GoalsSampleDataSeeder`) | Ahead / on-track / behind / completed / archived / overdue / empty goals; deposits, one withdrawal, allocation reserve links with planned vs contributed variants; smaller admin set |
 | Salary intelligence | Computed | Fed by salary sample data; IPCA comes from IBGE at runtime |
 | Notifications | No | Ephemeral SignalR messages |
 
@@ -201,8 +203,10 @@ Permissions follow the `Resource.Action` format and live in `AppPermissions` (Ap
 | Roles | View, Create, Update, Delete | ✔ | ✘ |
 | Salaries | View, Create, Update, Delete | ✔ | ✔ |
 | Expenses | View, Create, Update, Delete | ✔ | ✔ |
+| Allocations | View, Create, Update, Delete | ✔ | ✔ |
+| Goals | View, Create, Update, Delete | ✔ | ✔ |
 
-At login the API returns `roles` and `permissions`, and the JWT carries one `permission` claim for each. Controllers use `[Authorize(Policy = AppPermissions.Users.View)]`; the Angular app uses `permissionGuard` and `AuthService.hasPermission(...)`. The admin screen (`/admin`) shows the roles/permissions matrix, editable only by users with `Roles.Update` (the `Admin` role is locked; changes apply at the next login). **The seed applies role permissions only when a role is first created.** After pulling new permissions (for example `Expenses.*`), delete `salary360.db` so roles are recreated, or grant them on the admin permissions screen and sign in again. The Dashboard (`/`, full-width) holds the summary cards (total, active, inactive, administrators), the user list and a sample chart (`Users.View` for the user parts). The app uses a custom thin scrollbar in both themes. To add a resource, add its constants and the role mapping in `AppPermissions`, then protect your endpoints with the matching policy.
+At login the API returns `roles` and `permissions`, and the JWT carries one `permission` claim for each. Controllers use `[Authorize(Policy = AppPermissions.Users.View)]`; the Angular app uses `permissionGuard` and `AuthService.hasPermission(...)`. The admin screen (`/admin`) shows the roles/permissions matrix, editable only by users with `Roles.Update` (the `Admin` role is locked; changes apply at the next login). **`IdentitySeeder` keeps role permission claims in sync on every startup** (adds missing ones, removes obsolete ones). After pulling new permissions, restart the API and sign in again so the JWT picks them up. The Dashboard (`/`, full-width) holds the summary cards (total, active, inactive, administrators), the user list and a sample chart (`Users.View` for the user parts). The app uses a custom thin scrollbar in both themes. To add a resource, add its constants and the role mapping in `AppPermissions`, then protect your endpoints with the matching policy.
 
 ## User experience features
 
@@ -214,6 +218,8 @@ At login the API returns `roles` and `permissions`, and the JWT carries one `per
 - **Evolution:** `/evolution` charts net and gross over time (`mode=month` for the same month across years, `mode=year` for yearly aggregates). Years without data are chart gaps (`null`, not zero). Stat cards show max net, min net and percent change between the first and last point with data.
 - **Salary intelligence:** `/salary-intelligence` turns the authenticated user's `SalaryRecord` history into indicators, IPCA purchasing-power comparison, deterministic insights and OLS projection estimates. Five independent API sections load in parallel (summary, series, purchasing power, insights, projection) with skeleton / error / empty / insufficient-data states. Filters use competence range (`yyyy-MM`) and basis (`Net` default or `Gross`). Nothing is persisted: the API recalculates on every request; the client reloads after salary create/update/delete via `SalaryService.changed$`.
 - **Expenses:** `/expenses` manages the competence month (prev/next + month-year picker): summary cards (net, total expenses, committed %, available — available turns red when negative), doughnut by category, stacked fixed×variable bars (last 12 months from `/api/expenses/series`), filters, and a compact scrollable list. Without a salary for the competence, net/available show "—" with a link to create one. `/expenses/categories` manages personal and system categories (`SystemKey`: housing, food, transport, health, education, leisure, subscriptions, taxes, debts, other); empty state can call `POST /api/expense-categories/defaults`. Expenses support unique or monthly recurrence (`SeriesId`); updates/deletes take `scope=This|ThisAndFollowing|All` (competence changes only with `This`). `POST /api/expenses/copy` copies from another month (optional fixed-only), skipping same name+category. Month summary (`GET /api/expenses/summary`) uses the existing `SalaryRecord.NetAmount` for the same year/month — it does not recalculate net with another rule. Max 100 categories/user, 200 expenses/user/month; future competence up to 60 months ahead.
+- **Allocations (Destinação):** `/allocations` edits the monthly salary allocation (`GET/PUT /api/allocations`, `POST /api/allocations/copy`). Lines are `Reserve` or `Investment` (`decimal(18,2)`). Optional `GoalId` on **Reserve** lines only links to an active, non-completed goal of the same user; investment lines cannot be linked (`link_requires_reserve`). Summary returns `GoalId` and goal name. Copy keeps still-valid links and drops the rest. Deleting a goal sets linked lines' `GoalId` to null (`DeleteBehavior.SetNull`) and returns `unlinkedAllocationLines`.
+- **Goals:** `/goals` and `/goals/:id` (`/api/goals`). Saved amount is **derived** (`InitialAmount + deposits − withdrawals`), never persisted. Progress, months remaining (inclusive, min 1), required per month (`Money.Round` / banker's rounding), pace (`Completed` / `Overdue` / `Ahead` / `OnTrack` / `Behind` with a single 2% target tolerance), and completion projection (estimate from the last ≤3 months with net movement) are calculated in Application services using `TimeProvider` for the current competence. Contributions are per competence, not future; archived goals reject new launches (`409 goal_archived`); withdrawals cannot leave saved below zero (`422 insufficient_saved`). Max 100 goals/user and 1.000 contributions/goal. List items expose planned/contributed/pending for the current month from linked allocation reserve lines. Permissions: contributions use `Goals.Update`.
 - **Masks and limits:**
  postal codes are masked per selected country (e.g. `00000-000` for BR, `00000-0000` for US, `A0A 0A0` for CA) and validated for completeness; the phone mask and the maximum number of digits follow the selected country.
 - **International phone input:** a country selector (flag, name, dialing code, searchable) applies the correct mask per country with `libphonenumber-js`; the value is stored in E.164 (e.g. `+5581999990001`). Flags come from `flag-icons` (4x3 SVGs copied as assets).

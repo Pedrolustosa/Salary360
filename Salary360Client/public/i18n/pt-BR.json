@@ -12,7 +12,9 @@
     "salaries": "Salários",
     "evolution": "Evolução",
     "salaryIntelligence": "Inteligência salarial",
-    "expenses": "Despesas"
+    "expenses": "Despesas",
+    "allocations": "Destinação",
+    "goals": "Objetivos"
   },
   "auth": {
     "loginSubtitle": "Cada salário com um propósito.",
@@ -69,7 +71,19 @@
     "categoryCreated": "Categoria criada com sucesso.",
     "categoryUpdated": "Categoria atualizada com sucesso.",
     "categoryDeleted": "Categoria excluída com sucesso.",
-    "defaultsCreated": "{{created}} categorias padrão criadas."
+    "defaultsCreated": "{{created}} categorias padrão criadas.",
+    "goalCreated": "Objetivo criado com sucesso.",
+    "goalUpdated": "Objetivo atualizado com sucesso.",
+    "goalDeleted": "Objetivo excluído com sucesso.",
+    "goalArchived": "Objetivo arquivado.",
+    "goalUnarchived": "Objetivo reativado.",
+    "goalUnlinked": "{{count}} linha(s) de destinação foram desvinculadas do objetivo.",
+    "contributionAdded": "Movimentação registrada com sucesso.",
+    "contributionUpdated": "Movimentação atualizada com sucesso.",
+    "contributionDeleted": "Movimentação excluída com sucesso.",
+    "allocationSaved": "Destinação salva com sucesso.",
+    "allocationCopied": "{{count}} linhas copiadas do mês anterior.",
+    "allocationLinksDropped": "{{count}} vínculo(s) com objetivos foram removidos por não serem válidos."
   },
   "errors": {
     "network": "Não foi possível conectar ao servidor.",
@@ -108,7 +122,27 @@
       "category_in_use": "A categoria está em uso e precisa ser reatribuída.",
       "category_not_found": "Categoria não encontrada.",
       "too_many_categories": "Limite de categorias atingido.",
-      "too_many_expenses_in_month": "Limite de despesas no mês atingido."
+      "too_many_expenses_in_month": "Limite de despesas no mês atingido.",
+      "required": "Campo obrigatório.",
+      "max_length": "Texto acima do limite permitido.",
+      "must_be_positive": "Informe um valor maior que zero.",
+      "invalid_month": "Mês inválido.",
+      "invalid_year": "Ano inválido.",
+      "invalid_goal_type": "Tipo de objetivo inválido.",
+      "invalid_kind": "Tipo de movimentação inválido.",
+      "deadline_in_past": "O prazo não pode estar no passado.",
+      "deadline_too_far": "O prazo excede o limite permitido.",
+      "future_competence": "A competência não pode ser futura.",
+      "too_many_goals": "Limite de objetivos atingido.",
+      "too_many_contributions": "Limite de movimentações do objetivo atingido.",
+      "insufficient_saved": "O valor guardado não pode ficar negativo.",
+      "goal_not_found": "Objetivo não encontrado.",
+      "goal_archived": "O objetivo está arquivado.",
+      "goal_not_linkable": "Este objetivo não pode ser vinculado.",
+      "link_requires_reserve": "Somente linhas de reserva podem ser vinculadas a um objetivo.",
+      "invalid_color": "Cor inválida.",
+      "invalid_icon": "Ícone inválido.",
+      "too_many_lines": "Máximo de 50 linhas por destinação."
     },
     "fields": {
       "required": "Campo obrigatório.",
@@ -137,7 +171,19 @@
       "invalid_recurrence_count": "Quantidade de recorrência inválida.",
       "invalid_scope": "Escopo inválido.",
       "invalid_color": "Cor inválida.",
-      "invalid_icon": "Ícone inválido."
+      "invalid_icon": "Ícone inválido.",
+      "invalid_goal_type": "Tipo de objetivo inválido.",
+      "invalid_kind": "Tipo de movimentação inválido.",
+      "deadline_in_past": "O prazo não pode estar no passado.",
+      "deadline_too_far": "O prazo excede o limite permitido.",
+      "too_many_goals": "Limite de objetivos atingido.",
+      "too_many_contributions": "Limite de movimentações do objetivo atingido.",
+      "insufficient_saved": "O valor guardado não pode ficar negativo.",
+      "goal_not_found": "Objetivo não encontrado.",
+      "goal_archived": "O objetivo está arquivado.",
+      "goal_not_linkable": "Este objetivo não pode ser vinculado.",
+      "link_requires_reserve": "Somente linhas de reserva podem ser vinculadas a um objetivo.",
+      "too_many_lines": "Máximo de 50 linhas por destinação."
     }
   },
   "home": {
@@ -395,7 +441,9 @@
       "Users": "Usuários",
       "Roles": "Perfis de acesso",
       "Salaries": "Salários",
-      "Expenses": "Despesas"
+      "Expenses": "Despesas",
+      "Allocations": "Destinação",
+      "Goals": "Objetivos"
     },
     "actions": {
       "View": "Visualizar",
@@ -471,7 +519,11 @@
     "itemName": "Ex.: Vale-refeição",
     "categoryName": "Ex.: Academia",
     "expenseName": "Ex.: Aluguel",
-    "expenseNotes": "Ex.: Débito automático"
+    "expenseNotes": "Ex.: Débito automático",
+    "goalName": "Ex.: Viagem para o Japão",
+    "goalNotes": "Ex.: Reserva para as passagens",
+    "contributionNote": "Ex.: Bônus do trabalho",
+    "allocationLine": "Ex.: Reserva de emergência"
   },
   "date": {
     "placeholderDmy": "dd/mm/aaaa",
@@ -587,6 +639,157 @@
     "reassignTo": "Nova categoria",
     "states": {
       "error": "Não foi possível carregar as categorias.",
+      "retry": "Tentar novamente"
+    }
+  },
+  "goals": {
+    "title": "Objetivos",
+    "subtitle": "Acompanhe suas metas financeiras e o ritmo de cada uma.",
+    "new": "Novo objetivo",
+    "allTypes": "Todos os tipos",
+    "statusLabel": "Situação dos objetivos",
+    "allKinds": "Todas as movimentações",
+    "details": "Detalhes",
+    "contribute": "Movimentar",
+    "registerPending": "Registrar pendente",
+    "edit": "Editar",
+    "archive": "Arquivar",
+    "unarchive": "Reativar",
+    "delete": "Excluir",
+    "deleteTitle": "Excluir objetivo",
+    "deleteMessage": "Tem certeza de que deseja excluir este objetivo? As linhas de destinação vinculadas serão desvinculadas.",
+    "back": "Voltar",
+    "deadline": "Prazo",
+    "requiredPerMonth": "Necessário por mês",
+    "plannedThisMonth": "Planejado no mês",
+    "pendingThisMonth": "Pendente no mês",
+    "monthsLeft": "meses restantes",
+    "pageOf": "Página {{page}} de {{total}}",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "status": {
+      "Active": "Ativos",
+      "Completed": "Concluídos",
+      "Archived": "Arquivados"
+    },
+    "type": {
+      "EmergencyFund": "Reserva de emergência",
+      "Travel": "Viagem",
+      "Property": "Imóvel",
+      "Vehicle": "Veículo",
+      "Education": "Educação",
+      "Purchase": "Compra",
+      "Other": "Outro"
+    },
+    "pace": {
+      "Completed": "Concluído",
+      "Overdue": "Atrasado",
+      "Ahead": "Adiantado",
+      "OnTrack": "No ritmo",
+      "Behind": "Abaixo do ritmo"
+    },
+    "kind": {
+      "Deposit": "Depósito",
+      "Withdrawal": "Retirada"
+    },
+    "empty": {
+      "Active": "Nenhum objetivo ativo. Crie o primeiro para começar.",
+      "Completed": "Nenhum objetivo concluído ainda.",
+      "Archived": "Nenhum objetivo arquivado."
+    },
+    "states": {
+      "error": "Não foi possível carregar estes dados.",
+      "retry": "Tentar novamente",
+      "notFound": "Objetivo não encontrado."
+    },
+    "stats": {
+      "saved": "Total guardado",
+      "target": "Total das metas",
+      "required": "Necessário por mês",
+      "planned": "Planejado no mês",
+      "ofNet": "{{percent}}% do líquido",
+      "savedShort": "Guardado",
+      "targetShort": "Meta",
+      "remaining": "Faltam"
+    },
+    "estimate": {
+      "label": "Previsão",
+      "on": "Conclusão estimada em {{date}}",
+      "none": "Sem previsão. Registre depósitos para estimar.",
+      "completed": "Objetivo concluído",
+      "average": "Média líquida recente: {{amount}}/mês"
+    },
+    "chart": {
+      "title": "Evolução do objetivo",
+      "saved": "Guardado",
+      "expected": "Esperado",
+      "empty": "Sem dados para o gráfico."
+    },
+    "form": {
+      "createTitle": "Novo objetivo",
+      "editTitle": "Editar objetivo",
+      "name": "Nome",
+      "type": "Tipo",
+      "target": "Valor da meta",
+      "initial": "Valor inicial",
+      "deadline": "Prazo",
+      "color": "Cor",
+      "icon": "Ícone",
+      "notes": "Observações",
+      "save": "Salvar"
+    },
+    "contribution": {
+      "createTitle": "Nova movimentação",
+      "editTitle": "Editar movimentação",
+      "kind": "Tipo",
+      "amount": "Valor",
+      "competence": "Competência",
+      "note": "Observação",
+      "save": "Salvar"
+    },
+    "contributions": {
+      "title": "Movimentações",
+      "empty": "Nenhuma movimentação registrada.",
+      "delete": "Excluir movimentação",
+      "deleteTitle": "Excluir movimentação",
+      "deleteMessage": "Tem certeza de que deseja excluir esta movimentação?"
+    }
+  },
+  "allocations": {
+    "title": "Destinação do salário",
+    "subtitle": "Defina quanto de cada salário vai para reservas e investimentos.",
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "copyPrevious": "Copiar do mês anterior",
+    "copyTitle": "Copiar destinação",
+    "copyMessage": "A destinação atual deste mês será substituída pela do mês anterior. Deseja continuar?",
+    "copyConfirm": "Copiar",
+    "empty": "Nenhuma destinação neste mês.",
+    "addReserve": "Adicionar reserva",
+    "addInvestment": "Adicionar investimento",
+    "addLine": "Adicionar linha",
+    "removeLine": "Remover linha",
+    "lineName": "Nome da linha",
+    "goal": "Objetivo vinculado",
+    "noGoal": "Sem objetivo",
+    "invalidGoalLink": "O objetivo vinculado não é mais válido. Escolha outro ou remova o vínculo.",
+    "save": "Salvar destinação",
+    "sectionEmpty": "Nenhuma linha nesta seção.",
+    "section": {
+      "Reserve": "Reservas",
+      "Investment": "Investimentos"
+    },
+    "sectionHint": {
+      "Reserve": "Valores guardados, podendo ser vinculados a um objetivo.",
+      "Investment": "Valores aplicados em investimentos."
+    },
+    "stats": {
+      "reserve": "Reservas",
+      "investment": "Investimentos",
+      "total": "Total destinado"
+    },
+    "states": {
+      "error": "Não foi possível carregar a destinação.",
       "retry": "Tentar novamente"
     }
   }

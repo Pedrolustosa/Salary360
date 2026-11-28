@@ -7,19 +7,18 @@ import { applyServerErrors } from '../../../core/forms/server-errors';
 import { ColorSwatchPicker } from '../../../shared/color-swatch-picker/color-swatch-picker';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { FieldError } from '../../../shared/field-error/field-error';
-import { Icon } from '../../../shared/icon';
+import { IconPicker } from '../../../shared/icon-picker/icon-picker';
 import { Modal } from '../../../shared/modal/modal';
 import { CategoryColor } from '../../../shared/enums/category-color.enum';
 import { CategoryIcon } from '../enums/category-icon.enum';
 import { ExpenseCategoryListItem } from '../interfaces/expense-category-list-item.interface';
 import { ExpenseCategoryService } from '../services/expense-category.service';
-import { CATEGORY_ICON_OPTIONS, categoryIconName } from '../utils/category-icon-name';
 
 const MAX_NAME = 60;
 
 @Component({
   selector: 'app-category-form-dialog',
-  imports: [ReactiveFormsModule, TranslatePipe, Modal, ColorSwatchPicker, FieldError, Icon, ConfirmDialog],
+  imports: [ReactiveFormsModule, TranslatePipe, Modal, ColorSwatchPicker, FieldError, IconPicker, ConfirmDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './category-form-dialog.html',
   styleUrl: './category-form-dialog.scss',
@@ -39,9 +38,7 @@ export class CategoryFormDialog {
 
   protected readonly saving = signal(false);
   protected readonly discardOpen = signal(false);
-  protected readonly icons = CATEGORY_ICON_OPTIONS;
   protected readonly MaxName = MAX_NAME;
-  protected readonly iconName = categoryIconName;
 
   protected readonly form = this.fb.group({
     name: this.fb.control('', { nonNullable: true, validators: [Validators.maxLength(MAX_NAME)] }),
@@ -78,11 +75,6 @@ export class CategoryFormDialog {
         });
       }
     });
-  }
-
-  protected selectIcon(icon: CategoryIcon): void {
-    this.form.controls.iconKey.setValue(icon);
-    this.form.controls.iconKey.markAsDirty();
   }
 
   protected confirmClose = (): boolean => {

@@ -23,24 +23,7 @@
 
     <div>
       <p class="field-label required">{{ 'expenseCategories.icon' | translate }}</p>
-      <div class="grid grid-cols-5 gap-2">
-        @for (icon of icons; track icon) {
-          <button
-            type="button"
-            class="flex h-10 items-center justify-center rounded-xl border transition"
-            [class.border-brand-500]="form.controls.iconKey.value === icon"
-            [class.bg-brand-50]="form.controls.iconKey.value === icon"
-            [class.dark:bg-brand-900/40]="form.controls.iconKey.value === icon"
-            [class.border-slate-200]="form.controls.iconKey.value !== icon"
-            [class.dark:border-slate-700]="form.controls.iconKey.value !== icon"
-            [attr.aria-pressed]="form.controls.iconKey.value === icon"
-            [attr.aria-label]="icon"
-            (click)="selectIcon(icon)"
-          >
-            <app-icon [name]="iconName(icon)" />
-          </button>
-        }
-      </div>
+      <app-icon-picker formControlName="iconKey" [ariaLabel]="'expenseCategories.icon' | translate" />
       <app-field-error [control]="form.controls.iconKey" />
     </div>
 

@@ -53,6 +53,8 @@ public sealed class GlobalExceptionHandler(
             },
             ErrorCodes.ValidationFailed),
         IdentityOperationException identity => MapIdentity(identity),
+        DomainException domain when domain.Code == "goal_archived" => ApiProblem.Create(
+            StatusCodes.Status409Conflict, "The resource is archived.", domain.Code),
         DomainException domain => ApiProblem.Create(
             StatusCodes.Status422UnprocessableEntity, "A business rule was violated.", domain.Code),
         NotFoundException notFound => ApiProblem.Create(

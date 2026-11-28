@@ -17,4 +17,12 @@ export enum Permission {
   ExpensesCreate = 'Expenses.Create',
   ExpensesUpdate = 'Expenses.Update',
   ExpensesDelete = 'Expenses.Delete',
+  AllocationsView = 'Allocations.View',
+  AllocationsCreate = 'Allocations.Create',
+  AllocationsUpdate = 'Allocations.Update',
+  AllocationsDelete = 'Allocations.Delete',
+  GoalsView = 'Goals.View',
+  GoalsCreate = 'Goals.Create',
+  GoalsUpdate = 'Goals.Update',
+  GoalsDelete = 'Goals.Delete',
 }

@@ -1,0 +1,116 @@
+using Salary360.Domain.Common;
+using Salary360.Domain.Enums;
+
+namespace Salary360.Domain.Entities;
+
+public sealed class SalaryAllocation : AggregateRoot
+{
+    public const int MaxLines = 50;
+    public const int MaxLineNameLength = AllocationLine.MaxNameLength;
+
+    private readonly List<AllocationLine> _lines = [];
+
+    private SalaryAllocation()
+    {
+    }
+
+    public SalaryAllocation(
+        Guid userId,
+        int year,
+        int month,
+        IEnumerable<(string Name, AllocationLineType Type, decimal Amount, Guid? GoalId)> lines)
+    {
+        UserId = userId;
+        CreatedAtUtc = DateTime.UtcNow;
+        Apply(year, month, lines);
+    }
+
+    public Guid UserId { get; private set; }
+
+    public int Year { get; private set; }
+
+    public int Month { get; private set; }
+
+    public DateTime CreatedAtUtc { get; private set; }
+
+    public DateTime UpdatedAtUtc { get; private set; }
+
+    public IReadOnlyCollection<AllocationLine> Lines => _lines.AsReadOnly();
+
+    public decimal TotalReserve
+        => Money.Round(_lines.Where(line => line.Type == AllocationLineType.Reserve).Sum(line => line.Amount));
+
+    public decimal TotalInvestment
+        => Money.Round(_lines.Where(line => line.Type == AllocationLineType.Investment).Sum(line => line.Amount));
+
+    public decimal TotalAllocated => Money.Round(TotalReserve + TotalInvestment);
+
+    public void Update(
+        int year,
+        int month,
+        IEnumerable<(string Name, AllocationLineType Type, decimal Amount, Guid? GoalId)> lines)
+        => Apply(year, month, lines);
+
+    public int ClearGoalLinks(Guid goalId)
+    {
+        var count = 0;
+        foreach (var line in _lines.Where(line => line.GoalId == goalId))
+        {
+            line.ClearGoalLink();
+            count++;
+        }
+
+        if (count > 0)
+            UpdatedAtUtc = DateTime.UtcNow;
+
+        return count;
+    }
+
+    private void Apply(
+        int year,
+        int month,
+        IEnumerable<(string Name, AllocationLineType Type, decimal Amount, Guid? GoalId)> lines)
+    {
+        if (year is < 1900 or > 2100)
+            throw new DomainException("Year is out of range.", "invalid_year");
+
+        if (month is < 1 or > 12)
+            throw new DomainException("Month is out of range.", "invalid_month");
+
+        var lineList = lines.ToList();
+        if (lineList.Count > MaxLines)
+            throw new DomainException("An allocation cannot have more than 50 lines.", "too_many_lines");
+
+        Year = year;
+        Month = month;
+
+        while (_lines.Count > lineList.Count)
+            _lines.RemoveAt(_lines.Count - 1);
+
+        for (var index = 0; index < lineList.Count; index++)
+        {
+            var (name, type, amount, goalId) = lineList[index];
+            if (string.IsNullOrWhiteSpace(name))
+                throw new DomainException("Line name is required.", "required");
+
+            if (name.Trim().Length > MaxLineNameLength)
+                throw new DomainException("Line name exceeds the maximum length.", "max_length");
+
+            if (!Enum.IsDefined(type))
+                throw new DomainException("Line type is invalid.", "invalid");
+
+            if (amount <= 0 || amount > AllocationLine.MaxAmount)
+                throw new DomainException("Line amount must be positive.", "must_be_positive");
+
+            if (type == AllocationLineType.Investment && goalId.HasValue)
+                throw new DomainException("Only reserve lines can link to a goal.", "link_requires_reserve");
+
+            if (index < _lines.Count)
+                _lines[index].Apply(name, type, amount, index, goalId);
+            else
+                _lines.Add(new AllocationLine(Id, name, type, amount, index, goalId));
+        }
+
+        UpdatedAtUtc = DateTime.UtcNow;
+    }
+}

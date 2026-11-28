@@ -18,6 +18,8 @@ export class MonthYearPicker implements ControlValueAccessor {
   private readonly language = inject(LanguageService);
 
   readonly inputId = input('competence');
+  readonly allowFuture = input(false);
+  readonly minValue = input<MonthYearValue | null>(null);
 
   protected readonly text = signal('');
   protected readonly selected = signal<MonthYearValue | null>(null);
@@ -86,22 +88,24 @@ export class MonthYearPicker implements ControlValueAccessor {
       return;
     }
     const current = this.selected();
-    this.viewYear.set(current?.year ?? this.maxYear);
+    this.viewYear.set(current?.year ?? Math.min(Math.max(this.maxYear, this.minYear()), this.upperYear()));
     this.open.set(true);
   }
 
   protected previousYear(): void {
-    this.viewYear.update((year) => Math.max(1900, year - 1));
+    this.viewYear.update((year) => Math.max(this.minYear(), year - 1));
   }
 
   protected nextYear(): void {
-    this.viewYear.update((year) => Math.min(this.maxYear, year + 1));
+    this.viewYear.update((year) => Math.min(this.upperYear(), year + 1));
   }
 
   protected monthAllowed(month: number): boolean {
     const year = this.viewYear();
-    if (year < 1900 || year > this.maxYear) return false;
-    if (year === this.maxYear && month > this.maxMonth) return false;
+    if (year < this.minYear() || year > this.upperYear()) return false;
+    if (!this.allowFuture() && year === this.maxYear && month > this.maxMonth) return false;
+    const min = this.minValue();
+    if (min && year === min.year && month < min.month) return false;
     return month >= 1 && month <= 12;
   }
 
@@ -117,6 +121,14 @@ export class MonthYearPicker implements ControlValueAccessor {
   protected isSelected(month: number): boolean {
     const value = this.selected();
     return !!value && value.year === this.viewYear() && value.month === month;
+  }
+
+  private minYear(): number {
+    return this.minValue()?.year ?? 1900;
+  }
+
+  private upperYear(): number {
+    return this.allowFuture() ? 2100 : this.maxYear;
   }
 
   private format(value: MonthYearValue): string {

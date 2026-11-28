@@ -31,8 +31,9 @@ public static class IdentitySeeder
             {
                 role = new IdentityRole<Guid>(roleName) { Id = Guid.NewGuid() };
                 EnsureSucceeded(await roleManager.CreateAsync(role), $"create role '{roleName}'");
-                await SyncPermissionsAsync(roleManager, role, permissions);
             }
+
+            await SyncPermissionsAsync(roleManager, role, permissions);
         }
 
         await SeedUserAsync(userManager, dbContext, settings.Admin, AppRoles.Admin, logger, cancellationToken);
