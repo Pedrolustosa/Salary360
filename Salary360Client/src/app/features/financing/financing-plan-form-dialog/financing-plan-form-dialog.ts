@@ -196,7 +196,7 @@ export class FinancingPlanFormDialog {
 
   private loadGoals(): void {
     this.goals
-      .list({ status: GoalListStatus.Active, page: 1, pageSize: 100 })
+      .list({ status: GoalListStatus.Active, page: 1, pageSize: 50 })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {

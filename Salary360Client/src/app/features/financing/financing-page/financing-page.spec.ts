@@ -27,7 +27,7 @@ describe('FinancingPage', () => {
   };
 
   const goals = {
-    list: vi.fn(() => of({ items: [], page: 1, pageSize: 100, totalCount: 0 })),
+    list: vi.fn(() => of({ items: [], page: 1, pageSize: 50, totalCount: 0 })),
   };
 
   const auth = { hasPermission: vi.fn(() => true) };
