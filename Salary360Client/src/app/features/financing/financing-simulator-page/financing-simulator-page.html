@@ -1,0 +1,359 @@
+<div class="space-y-4">
+  <section class="card flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-lg font-semibold">{{ 'financing.simulator.title' | translate }}</h1>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ 'financing.simulator.subtitle' | translate }}</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a routerLink="/financing" class="btn-secondary gap-2">
+        <app-icon name="arrow-left" />
+        {{ 'financing.back' | translate }}
+      </a>
+      <button type="button" class="btn-primary gap-2" (click)="saveDraft()">
+        <app-icon name="flag" />
+        {{ 'financing.simulator.saveAsPlan' | translate }}
+      </button>
+    </div>
+  </section>
+
+  <div class="grid gap-4 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+    <section class="card space-y-3">
+      <div>
+        <label class="field-label required" for="financingAssetType">{{ 'financing.form.assetType' | translate }}</label>
+        <app-select
+          inputId="financingAssetType"
+          [options]="assetTypeOptions()"
+          [ngModel]="assetType()"
+          (ngModelChange)="assetType.set($event)"
+          [ariaLabel]="'financing.form.assetType' | translate"
+        />
+      </div>
+
+      <div>
+        <label class="field-label required" for="financingAssetValue">{{ 'financing.form.assetValue' | translate }}</label>
+        <app-amount-percent-input
+          inputId="financingAssetValue"
+          [baseValue]="assetValue() ?? 0"
+          [ngModel]="assetValue()"
+          (ngModelChange)="assetValue.set($event)"
+          [ariaLabel]="'financing.form.assetValue' | translate"
+        />
+      </div>
+
+      <div>
+        <label class="field-label" for="financingDownPayment">{{ 'financing.form.downPayment' | translate }}</label>
+        <app-amount-percent-input
+          inputId="financingDownPayment"
+          [baseValue]="assetValue() ?? 0"
+          [ngModel]="downPayment()"
+          (ngModelChange)="downPayment.set($event)"
+          [ariaLabel]="'financing.form.downPayment' | translate"
+        />
+      </div>
+
+      <div>
+        <label class="field-label required" for="financingTerm">{{ 'financing.form.term' | translate }}</label>
+        <app-duration-input
+          inputId="financingTerm"
+          [ngModel]="termMonths()"
+          (ngModelChange)="termMonths.set($event)"
+          [ariaLabel]="'financing.form.term' | translate"
+        />
+      </div>
+
+      <div>
+        <label class="field-label required" for="financingRate">{{ 'financing.form.rate' | translate }}</label>
+        <app-rate-input
+          inputId="financingRate"
+          [ngModel]="rate()"
+          (ngModelChange)="rate.set($event)"
+          [ariaLabel]="'financing.form.rate' | translate"
+        />
+      </div>
+
+      <div>
+        <span class="field-label">{{ 'financing.form.modality' | translate }}</span>
+        <app-segmented-control
+          [options]="modalityOptions"
+          [ngModel]="modality()"
+          (ngModelChange)="modality.set($event)"
+          [ariaLabel]="'financing.form.modality' | translate"
+        />
+      </div>
+
+      <div>
+        <label class="field-label" for="financingInsurance">{{ 'financing.form.insurance' | translate }}</label>
+        <div class="relative">
+          <input
+            id="financingInsurance"
+            class="field pr-8"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            [value]="insurancePercent() ?? ''"
+            (input)="onInsuranceInput($event)"
+          />
+          <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-400">%</span>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="financingMonthlyFee">{{ 'financing.form.monthlyFee' | translate }}</label>
+        <app-money-input
+          inputId="financingMonthlyFee"
+          [ngModel]="monthlyFee()"
+          (ngModelChange)="monthlyFee.set($event)"
+        />
+      </div>
+
+      <div>
+        <label class="field-label" for="financingFirstInstallment">{{ 'financing.form.firstInstallment' | translate }}</label>
+        <app-month-year-picker
+          inputId="financingFirstInstallment"
+          [allowFuture]="true"
+          [ngModel]="firstInstallment()"
+          (ngModelChange)="firstInstallment.set($event)"
+        />
+      </div>
+
+      <div class="space-y-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold">{{ 'financing.form.costs' | translate }}</h2>
+          <button type="button" class="btn-secondary gap-1 px-2 py-1 text-xs" (click)="addCost()">
+            <app-icon name="plus" />
+            {{ 'financing.form.addCost' | translate }}
+          </button>
+        </div>
+        @if (suggestedCostOptions().length > 0) {
+          <div class="flex flex-wrap gap-1">
+            @for (option of suggestedCostOptions(); track option.value) {
+              <button type="button" class="btn-secondary px-2 py-1 text-xs" (click)="addCost(option.value)">
+                {{ option.label }}
+              </button>
+            }
+          </div>
+        }
+        @for (cost of costs(); track cost.id) {
+          <div class="space-y-2 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+            <input
+              class="field"
+              type="text"
+              [placeholder]="'financing.form.costName' | translate"
+              [ngModel]="cost.name"
+              (ngModelChange)="patchCost(cost.id, { name: $event })"
+            />
+            <app-money-input
+              [inputId]="'costAmount' + cost.id"
+              [ngModel]="cost.amount"
+              (ngModelChange)="patchCost(cost.id, { amount: $event })"
+            />
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                <app-toggle-switch
+                  [inputId]="'costFinanced' + cost.id"
+                  [ngModel]="cost.financed"
+                  (ngModelChange)="patchCost(cost.id, { financed: $event })"
+                />
+                {{ 'financing.form.financed' | translate }}
+              </label>
+              <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                <app-toggle-switch
+                  [inputId]="'costCet' + cost.id"
+                  [ngModel]="cost.countsTowardCet"
+                  (ngModelChange)="patchCost(cost.id, { countsTowardCet: $event })"
+                />
+                {{ 'financing.form.countsTowardCet' | translate }}
+              </label>
+              <button type="button" class="btn-secondary px-2 py-1 text-xs" (click)="removeCost(cost.id)">
+                <app-icon name="trash" />
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="space-y-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold">{{ 'financing.form.extras' | translate }}</h2>
+          <button type="button" class="btn-secondary gap-1 px-2 py-1 text-xs" (click)="addExtra()">
+            <app-icon name="plus" />
+            {{ 'financing.form.addExtra' | translate }}
+          </button>
+        </div>
+        @for (extra of extras(); track extra.id) {
+          <div class="space-y-2 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+            <app-money-input
+              [inputId]="'extraAmount' + extra.id"
+              [ngModel]="extra.amount"
+              (ngModelChange)="patchExtra(extra.id, { amount: $event })"
+            />
+            <app-month-year-picker
+              [inputId]="'extraCompetence' + extra.id"
+              [allowFuture]="true"
+              [ngModel]="extra.competence"
+              (ngModelChange)="patchExtra(extra.id, { competence: $event })"
+            />
+            <app-segmented-control
+              [options]="effectOptions"
+              [ngModel]="extra.effect"
+              (ngModelChange)="patchExtra(extra.id, { effect: $event })"
+              [ariaLabel]="'financing.form.effect' | translate"
+            />
+            <button type="button" class="btn-secondary px-2 py-1 text-xs" (click)="removeExtra(extra.id)">
+              <app-icon name="trash" />
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      @if (state() === 'loading' || state() === 'idle') {
+        <div class="card"><app-skeleton [lines]="8" /></div>
+      } @else if (state() === 'error') {
+        <div class="card space-y-2 py-10 text-center">
+          <p class="text-sm text-slate-500">{{ 'financing.states.error' | translate }}</p>
+          <button type="button" class="btn-secondary text-xs" (click)="retry()">{{ 'financing.states.retry' | translate }}</button>
+        </div>
+      } @else if (state() === 'empty') {
+        <div class="card flex flex-col items-center gap-3 py-12 text-center">
+          <app-icon name="building-library" class="text-slate-400" />
+          <p class="text-sm text-slate-500 dark:text-slate-400">{{ 'financing.states.emptySimulator' | translate }}</p>
+        </div>
+      } @else if (result(); as simulation) {
+        <div class="grid gap-3" [class.lg:grid-cols-2]="systems().length > 1">
+          @for (system of systems(); track system.system) {
+            <article class="card space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-base font-semibold">{{ 'financing.system.' + system.system | translate }}</h2>
+                @if (isCheaper(system.system)) {
+                  <span class="rounded-full bg-brand-100 px-2.5 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-900/40 dark:text-brand-100">
+                    {{ 'financing.results.cheaperBadge' | translate }}
+                  </span>
+                }
+              </div>
+              <dl class="grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <dt class="text-slate-500 dark:text-slate-400">{{ 'financing.results.firstInstallment' | translate }}</dt>
+                  <dd class="font-semibold">{{ money(system.firstInstallment) }}</dd>
+                </div>
+                <div>
+                  <dt class="text-slate-500 dark:text-slate-400">{{ 'financing.results.lastInstallment' | translate }}</dt>
+                  <dd class="font-semibold">{{ money(system.lastInstallment) }}</dd>
+                </div>
+                <div>
+                  <dt class="text-slate-500 dark:text-slate-400">{{ 'financing.results.totalInterest' | translate }}</dt>
+                  <dd class="font-semibold">{{ money(system.totalInterest) }}</dd>
+                </div>
+                <div>
+                  <dt class="text-slate-500 dark:text-slate-400">{{ 'financing.results.totalPaid' | translate }}</dt>
+                  <dd class="font-semibold">{{ money(system.totalPaid) }}</dd>
+                </div>
+                <div>
+                  <dt class="text-slate-500 dark:text-slate-400">{{ 'financing.results.cetMonthly' | translate }}</dt>
+                  <dd class="font-semibold">{{ percent(system.cetMonthly) }}</dd>
+                </div>
+                <div>
+                  <dt class="text-slate-500 dark:text-slate-400">{{ 'financing.results.cetAnnual' | translate }}</dt>
+                  <dd class="font-semibold">{{ percent(system.cetAnnual) }}</dd>
+                </div>
+              </dl>
+              <p class="text-xs text-slate-500 dark:text-slate-400">{{ 'financing.results.cetNote' | translate }}</p>
+              @if (system.interestSaved) {
+                <p class="text-xs text-brand-700 dark:text-brand-400">
+                  {{ 'financing.results.interestSaved' | translate: { amount: money(system.interestSaved) } }}
+                </p>
+              }
+            </article>
+          }
+        </div>
+
+        <div class="card space-y-2 text-sm">
+          <div class="flex flex-wrap gap-4">
+            <div>
+              <span class="text-slate-500 dark:text-slate-400">{{ 'financing.results.financedAmount' | translate }}:</span>
+              <span class="ml-1 font-semibold">{{ money(simulation.financedAmount) }}</span>
+            </div>
+            <div>
+              <span class="text-slate-500 dark:text-slate-400">{{ 'financing.results.upfrontCosts' | translate }}:</span>
+              <span class="ml-1 font-semibold">{{ money(simulation.upfrontCosts) }}</span>
+            </div>
+          </div>
+        </div>
+
+        @if (simulation.incomeCommitment; as commitment) {
+          <article class="card space-y-2">
+            <h2 class="text-sm font-semibold">{{ 'financing.incomeCommitment.title' | translate }}</h2>
+            <dl class="grid gap-2 text-sm sm:grid-cols-2">
+              <div>
+                <dt class="text-slate-500 dark:text-slate-400">{{ 'financing.incomeCommitment.netSalary' | translate }}</dt>
+                <dd class="font-semibold">{{ money(commitment.netSalary) }}</dd>
+              </div>
+              <div>
+                <dt class="text-slate-500 dark:text-slate-400">{{ 'financing.incomeCommitment.firstInstallment' | translate }}</dt>
+                <dd class="font-semibold">{{ money(commitment.firstInstallment) }}</dd>
+              </div>
+              <div>
+                <dt class="text-slate-500 dark:text-slate-400">{{ 'financing.incomeCommitment.commitment' | translate }}</dt>
+                <dd class="font-semibold">{{ percent(commitment.commitmentPercent) }}</dd>
+              </div>
+              <div>
+                <dt class="text-slate-500 dark:text-slate-400">{{ 'financing.incomeCommitment.limit' | translate }}</dt>
+                <dd class="font-semibold">{{ percent(commitment.recommendedLimitPercent) }}</dd>
+              </div>
+            </dl>
+            @if (commitment.exceedsRecommended) {
+              <p class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                {{ 'financing.incomeCommitment.exceeds' | translate }}
+              </p>
+            }
+          </article>
+        }
+
+        @if (simulation.insights.length > 0) {
+          <section class="card space-y-2">
+            <h2 class="text-sm font-semibold">{{ 'financing.insights.title' | translate }}</h2>
+            <ul class="space-y-2">
+              @for (insight of simulation.insights; track insight.code) {
+                <li class="rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+                  {{ 'financing.insights.' + insight.code | translate: insightParams(insight.params) }}
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (chartLabels().length > 0) {
+          <section class="card">
+            <app-tabs
+              [items]="chartTabs"
+              [activeId]="chartTab()"
+              (activeIdChange)="chartTab.set($event)"
+              [ariaLabel]="'financing.charts.title' | translate"
+            >
+              @if (chartTab() === 'balance') {
+                <div class="h-72">
+                  <app-line-chart
+                    [labels]="chartLabels()"
+                    [datasets]="balanceDatasets()"
+                    [yTickFormatter]="moneyTick"
+                    [ariaLabel]="'financing.charts.balance' | translate"
+                  />
+                </div>
+              } @else {
+                <div class="h-72">
+                  <app-line-chart
+                    [labels]="chartLabels()"
+                    [datasets]="installmentDatasets()"
+                    [yTickFormatter]="moneyTick"
+                    [ariaLabel]="'financing.charts.installment' | translate"
+                  />
+                </div>
+              }
+            </app-tabs>
+          </section>
+        }
+      }
+    </section>
+  </div>
+</div>

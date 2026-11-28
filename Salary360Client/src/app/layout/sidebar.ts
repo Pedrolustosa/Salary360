@@ -13,6 +13,13 @@ const NAV_ITEMS: readonly NavItem[] = [
   { labelKey: 'nav.expenses', route: '/expenses', icon: 'receipt-percent', exact: false, permission: Permission.ExpensesView },
   { labelKey: 'nav.allocations', route: '/allocations', icon: 'squares-2x2', exact: false, permission: Permission.AllocationsView },
   { labelKey: 'nav.goals', route: '/goals', icon: 'flag', exact: false, permission: Permission.GoalsView },
+  {
+    labelKey: 'nav.financing',
+    route: '/financing',
+    icon: 'building-library',
+    exact: false,
+    permission: Permission.FinancingView,
+  },
   { labelKey: 'nav.evolution', route: '/evolution', icon: 'chart-bar', exact: false, permission: Permission.SalariesView },
   {
     labelKey: 'nav.salaryIntelligence',

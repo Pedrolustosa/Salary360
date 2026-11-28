@@ -200,6 +200,12 @@ namespace Salary360.Infrastructure.Persistence.Migrations
                     b.Property<int?>("DueDay")
                         .HasColumnType("INTEGER");
 
+                    b.Property<Guid?>("FinancingPlanId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("InstallmentNumber")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("IsPaid")
                         .HasColumnType("INTEGER");
 
@@ -240,6 +246,8 @@ namespace Salary360.Infrastructure.Persistence.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("SeriesId");
+
+                    b.HasIndex("FinancingPlanId", "InstallmentNumber");
 
                     b.HasIndex("UserId", "CategoryId");
 
@@ -288,6 +296,189 @@ namespace Salary360.Infrastructure.Persistence.Migrations
                     b.HasIndex("UserId", "SystemKey");
 
                     b.ToTable("ExpenseCategories", (string)null);
+                });
+
+            modelBuilder.Entity("Salary360.Domain.Entities.FinancingCost", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("CountsTowardCet")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Financed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ProposalId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProposalId");
+
+                    b.ToTable("FinancingCosts", (string)null);
+                });
+
+            modelBuilder.Entity("Salary360.Domain.Entities.FinancingExtraPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Effect")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("PlanId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanId");
+
+                    b.HasIndex("PlanId", "Year", "Month");
+
+                    b.ToTable("FinancingExtraPayments", (string)null);
+                });
+
+            modelBuilder.Entity("Salary360.Domain.Entities.FinancingPlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AssetType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("AssetValue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("ContractedProposalId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("DownPayment")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("DownPaymentGoalId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("FirstInstallmentMonth")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("FirstInstallmentYear")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TermMonths")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DownPaymentGoalId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("FinancingPlans", (string)null);
+                });
+
+            modelBuilder.Entity("Salary360.Domain.Entities.FinancingProposal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AmortizationSystem")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Institution")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("InsurancePercentPerMonth")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("MonthlyFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("PlanId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RateKind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("RatePercent")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanId");
+
+                    b.HasIndex("PlanId", "Institution")
+                        .IsUnique();
+
+                    b.ToTable("FinancingProposals", (string)null);
                 });
 
             modelBuilder.Entity("Salary360.Domain.Entities.Goal", b =>
@@ -724,6 +915,46 @@ namespace Salary360.Infrastructure.Persistence.Migrations
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Salary360.Domain.Entities.FinancingPlan", null)
+                        .WithMany()
+                        .HasForeignKey("FinancingPlanId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("Salary360.Domain.Entities.FinancingCost", b =>
+                {
+                    b.HasOne("Salary360.Domain.Entities.FinancingProposal", null)
+                        .WithMany("Costs")
+                        .HasForeignKey("ProposalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Salary360.Domain.Entities.FinancingExtraPayment", b =>
+                {
+                    b.HasOne("Salary360.Domain.Entities.FinancingPlan", null)
+                        .WithMany("ExtraPayments")
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Salary360.Domain.Entities.FinancingPlan", b =>
+                {
+                    b.HasOne("Salary360.Domain.Entities.Goal", null)
+                        .WithMany()
+                        .HasForeignKey("DownPaymentGoalId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("Salary360.Domain.Entities.FinancingProposal", b =>
+                {
+                    b.HasOne("Salary360.Domain.Entities.FinancingPlan", null)
+                        .WithMany("Proposals")
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Salary360.Domain.Entities.GoalContribution", b =>
@@ -751,6 +982,18 @@ namespace Salary360.Infrastructure.Persistence.Migrations
                         .HasForeignKey("Salary360.Domain.Entities.UserAddress", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Salary360.Domain.Entities.FinancingPlan", b =>
+                {
+                    b.Navigation("ExtraPayments");
+
+                    b.Navigation("Proposals");
+                });
+
+            modelBuilder.Entity("Salary360.Domain.Entities.FinancingProposal", b =>
+                {
+                    b.Navigation("Costs");
                 });
 
             modelBuilder.Entity("Salary360.Domain.Entities.Goal", b =>

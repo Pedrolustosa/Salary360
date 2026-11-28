@@ -9,6 +9,8 @@ using Salary360.Application.Common;
 using Salary360.Application.Common.Interfaces;
 using Salary360.Application.Expenses.Interfaces;
 using Salary360.Application.Expenses.Services;
+using Salary360.Application.Financing.Interfaces;
+using Salary360.Application.Financing.Services;
 using Salary360.Application.Goals;
 using Salary360.Application.Goals.Interfaces;
 using Salary360.Application.Goals.Services;
@@ -51,6 +53,11 @@ public static class DependencyInjection
 
         services.AddOptions<ProjectSettings>().BindConfiguration(ProjectSettings.SectionName);
 
+        services.AddOptions<FinancingSettings>()
+            .BindConfiguration(FinancingSettings.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
         services.AddScoped<IDispatcher, Dispatcher>();
         services.AddValidatorsFromAssembly(applicationAssembly);
 
@@ -71,6 +78,13 @@ public static class DependencyInjection
         services.AddSingleton<IGoalProgressCalculator, GoalProgressCalculator>();
         services.AddSingleton<IGoalPaceEvaluator, GoalPaceEvaluator>();
         services.AddSingleton<IGoalProjectionCalculator, GoalProjectionCalculator>();
+        services.AddSingleton<IRateCalculator, RateCalculator>();
+        services.AddSingleton<IAmortizationStrategyFactory, AmortizationStrategyFactory>();
+        services.AddSingleton<IAmortizationScheduleBuilder, AmortizationScheduleBuilder>();
+        services.AddSingleton<IFinancingSimulator, FinancingSimulator>();
+        services.AddSingleton<IFinancingComparer, FinancingComparer>();
+        services.AddSingleton<IFinancingInsightGenerator, FinancingInsightGenerator>();
+        services.AddSingleton<IDownPaymentScenarioBuilder, DownPaymentScenarioBuilder>();
         services.AddScoped<GoalMetricsBuilder>();
         services.AddScoped<IDefaultExpenseCategoryService, DefaultExpenseCategoryService>();
 
@@ -107,6 +121,7 @@ public static class DependencyInjection
         services.AddScoped<ISampleDataSeeder, ExpensesSampleDataSeeder>();
         services.AddScoped<ISampleDataSeeder, AllocationsSampleDataSeeder>();
         services.AddScoped<ISampleDataSeeder, GoalsSampleDataSeeder>();
+        services.AddScoped<ISampleDataSeeder, FinancingSampleDataSeeder>();
 
         services.AddMemoryCache();
         services.AddHttpClient(IbgeInflationProvider.HttpClientName, (sp, client) =>
@@ -139,6 +154,7 @@ public static class DependencyInjection
         services.AddScoped<IExpenseRepository, ExpenseRepository>();
         services.AddScoped<ISalaryAllocationRepository, SalaryAllocationRepository>();
         services.AddScoped<IGoalRepository, GoalRepository>();
+        services.AddScoped<IFinancingPlanRepository, FinancingPlanRepository>();
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
 
         services.AddIdentityCore<ApplicationUser>(options =>

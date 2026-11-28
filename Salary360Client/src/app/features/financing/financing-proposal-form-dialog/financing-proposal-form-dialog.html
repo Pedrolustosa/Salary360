@@ -1,0 +1,122 @@
+<app-modal
+  [open]="open()"
+  [title]="title()"
+  [dirty]="form.dirty"
+  [confirmClose]="confirmClose"
+  maxWidthClass="max-w-2xl"
+  (cancelled)="cancel()"
+>
+  <form class="space-y-4" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="field-label required" for="proposalInstitution">{{ 'financing.proposals.institution' | translate }}</label>
+        <input
+          id="proposalInstitution"
+          class="field"
+          type="text"
+          formControlName="institution"
+          [attr.maxlength]="MaxInstitution"
+          [placeholder]="'placeholders.financingInstitution' | translate"
+        />
+        <app-field-error [control]="form.controls.institution" />
+      </div>
+      <div>
+        <label class="field-label required" for="proposalSystem">{{ 'financing.form.modality' | translate }}</label>
+        <app-select inputId="proposalSystem" formControlName="amortizationSystem" [options]="systemOptions()" />
+        <app-field-error [control]="form.controls.amortizationSystem" />
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div>
+        <label class="field-label required" for="proposalRate">{{ 'financing.form.rate' | translate }}</label>
+        <app-rate-input inputId="proposalRate" formControlName="rate" />
+        <app-field-error [control]="form.controls.rate" />
+      </div>
+      <div>
+        <label class="field-label" for="proposalInsurance">{{ 'financing.form.insurance' | translate }}</label>
+        <input
+          id="proposalInsurance"
+          class="field"
+          type="text"
+          inputmode="decimal"
+          [value]="form.controls.insurancePercentPerMonth.value ?? ''"
+          (input)="onInsuranceInput($event)"
+        />
+        <app-field-error [control]="form.controls.insurancePercentPerMonth" />
+      </div>
+      <div>
+        <label class="field-label" for="proposalFee">{{ 'financing.form.monthlyFee' | translate }}</label>
+        <app-money-input inputId="proposalFee" formControlName="monthlyFee" [placeholder]="'placeholders.money' | translate" />
+        <app-field-error [control]="form.controls.monthlyFee" />
+      </div>
+    </div>
+
+    <div>
+      <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <p class="field-label mb-0">{{ 'financing.form.costs' | translate }}</p>
+        <div class="flex flex-wrap gap-2">
+          @if (copyCostsFrom()?.length) {
+            <button type="button" class="btn-secondary text-xs" (click)="copyPreviousCosts()">
+              {{ 'financing.proposals.copyCosts' | translate }}
+            </button>
+          }
+          <button type="button" class="btn-secondary text-xs" (click)="addCost()">
+            {{ 'financing.form.addCost' | translate }}
+          </button>
+        </div>
+      </div>
+      <div class="space-y-2" formArrayName="costs">
+        @for (cost of costs.controls; track $index; let i = $index) {
+          <div class="grid gap-2 rounded-lg border border-slate-200 p-3 dark:border-slate-700 sm:grid-cols-12" [formGroupName]="i">
+            <div class="sm:col-span-4">
+              <input class="field" type="text" formControlName="name" [attr.maxlength]="MaxCostName" [placeholder]="'financing.form.costName' | translate" />
+            </div>
+            <div class="sm:col-span-3">
+              <app-money-input [inputId]="'proposalCostAmount' + i" formControlName="amount" [placeholder]="'placeholders.money' | translate" />
+            </div>
+            <div class="flex items-center gap-3 sm:col-span-4">
+              <label class="flex items-center gap-2 text-xs">
+                <app-toggle-switch formControlName="financed" />
+                {{ 'financing.form.financed' | translate }}
+              </label>
+              <label class="flex items-center gap-2 text-xs">
+                <app-toggle-switch formControlName="countsTowardCet" />
+                {{ 'financing.form.countsTowardCet' | translate }}
+              </label>
+            </div>
+            <div class="flex items-center justify-end sm:col-span-1">
+              <button type="button" class="btn-secondary text-xs" (click)="removeCost(i)">{{ 'financing.delete' | translate }}</button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div>
+      <label class="field-label" for="proposalNotes">{{ 'financing.form.notes' | translate }}<span class="field-optional">{{ 'common.optional' | translate }}</span></label>
+      <textarea
+        id="proposalNotes"
+        class="field min-h-16"
+        formControlName="notes"
+        [attr.maxlength]="MaxNotes"
+        [placeholder]="'placeholders.financingNotes' | translate"
+      ></textarea>
+      <app-field-error [control]="form.controls.notes" />
+    </div>
+
+    <div class="flex justify-end gap-2 pt-2">
+      <button type="button" class="btn-secondary" (click)="cancel()">{{ 'common.cancel' | translate }}</button>
+      <button type="submit" class="btn-primary" [disabled]="saving()">{{ 'financing.proposals.save' | translate }}</button>
+    </div>
+  </form>
+</app-modal>
+
+<app-confirm-dialog
+  [open]="discardOpen()"
+  [title]="'financing.unsavedTitle' | translate"
+  [message]="'financing.unsavedMessage' | translate"
+  [confirmLabel]="'financing.discard' | translate"
+  (confirmed)="discardConfirmed()"
+  (cancelled)="discardCancelled()"
+/>

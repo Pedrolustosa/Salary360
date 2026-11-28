@@ -1,0 +1,23 @@
+<div class="flex items-stretch gap-2">
+  <div class="min-w-0 flex-1">
+    <input
+      class="field"
+      type="text"
+      inputmode="decimal"
+      autocomplete="off"
+      [id]="inputId()"
+      [value]="display()"
+      [placeholder]="placeholder()"
+      [disabled]="disabled()"
+      [attr.aria-label]="ariaLabel() || null"
+      (input)="onInput($event)"
+      (blur)="onBlur()"
+    />
+  </div>
+  <app-segmented-control
+    [options]="modeOptions"
+    [ngModel]="mode()"
+    (ngModelChange)="onModeChange($event)"
+    [ariaLabel]="'shared.amountPercent.mode' | translate"
+  />
+</div>

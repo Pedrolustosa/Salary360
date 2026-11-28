@@ -106,6 +106,28 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/goals/goal-detail-page/goal-detail-page').then((m) => m.GoalDetailPage),
       },
+      {
+        path: 'financing',
+        canActivate: [permissionGuard(Permission.FinancingView)],
+        loadComponent: () =>
+          import('./features/financing/financing-page/financing-page').then((m) => m.FinancingPage),
+      },
+      {
+        path: 'financing/simulator',
+        canActivate: [permissionGuard(Permission.FinancingView)],
+        loadComponent: () =>
+          import('./features/financing/financing-simulator-page/financing-simulator-page').then(
+            (m) => m.FinancingSimulatorPage,
+          ),
+      },
+      {
+        path: 'financing/plans/:id',
+        canActivate: [permissionGuard(Permission.FinancingView)],
+        loadComponent: () =>
+          import('./features/financing/financing-plan-page/financing-plan-page').then(
+            (m) => m.FinancingPlanPage,
+          ),
+      },
     ],
   },
   {

@@ -13,6 +13,9 @@ public interface IExpenseCategoryRepository
 
     Task<bool> HasSystemKeyAsync(Guid userId, string systemKey, CancellationToken cancellationToken = default);
 
+    Task<ExpenseCategory?> GetBySystemKeyAsync(
+        Guid userId, string systemKey, CancellationToken cancellationToken = default);
+
     Task<int> CountByUserAsync(Guid userId, CancellationToken cancellationToken = default);
 
     Task<int> CountExpensesAsync(Guid categoryId, CancellationToken cancellationToken = default);

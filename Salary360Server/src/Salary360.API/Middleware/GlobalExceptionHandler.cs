@@ -55,6 +55,8 @@ public sealed class GlobalExceptionHandler(
         IdentityOperationException identity => MapIdentity(identity),
         DomainException domain when domain.Code == "goal_archived" => ApiProblem.Create(
             StatusCodes.Status409Conflict, "The resource is archived.", domain.Code),
+        DomainException domain when domain.Code is "plan_contracted" or "plan_not_contracted" => ApiProblem.Create(
+            StatusCodes.Status409Conflict, "The financing plan state conflicts with this operation.", domain.Code),
         DomainException domain => ApiProblem.Create(
             StatusCodes.Status422UnprocessableEntity, "A business rule was violated.", domain.Code),
         NotFoundException notFound => ApiProblem.Create(

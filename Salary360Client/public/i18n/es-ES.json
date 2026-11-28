@@ -14,7 +14,8 @@
     "salaryIntelligence": "Inteligencia salarial",
     "expenses": "Gastos",
     "allocations": "Destinación",
-    "goals": "Objetivos"
+    "goals": "Objetivos",
+    "financing": "Financiamientos"
   },
   "auth": {
     "loginSubtitle": "Cada salario con un propósito.",
@@ -83,7 +84,16 @@
     "contributionDeleted": "Movimiento eliminado correctamente.",
     "allocationSaved": "Destinación guardada correctamente.",
     "allocationCopied": "{{count}} líneas copiadas del mes anterior.",
-    "allocationLinksDropped": "{{count}} vínculo(s) con objetivos se eliminaron por no ser válidos."
+    "allocationLinksDropped": "{{count}} vínculo(s) con objetivos se eliminaron por no ser válidos.",
+    "financingPlanCreated": "Plan de financiamiento creado con éxito.",
+    "financingPlanUpdated": "Plan de financiamiento actualizado con éxito.",
+    "financingPlanDeleted": "Plan de financiamiento eliminado con éxito.",
+    "financingProposalCreated": "Propuesta agregada con éxito.",
+    "financingProposalUpdated": "Propuesta actualizada con éxito.",
+    "financingProposalDeleted": "Propuesta eliminada con éxito.",
+    "financingContracted": "Financiamiento contratado con éxito.",
+    "financingContractCancelled": "Contrato cancelado. El plan volvió a análisis.",
+    "financingExtraAdded": "Amortización extra registrada con éxito."
   },
   "errors": {
     "network": "No se pudo conectar con el servidor.",
@@ -142,7 +152,28 @@
       "link_requires_reserve": "Solo las líneas de reserva pueden vincularse a un objetivo.",
       "invalid_color": "Color no válido.",
       "invalid_icon": "Icono no válido.",
-      "too_many_lines": "Máximo de 50 líneas por destinación."
+      "too_many_lines": "Máximo de 50 líneas por destinación.",
+      "plan_not_found": "Plan de financiamiento no encontrado.",
+      "proposal_not_found": "Propuesta no encontrada.",
+      "plan_not_contracted": "El plan debe estar contratado.",
+      "proposal_required": "Agrega al menos una propuesta.",
+      "down_payment_exceeds_value": "La entrada no puede ser mayor o igual al valor del bien.",
+      "invalid_asset_type": "Tipo de bien inválido.",
+      "invalid_term": "Plazo inválido.",
+      "term_exceeds_limit": "El plazo excede el límite del tipo de bien.",
+      "invalid_system": "Sistema de amortización inválido.",
+      "invalid_rate_kind": "Tipo de tasa inválido.",
+      "rate_out_of_range": "Tasa fuera del rango permitido.",
+      "too_many_costs": "Límite de costos alcanzado.",
+      "must_be_non_negative": "Ingresa un valor mayor o igual a cero.",
+      "invalid_extra_effect": "Efecto de amortización inválido.",
+      "extra_in_future": "La amortización extra no puede ser futura.",
+      "extra_outside_term": "La amortización extra está fuera del plazo del financiamiento.",
+      "extra_exceeds_balance": "La amortización extra excede el saldo deudor.",
+      "invalid_scenario_range": "Rango de escenario de entrada inválido.",
+      "too_many_scenario_points": "Demasiados puntos en el escenario de entrada.",
+      "invalid_page": "Página inválida.",
+      "invalid_page_size": "Tamaño de página inválido."
     },
     "fields": {
       "required": "Campo obligatorio.",
@@ -183,7 +214,19 @@
       "goal_archived": "El objetivo está archivado.",
       "goal_not_linkable": "Este objetivo no se puede vincular.",
       "link_requires_reserve": "Solo las líneas de reserva pueden vincularse a un objetivo.",
-      "too_many_lines": "Máximo de 50 líneas por destinación."
+      "too_many_lines": "Máximo de 50 líneas por destinación.",
+      "invalid_asset_type": "Tipo de bien inválido.",
+      "must_be_non_negative": "Ingresa un valor mayor o igual a cero.",
+      "down_payment_exceeds_value": "La entrada debe ser menor que el valor del bien.",
+      "invalid_term": "Plazo inválido.",
+      "term_exceeds_limit": "El plazo supera el límite para este tipo de bien.",
+      "invalid_system": "Sistema de amortización inválido.",
+      "invalid_rate_kind": "Tipo de tasa inválido.",
+      "rate_out_of_range": "La tasa está fuera del rango permitido.",
+      "too_many_costs": "Demasiados costos en la propuesta.",
+      "too_many_extras": "Demasiadas amortizaciones extras.",
+      "invalid_extra_effect": "Efecto de amortización inválido.",
+      "extra_outside_term": "La amortización extra está fuera del plazo."
     }
   },
   "home": {
@@ -523,7 +566,10 @@
     "goalName": "Ej.: Viaje a Japón",
     "goalNotes": "Ej.: Ahorro para los pasajes",
     "contributionNote": "Ej.: Bono del trabajo",
-    "allocationLine": "Ej.: Fondo de emergencia"
+    "allocationLine": "Ej.: Fondo de emergencia",
+    "financingPlanName": "Ej.: Departamento centro",
+    "financingNotes": "Ej.: Propuesta del banco X",
+    "financingInstitution": "Ej.: Banco XYZ"
   },
   "date": {
     "placeholderDmy": "dd/mm/aaaa",
@@ -791,6 +837,241 @@
     "states": {
       "error": "No se pudo cargar la destinación.",
       "retry": "Reintentar"
+    }
+  },
+  "shared": {
+    "amountPercent": {
+      "amount": "R$",
+      "percent": "%",
+      "mode": "Modo del valor"
+    },
+    "duration": {
+      "months": "Meses",
+      "years": "Años",
+      "mode": "Unidad del plazo"
+    },
+    "rate": {
+      "monthly": "Mensual",
+      "annual": "Anual",
+      "kind": "Tipo de tasa"
+    }
+  },
+  "financing": {
+    "title": "Financiamientos",
+    "subtitle": "Simula y compara propuestas de crédito inmobiliario y vehicular.",
+    "empty": "Crea un plan o simula un financiamiento para comenzar.",
+    "openSimulator": "Abrir simulador",
+    "back": "Volver",
+    "simulator": {
+      "title": "Simulador de financiamiento",
+      "subtitle": "Compara SAC y Price, costos y el impacto de amortizaciones extras.",
+      "saveAsPlan": "Guardar como plan"
+    },
+    "form": {
+      "assetType": "Tipo de bien",
+      "assetValue": "Valor del bien",
+      "downPayment": "Entrada",
+      "term": "Plazo",
+      "rate": "Tasa de interés",
+      "modality": "Sistema",
+      "insurance": "Seguro (% / mes)",
+      "monthlyFee": "Tarifa mensual",
+      "firstInstallment": "1.ª cuota",
+      "costs": "Costos",
+      "addCost": "Agregar costo",
+      "costName": "Nombre del costo",
+      "financed": "Financiado",
+      "countsTowardCet": "Cuenta para el CET",
+      "extras": "Amortizaciones extras",
+      "addExtra": "Agregar extra",
+      "effect": "Efecto de la amortización",
+      "name": "Nombre del plan",
+      "notes": "Notas",
+      "downPaymentGoal": "Objetivo de la entrada",
+      "noGoal": "Sin objetivo vinculado",
+      "createPlanTitle": "Nuevo plan de financiamiento",
+      "editPlanTitle": "Editar plan",
+      "savePlan": "Guardar plan"
+    },
+    "assetType": {
+      "Property": "Inmueble",
+      "Vehicle": "Vehículo",
+      "Other": "Otro"
+    },
+    "system": {
+      "Sac": "SAC",
+      "Price": "Price"
+    },
+    "modality": {
+      "compare": "Comparar"
+    },
+    "effect": {
+      "ReduceTerm": "Reduce plazo",
+      "ReduceInstallment": "Reduce cuota"
+    },
+    "suggestedCosts": {
+      "itbi": "ITBI",
+      "registry": "Registro",
+      "appraisal": "Tasación",
+      "insurance_fee": "Seguro (costo)",
+      "iof": "IOF",
+      "registration_fee": "Tasa de registro",
+      "lien": "Garantía / alienación"
+    },
+    "results": {
+      "firstInstallment": "1.ª cuota",
+      "lastInstallment": "Última cuota",
+      "totalInterest": "Intereses totales",
+      "totalPaid": "Total pagado",
+      "cetMonthly": "CET mensual",
+      "cetAnnual": "CET anual",
+      "cetNote": "Estimación; puede diferir del CET oficial.",
+      "cheaperBadge": "Menor costo total",
+      "financedAmount": "Monto financiado",
+      "upfrontCosts": "Costos iniciales",
+      "interestSaved": "Intereses ahorrados: {{amount}}",
+      "paidInstallmentsNote": "Las cuotas hasta el mes actual se tratarán como pagadas tras la contratación."
+    },
+    "incomeCommitment": {
+      "title": "Compromiso de ingresos",
+      "netSalary": "Salario neto",
+      "firstInstallment": "1.ª cuota",
+      "commitment": "Compromiso",
+      "limit": "Límite recomendado",
+      "exceeds": "La primera cuota supera el límite recomendado de ingresos."
+    },
+    "insights": {
+      "title": "Insights",
+      "sac_cheaper_total": "El SAC tiene menor costo total (diferencia de {{difference}}).",
+      "price_cheaper_total": "El Price tiene menor costo total (diferencia de {{difference}}).",
+      "price_lower_first_installment": "El Price empieza con una cuota menor (diferencia de {{difference}}).",
+      "sac_crossover_month": "La cuota del SAC se vuelve menor a partir del mes {{month}}.",
+      "installment_above_limit": "La cuota compromete el {{percent}}% de los ingresos, por encima del límite del {{limit}}%.",
+      "extra_saves_interest": "Las amortizaciones extras ahorran cerca de {{amount}} en intereses.",
+      "down_payment_gap": "Tu entrada es del {{percent}}%. Una entrada del {{suggested}}% suele mejorar las condiciones.",
+      "best_proposal_by_cet": "Mejor propuesta por CET: {{institution}} ({{cetAnnual}} a.a.).",
+      "proposals_not_comparable": "Las propuestas no son directamente comparables (plazo o monto financiado distintos).",
+      "cet_spread": "Diferencia de CET entre la mejor y la peor propuesta: {{difference}}."
+    },
+    "charts": {
+      "title": "Gráficos de la simulación",
+      "balance": "Saldo deudor",
+      "installment": "Cuotas",
+      "baseline": "sin extras"
+    },
+    "states": {
+      "error": "No fue posible simular el financiamiento.",
+      "retry": "Intentar de nuevo",
+      "emptySimulator": "Completa valor, plazo y tasa para ver la simulación.",
+      "errorList": "No fue posible cargar los financiamientos.",
+      "notFound": "Plan de financiamiento no encontrado."
+    },
+    "newPlan": "Nuevo plan",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "openPlan": "Abrir plan",
+    "discard": "Descartar",
+    "unsavedTitle": "Cambios sin guardar",
+    "unsavedMessage": "Hay cambios sin guardar. ¿Deseas descartarlos?",
+    "deleteTitle": "Eliminar plan",
+    "deleteMessage": "¿Seguro que deseas eliminar este plan? Esta acción no se puede deshacer.",
+    "status": {
+      "Planning": "En análisis",
+      "Contracted": "Contratado"
+    },
+    "stats": {
+      "outstanding": "Saldo deudor",
+      "nextInstallments": "Cuotas del mes",
+      "percentOfNet": "% del neto",
+      "planning": "Planes en análisis",
+      "ofNet": "de {{amount}} netos"
+    },
+    "tabs": {
+      "label": "Pestañas del plan",
+      "proposals": "Propuestas",
+      "comparison": "Comparación",
+      "schedule": "Cronograma",
+      "tracking": "Seguimiento"
+    },
+    "proposals": {
+      "subtitle": "Compara instituciones y modalidades lado a lado.",
+      "add": "Agregar propuesta",
+      "empty": "Aún no hay propuestas.",
+      "count": "Propuestas",
+      "institution": "Institución",
+      "createTitle": "Nueva propuesta",
+      "editTitle": "Editar propuesta",
+      "save": "Guardar propuesta",
+      "copyCosts": "Copiar costos de la propuesta anterior",
+      "deleteTitle": "Eliminar propuesta",
+      "deleteMessage": "¿Seguro que deseas eliminar esta propuesta?"
+    },
+    "comparison": {
+      "empty": "Agrega propuestas para comparar CET y costo total.",
+      "sortCet": "Por CET",
+      "sortTotalCost": "Por costo total",
+      "sortLabel": "Ordenar comparación",
+      "totalCost": "Costo total",
+      "cetDiff": "Diferencia de CET: {{value}}",
+      "costDiff": "Diferencia de costo: {{value}}",
+      "scenarios": "Escenarios de entrada",
+      "scenariosHint": "Mira el impacto de la entrada en la cuota y el monto financiado.",
+      "minPercent": "Mín. %",
+      "maxPercent": "Máx. %",
+      "stepPercent": "Paso %",
+      "apply": "Aplicar"
+    },
+    "funding": {
+      "title": "Entrada y objetivo",
+      "noGoal": "Ningún objetivo vinculado a esta entrada.",
+      "goal": "Objetivo",
+      "saved": "Guardado",
+      "gap": "Falta",
+      "paceOk": "El ritmo cubre el plazo",
+      "paceShort": "El ritmo es insuficiente para el plazo"
+    },
+    "schedule": {
+      "allYears": "Todos los años",
+      "yearFilter": "Filtrar por año",
+      "pageOf": "Página {{page}} de {{total}}",
+      "empty": "No hay cuotas en el cronograma.",
+      "competence": "Competencia",
+      "installment": "Cuota",
+      "interest": "Intereses",
+      "amortization": "Amortización",
+      "insurance": "Seguro",
+      "fee": "Tarifa",
+      "extra": "Extra",
+      "balance": "Saldo",
+      "previous": "Anterior",
+      "next": "Siguiente"
+    },
+    "tracking": {
+      "paidByDateNotice": "Las cuotas hasta el mes actual se tratan como pagadas.",
+      "progress": "Progreso del financiamiento",
+      "paid": "Cuotas pagadas",
+      "remaining": "Cuotas restantes",
+      "nextInstallment": "Próxima cuota",
+      "remainingInterest": "Intereses restantes",
+      "estimatedEnd": "Fin estimado",
+      "extrasSaved": "Intereses ahorrados con extras",
+      "registerExtra": "Registrar extra",
+      "saveExtra": "Guardar extra",
+      "syncExpenses": "Sincronizar gastos",
+      "syncResult": "{{created}} creadas, {{updated}} actualizadas, {{ignored}} ignoradas."
+    },
+    "contract": {
+      "action": "Contratar",
+      "cancel": "Cancelar contrato",
+      "title": "Contratar financiamiento",
+      "proposal": "Propuesta",
+      "confirm": "Confirmar contratación",
+      "cancelTitle": "Cancelar contrato",
+      "cancelMessage": "El plan volverá a En análisis. Los gastos sincronizados no se eliminarán automáticamente."
+    },
+    "badges": {
+      "bestCet": "Mejor CET",
+      "bestTotalCost": "Mejor costo total"
     }
   }
 }

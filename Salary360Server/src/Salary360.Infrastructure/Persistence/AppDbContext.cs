@@ -28,6 +28,14 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IDomain
 
     public DbSet<GoalContribution> GoalContributions => Set<GoalContribution>();
 
+    public DbSet<FinancingPlan> FinancingPlans => Set<FinancingPlan>();
+
+    public DbSet<FinancingProposal> FinancingProposals => Set<FinancingProposal>();
+
+    public DbSet<FinancingCost> FinancingCosts => Set<FinancingCost>();
+
+    public DbSet<FinancingExtraPayment> FinancingExtraPayments => Set<FinancingExtraPayment>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
