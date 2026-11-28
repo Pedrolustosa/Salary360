@@ -16,7 +16,11 @@ public sealed class PermissionsTests
                 AppPermissions.Salaries.View, AppPermissions.Salaries.Create,
                 AppPermissions.Salaries.Update, AppPermissions.Salaries.Delete,
                 AppPermissions.Expenses.View, AppPermissions.Expenses.Create,
-                AppPermissions.Expenses.Update, AppPermissions.Expenses.Delete
+                AppPermissions.Expenses.Update, AppPermissions.Expenses.Delete,
+                AppPermissions.Allocations.View, AppPermissions.Allocations.Create,
+                AppPermissions.Allocations.Update, AppPermissions.Allocations.Delete,
+                AppPermissions.Goals.View, AppPermissions.Goals.Create,
+                AppPermissions.Goals.Update, AppPermissions.Goals.Delete
             ],
             AppPermissions.ByRole[AppRoles.User]);
 

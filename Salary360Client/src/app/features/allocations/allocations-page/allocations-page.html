@@ -1,0 +1,179 @@
+<div class="space-y-4">
+  <section class="card flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-lg font-semibold">{{ 'allocations.title' | translate }}</h1>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ 'allocations.subtitle' | translate }}</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-1">
+        <button type="button" class="btn-secondary px-2 py-1" [attr.aria-label]="'allocations.previousMonth' | translate" (click)="previousMonth()">
+          <app-icon name="chevron-double-left" />
+        </button>
+        <div class="w-44">
+          <app-month-year-picker
+            inputId="allocationsCompetence"
+            [allowFuture]="true"
+            [ngModel]="pickerValue()"
+            (ngModelChange)="onCompetenceChange($event)"
+          />
+        </div>
+        <button type="button" class="btn-secondary px-2 py-1" [attr.aria-label]="'allocations.nextMonth' | translate" (click)="nextMonth()">
+          <app-icon name="chevron-double-right" />
+        </button>
+      </div>
+      @if (canCreate()) {
+        <button type="button" class="btn-secondary gap-2" [disabled]="copying()" (click)="askCopyPrevious()">
+          <app-icon name="document-duplicate" />
+          {{ 'allocations.copyPrevious' | translate }}
+        </button>
+      }
+    </div>
+  </section>
+
+  @if (loading()) {
+    <section class="card"><app-skeleton [lines]="6" /></section>
+  } @else if (error()) {
+    <section class="card space-y-2 py-10 text-center">
+      <p class="text-sm text-slate-500 dark:text-slate-400">{{ 'allocations.states.error' | translate }}</p>
+      <button type="button" class="btn-secondary text-xs" (click)="retry()">{{ 'allocations.states.retry' | translate }}</button>
+    </section>
+  } @else {
+    <div class="grid items-stretch gap-3 sm:grid-cols-3">
+      <app-stat-card [label]="'allocations.stats.reserve' | translate" [value]="reserveDisplay()" icon="flag" [tone]="StatTone.Emerald" />
+      <app-stat-card [label]="'allocations.stats.investment' | translate" [value]="investmentDisplay()" icon="chart-bar" [tone]="StatTone.Violet" />
+      <app-stat-card [label]="'allocations.stats.total' | translate" [value]="totalDisplay()" icon="banknotes" [tone]="StatTone.Brand" />
+    </div>
+
+    @if (lineCount() === 0) {
+      <section class="card flex flex-col items-center gap-3 py-10 text-center">
+        <app-icon name="squares-2x2" class="text-slate-400" />
+        <p class="text-sm text-slate-500 dark:text-slate-400">{{ 'allocations.empty' | translate }}</p>
+        @if (canUpdate()) {
+          <div class="flex flex-wrap justify-center gap-2">
+            <button type="button" class="btn-primary gap-2" (click)="addLine(AllocationLineType.Reserve)">
+              <app-icon name="plus" />
+              {{ 'allocations.addReserve' | translate }}
+            </button>
+            <button type="button" class="btn-secondary gap-2" (click)="addLine(AllocationLineType.Investment)">
+              <app-icon name="plus" />
+              {{ 'allocations.addInvestment' | translate }}
+            </button>
+          </div>
+        }
+      </section>
+    } @else {
+      <form class="space-y-4" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        @for (type of sectionTypes; track type) {
+          <section class="card space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ 'allocations.section.' + type | translate }}</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">{{ 'allocations.sectionHint.' + type | translate }}</p>
+              </div>
+              @if (canUpdate()) {
+                <button type="button" class="btn-secondary gap-2 px-3 py-1 text-xs" [disabled]="!canAddLine()" (click)="addLine(type)">
+                  <app-icon name="plus" />
+                  {{ 'allocations.addLine' | translate }}
+                </button>
+              }
+            </div>
+
+            <div [formArrayName]="type === AllocationLineType.Reserve ? 'reserve' : 'investment'" class="space-y-2">
+              @for (row of rows(type); track row; let i = $index) {
+                <div
+                  [formGroupName]="i"
+                  [class]="type === AllocationLineType.Reserve ? 'grid items-start gap-2 sm:grid-cols-[1fr_14rem_10rem_auto]' : 'grid items-start gap-2 sm:grid-cols-[1fr_10rem_auto]'"
+                >
+                  <div>
+                    <input
+                      class="field"
+                      type="text"
+                      formControlName="name"
+                      [attr.id]="'allocationName-' + type + '-' + i"
+                      [attr.maxlength]="MaxName"
+                      [attr.aria-label]="'allocations.lineName' | translate"
+                      [placeholder]="'placeholders.allocationLine' | translate"
+                    />
+                    <app-field-error [control]="row.controls.name" />
+                    @if (row.controls.name.touched && row.controls.name.hasError('required') && !row.controls.name.hasError('serverError')) {
+                      <p class="field-error">{{ 'validation.required' | translate }}</p>
+                    }
+                  </div>
+
+                  @if (type === AllocationLineType.Reserve) {
+                    <div>
+                      <app-select
+                        [inputId]="'allocationGoal-' + i"
+                        formControlName="goalId"
+                        [options]="goalOptions()"
+                        [placeholder]="'allocations.noGoal' | translate"
+                        [ariaLabel]="'allocations.goal' | translate"
+                        [searchable]="true"
+                      />
+                      <app-field-error [control]="row.controls.goalId" />
+                      @if (hasInvalidLink(row)) {
+                        <p class="mt-1 flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
+                          <app-icon name="exclamation-triangle" />
+                          {{ 'allocations.invalidGoalLink' | translate }}
+                        </p>
+                      }
+                    </div>
+                  }
+
+                  <div>
+                    <app-money-input
+                      [inputId]="'allocationAmount-' + type + '-' + i"
+                      formControlName="amount"
+                      [placeholder]="'placeholders.money' | translate"
+                    />
+                    <app-field-error [control]="row.controls.amount" />
+                    @if (row.controls.amount.touched && row.controls.amount.invalid && !row.controls.amount.hasError('serverError')) {
+                      <p class="field-error">{{ 'errors.fields.must_be_positive' | translate }}</p>
+                    }
+                  </div>
+
+                  @if (canUpdate()) {
+                    <button
+                      type="button"
+                      class="btn-secondary px-2 py-2 text-rose-600 dark:text-rose-400"
+                      [attr.aria-label]="'allocations.removeLine' | translate"
+                      (click)="removeLine(type, i)"
+                    >
+                      <app-icon name="trash" />
+                    </button>
+                  }
+                </div>
+              } @empty {
+                <p class="py-3 text-center text-sm text-slate-500 dark:text-slate-400">{{ 'allocations.sectionEmpty' | translate }}</p>
+              }
+            </div>
+          </section>
+        }
+
+        @if (canUpdate()) {
+          <div class="flex justify-end">
+            <button type="submit" class="btn-primary" [disabled]="saving()">{{ 'allocations.save' | translate }}</button>
+          </div>
+        }
+      </form>
+    }
+  }
+</div>
+
+<app-confirm-dialog
+  [open]="pendingCompetence() !== null"
+  [title]="'expenses.unsavedTitle' | translate"
+  [message]="'expenses.unsavedMessage' | translate"
+  [confirmLabel]="'expenses.discard' | translate"
+  (confirmed)="discardConfirmed()"
+  (cancelled)="discardCancelled()"
+/>
+
+<app-confirm-dialog
+  [open]="copyConfirmOpen()"
+  [title]="'allocations.copyTitle' | translate"
+  [message]="'allocations.copyMessage' | translate"
+  [confirmLabel]="'allocations.copyConfirm' | translate"
+  (confirmed)="copyPrevious()"
+  (cancelled)="cancelCopy()"
+/>

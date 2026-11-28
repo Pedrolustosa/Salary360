@@ -1,0 +1,87 @@
+<app-modal
+  [open]="open()"
+  [title]="title()"
+  [dirty]="form.dirty"
+  [confirmClose]="confirmClose"
+  maxWidthClass="max-w-xl"
+  (cancelled)="cancel()"
+>
+  @if (loading()) {
+    <p class="py-8 text-center text-sm text-slate-500">{{ 'common.loading' | translate }}</p>
+  } @else {
+    <form class="space-y-4" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="field-label required" for="goalName">{{ 'goals.form.name' | translate }}</label>
+          <input id="goalName" class="field" type="text" formControlName="name" [attr.maxlength]="MaxName" [placeholder]="'placeholders.goalName' | translate" />
+          <app-field-error [control]="form.controls.name" />
+          @if (form.controls.name.touched && form.controls.name.hasError('required') && !form.controls.name.hasError('serverError')) {
+            <p class="field-error">{{ 'validation.required' | translate }}</p>
+          }
+        </div>
+        <div>
+          <label class="field-label required" for="goalType">{{ 'goals.form.type' | translate }}</label>
+          <app-select inputId="goalType" formControlName="type" [options]="typeOptions()" />
+          <app-field-error [control]="form.controls.type" />
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label class="field-label required" for="goalTarget">{{ 'goals.form.target' | translate }}</label>
+          <app-money-input inputId="goalTarget" formControlName="targetAmount" [placeholder]="'placeholders.money' | translate" />
+          <app-field-error [control]="form.controls.targetAmount" />
+          @if (form.controls.targetAmount.touched && form.controls.targetAmount.invalid && !form.controls.targetAmount.hasError('serverError')) {
+            <p class="field-error">{{ 'errors.fields.must_be_positive' | translate }}</p>
+          }
+        </div>
+        <div>
+          <label class="field-label" for="goalInitial">{{ 'goals.form.initial' | translate }}<span class="field-optional">{{ 'common.optional' | translate }}</span></label>
+          <app-money-input inputId="goalInitial" formControlName="initialAmount" [placeholder]="'placeholders.money' | translate" />
+          <app-field-error [control]="form.controls.initialAmount" />
+        </div>
+        <div>
+          <label class="field-label required" for="goalDeadline">{{ 'goals.form.deadline' | translate }}</label>
+          <app-month-year-picker inputId="goalDeadline" formControlName="deadline" [allowFuture]="true" [minValue]="minDeadline" />
+          <app-field-error [control]="form.controls.deadline" />
+          @if (form.controls.deadline.touched && form.controls.deadline.hasError('deadlinePast')) {
+            <p class="field-error">{{ 'errors.fields.deadline_in_past' | translate }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <p class="field-label required">{{ 'goals.form.color' | translate }}</p>
+          <app-color-swatch-picker formControlName="colorKey" [ariaLabel]="'goals.form.color' | translate" />
+          <app-field-error [control]="form.controls.colorKey" />
+        </div>
+        <div>
+          <p class="field-label required">{{ 'goals.form.icon' | translate }}</p>
+          <app-icon-picker formControlName="iconKey" [ariaLabel]="'goals.form.icon' | translate" />
+          <app-field-error [control]="form.controls.iconKey" />
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="goalNotes">{{ 'goals.form.notes' | translate }}<span class="field-optional">{{ 'common.optional' | translate }}</span></label>
+        <textarea id="goalNotes" class="field min-h-16" formControlName="notes" [attr.maxlength]="MaxNotes" [placeholder]="'placeholders.goalNotes' | translate"></textarea>
+        <app-field-error [control]="form.controls.notes" />
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" class="btn-secondary" (click)="cancel()">{{ 'common.cancel' | translate }}</button>
+        <button type="submit" class="btn-primary" [disabled]="saving()">{{ 'goals.form.save' | translate }}</button>
+      </div>
+    </form>
+  }
+</app-modal>
+
+<app-confirm-dialog
+  [open]="discardOpen()"
+  [title]="'expenses.unsavedTitle' | translate"
+  [message]="'expenses.unsavedMessage' | translate"
+  [confirmLabel]="'expenses.discard' | translate"
+  (confirmed)="discardConfirmed()"
+  (cancelled)="discardCancelled()"
+/>

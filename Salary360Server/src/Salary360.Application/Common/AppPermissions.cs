@@ -42,20 +42,40 @@ public static class AppPermissions
         public const string Delete = "Expenses.Delete";
     }
 
+    public static class Allocations
+    {
+        public const string View = "Allocations.View";
+        public const string Create = "Allocations.Create";
+        public const string Update = "Allocations.Update";
+        public const string Delete = "Allocations.Delete";
+    }
+
+    public static class Goals
+    {
+        public const string View = "Goals.View";
+        public const string Create = "Goals.Create";
+        public const string Update = "Goals.Update";
+        public const string Delete = "Goals.Delete";
+    }
+
     public static IReadOnlyList<string> All { get; } =
     [
         Profile.View, Profile.Update,
         Users.View, Users.Create, Users.Update, Users.Delete,
         Roles.View, Roles.Create, Roles.Update, Roles.Delete,
         Salaries.View, Salaries.Create, Salaries.Update, Salaries.Delete,
-        Expenses.View, Expenses.Create, Expenses.Update, Expenses.Delete
+        Expenses.View, Expenses.Create, Expenses.Update, Expenses.Delete,
+        Allocations.View, Allocations.Create, Allocations.Update, Allocations.Delete,
+        Goals.View, Goals.Create, Goals.Update, Goals.Delete
     ];
 
     private static readonly IReadOnlyList<string> UserPermissions =
     [
         Profile.View, Profile.Update,
         Salaries.View, Salaries.Create, Salaries.Update, Salaries.Delete,
-        Expenses.View, Expenses.Create, Expenses.Update, Expenses.Delete
+        Expenses.View, Expenses.Create, Expenses.Update, Expenses.Delete,
+        Allocations.View, Allocations.Create, Allocations.Update, Allocations.Delete,
+        Goals.View, Goals.Create, Goals.Update, Goals.Delete
     ];
 
     public static IReadOnlyDictionary<string, IReadOnlyList<string>> ByRole { get; } =

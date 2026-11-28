@@ -1,0 +1,16 @@
+<div class="flex items-center gap-2">
+  <div
+    class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+    role="progressbar"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    [attr.aria-valuenow]="rounded()"
+    [attr.aria-valuetext]="rounded() + '%'"
+    [attr.aria-label]="ariaLabel() || null"
+  >
+    <div class="bar h-full rounded-full" [class]="barClass()" [style.width]="width()"></div>
+  </div>
+  @if (showLabel()) {
+    <span class="w-10 shrink-0 text-right text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-300">{{ rounded() }}%</span>
+  }
+</div>

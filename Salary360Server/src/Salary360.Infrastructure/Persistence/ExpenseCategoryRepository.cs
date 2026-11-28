@@ -40,6 +40,7 @@ public sealed class ExpenseCategoryRepository(AppDbContext context) : IExpenseCa
         var rows = await context.ExpenseCategories
             .AsNoTracking()
             .Where(category => category.UserId == userId)
+            .OrderBy(category => category.Name ?? category.SystemKey)
             .Select(category => new ExpenseCategoryListItemDto(
                 category.Id,
                 category.Name,
@@ -49,7 +50,6 @@ public sealed class ExpenseCategoryRepository(AppDbContext context) : IExpenseCa
                 context.Expenses.Count(expense => expense.CategoryId == category.Id),
                 category.CreatedAtUtc,
                 category.UpdatedAtUtc))
-            .OrderBy(category => category.Name ?? category.SystemKey)
             .ToListAsync(cancellationToken);
 
         return rows;

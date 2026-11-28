@@ -1,0 +1,52 @@
+<app-modal
+  [open]="open()"
+  [title]="title()"
+  [dirty]="form.dirty"
+  [confirmClose]="confirmClose"
+  maxWidthClass="max-w-md"
+  (cancelled)="cancel()"
+>
+  <form class="space-y-4" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div>
+      <p class="field-label required">{{ 'goals.contribution.kind' | translate }}</p>
+      <app-segmented-control formControlName="kind" [options]="kindOptions" [ariaLabel]="'goals.contribution.kind' | translate" />
+      <app-field-error [control]="form.controls.kind" />
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="field-label required" for="contributionAmount">{{ 'goals.contribution.amount' | translate }}</label>
+        <app-money-input inputId="contributionAmount" formControlName="amount" [placeholder]="'placeholders.money' | translate" />
+        <app-field-error [control]="form.controls.amount" />
+        @if (form.controls.amount.touched && form.controls.amount.invalid && !form.controls.amount.hasError('serverError')) {
+          <p class="field-error">{{ 'errors.fields.must_be_positive' | translate }}</p>
+        }
+      </div>
+      <div>
+        <label class="field-label required" for="contributionCompetence">{{ 'goals.contribution.competence' | translate }}</label>
+        <app-month-year-picker inputId="contributionCompetence" formControlName="competence" />
+        <app-field-error [control]="form.controls.competence" />
+      </div>
+    </div>
+
+    <div>
+      <label class="field-label" for="contributionNote">{{ 'goals.contribution.note' | translate }}<span class="field-optional">{{ 'common.optional' | translate }}</span></label>
+      <input id="contributionNote" class="field" type="text" formControlName="note" [attr.maxlength]="MaxNote" [placeholder]="'placeholders.contributionNote' | translate" />
+      <app-field-error [control]="form.controls.note" />
+    </div>
+
+    <div class="flex justify-end gap-2 pt-2">
+      <button type="button" class="btn-secondary" (click)="cancel()">{{ 'common.cancel' | translate }}</button>
+      <button type="submit" class="btn-primary" [disabled]="saving()">{{ 'goals.contribution.save' | translate }}</button>
+    </div>
+  </form>
+</app-modal>
+
+<app-confirm-dialog
+  [open]="discardOpen()"
+  [title]="'expenses.unsavedTitle' | translate"
+  [message]="'expenses.unsavedMessage' | translate"
+  [confirmLabel]="'expenses.discard' | translate"
+  (confirmed)="discardConfirmed()"
+  (cancelled)="discardCancelled()"
+/>

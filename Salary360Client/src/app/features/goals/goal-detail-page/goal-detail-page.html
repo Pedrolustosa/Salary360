@@ -1,0 +1,229 @@
+<div class="space-y-4">
+  @if (loading()) {
+    <section class="card"><app-skeleton [lines]="5" /></section>
+  } @else if (error() || !goal()) {
+    <section class="card flex flex-col items-center gap-3 py-12 text-center">
+      <app-icon name="flag" class="text-slate-400" />
+      <p class="text-sm text-slate-500 dark:text-slate-400">{{ (notFound() ? 'goals.states.notFound' : 'goals.states.error') | translate }}</p>
+      <div class="flex gap-2">
+        @if (!notFound()) {
+          <button type="button" class="btn-secondary text-xs" (click)="retry()">{{ 'goals.states.retry' | translate }}</button>
+        }
+        <a routerLink="/goals" class="btn-secondary gap-2 text-xs">
+          <app-icon name="arrow-left" />
+          {{ 'goals.back' | translate }}
+        </a>
+      </div>
+    </section>
+  } @else {
+    @let g = goal()!;
+    <section class="card space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white" [class]="categoryColorClasses(g.colorKey).bg">
+            <app-icon [name]="categoryIconName(g.iconKey)" />
+          </span>
+          <div class="min-w-0">
+            <h1 class="truncate text-lg font-semibold">{{ g.name }}</h1>
+            <p class="flex flex-wrap items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+              <span>{{ 'goals.type.' + g.type | translate }}</span>
+              <span class="rounded-full px-2 py-0.5 text-xs font-medium" [class]="paceClasses(g.pace).badge">{{ 'goals.pace.' + g.pace | translate }}</span>
+              @if (g.isArchived) {
+                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ 'goals.status.Archived' | translate }}</span>
+              }
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a routerLink="/goals" class="btn-secondary gap-2">
+            <app-icon name="arrow-left" />
+            {{ 'goals.back' | translate }}
+          </a>
+          @if (canUpdate() && !g.isArchived) {
+            <button type="button" class="btn-primary gap-2" (click)="openContribution()">
+              <app-icon name="plus" />
+              {{ 'goals.contribute' | translate }}
+            </button>
+          }
+          @if (canUpdate()) {
+            <button type="button" class="btn-secondary px-3" [attr.aria-label]="'goals.edit' | translate" (click)="formOpen.set(true)">
+              <app-icon name="pencil-square" />
+            </button>
+            <button type="button" class="btn-secondary px-3" [attr.aria-label]="(g.isArchived ? 'goals.unarchive' : 'goals.archive') | translate" (click)="toggleArchive()">
+              <app-icon [name]="g.isArchived ? 'arrow-path' : 'archive-box'" />
+            </button>
+          }
+          @if (canDelete()) {
+            <button type="button" class="btn-secondary px-3 text-rose-600 dark:text-rose-400" [attr.aria-label]="'goals.delete' | translate" (click)="askDeleteGoal()">
+              <app-icon name="trash" />
+            </button>
+          }
+        </div>
+      </div>
+
+      <app-progress-bar [percent]="percent()" [barClass]="paceClasses(g.pace).bar" [ariaLabel]="g.name" />
+
+      <div class="grid items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <app-stat-card [label]="'goals.stats.savedShort' | translate" [value]="money(g.savedAmount)" icon="banknotes" [tone]="StatTone.Emerald" />
+        <app-stat-card [label]="'goals.stats.targetShort' | translate" [value]="money(g.targetAmount)" icon="flag" [tone]="StatTone.Brand" />
+        <app-stat-card [label]="'goals.stats.remaining' | translate" [value]="money(g.remainingAmount)" icon="chart-bar" [tone]="StatTone.Slate" />
+        <app-stat-card [label]="'goals.requiredPerMonth' | translate" [value]="money(g.requiredPerMonth)" icon="calendar-days" [tone]="StatTone.Violet" [hint]="g.monthsRemaining + ' ' + ('goals.monthsLeft' | translate)" />
+      </div>
+
+      <div class="grid gap-2 text-sm sm:grid-cols-3">
+        <p><span class="text-slate-500 dark:text-slate-400">{{ 'goals.deadline' | translate }}:</span> <span class="font-medium">{{ deadlineLabel() }}</span></p>
+        <p><span class="text-slate-500 dark:text-slate-400">{{ 'goals.estimate.label' | translate }}:</span> <span class="font-medium">{{ estimateLabel() }}</span></p>
+        @if (averageLabel()) {
+          <p class="text-slate-500 dark:text-slate-400">{{ averageLabel() }}</p>
+        }
+        @if (!g.isArchived && !g.isCompleted) {
+          <p><span class="text-slate-500 dark:text-slate-400">{{ 'goals.plannedThisMonth' | translate }}:</span> <span class="font-medium tabular-nums">{{ money(g.plannedThisMonth) }}</span></p>
+          <p><span class="text-slate-500 dark:text-slate-400">{{ 'goals.pendingThisMonth' | translate }}:</span> <span class="font-medium tabular-nums">{{ money(g.pendingThisMonth) }}</span></p>
+        }
+      </div>
+
+      @if (g.notes) {
+        <p class="rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-600 dark:bg-slate-800/50 dark:text-slate-300">{{ g.notes }}</p>
+      }
+    </section>
+
+    <section class="card space-y-3">
+      <h2 class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ 'goals.chart.title' | translate }}</h2>
+      @if (g.series.length === 0) {
+        <p class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">{{ 'goals.chart.empty' | translate }}</p>
+      } @else {
+        <app-line-chart [labels]="chartLabels()" [datasets]="chartDatasets()" [yTickFormatter]="yFormatter" [ariaLabel]="'goals.chart.title' | translate" />
+      }
+    </section>
+
+    <section class="card space-y-3">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <h2 class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ 'goals.contributions.title' | translate }}</h2>
+        <div class="w-40">
+          <app-select
+            inputId="contributionKindFilter"
+            [options]="kindOptions()"
+            [ngModel]="kindFilter()"
+            (ngModelChange)="onKindFilter($event)"
+            [ariaLabel]="'goals.contribution.kind' | translate"
+            [compact]="true"
+          />
+        </div>
+      </div>
+
+      @if (listLoading()) {
+        <app-skeleton [lines]="4" />
+      } @else if (listError()) {
+        <div class="space-y-2 py-8 text-center">
+          <p class="text-sm text-slate-500">{{ 'goals.states.error' | translate }}</p>
+          <button type="button" class="btn-secondary text-xs" (click)="retry()">{{ 'goals.states.retry' | translate }}</button>
+        </div>
+      } @else if (contributions().length === 0) {
+        <p class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">{{ 'goals.contributions.empty' | translate }}</p>
+      } @else {
+        <div class="max-h-[24rem] overflow-auto">
+          <table class="w-full min-w-[34rem] text-sm">
+            <thead class="sticky top-0 bg-white dark:bg-slate-900">
+              <tr class="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                <th class="py-2 pr-3">{{ 'goals.contribution.competence' | translate }}</th>
+                <th class="py-2 pr-3">{{ 'goals.contribution.kind' | translate }}</th>
+                <th class="py-2 pr-3">{{ 'goals.contribution.amount' | translate }}</th>
+                <th class="py-2 pr-3">{{ 'goals.contribution.note' | translate }}</th>
+                @if (canEditContributions()) {
+                  <th class="py-2"></th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of contributions(); track item.id) {
+                <tr class="border-b border-slate-100 dark:border-slate-800">
+                  <td class="py-2.5 pr-3">{{ competence(item.year, item.month) }}</td>
+                  <td class="py-2.5 pr-3">
+                    <span
+                      class="rounded-full px-2 py-0.5 text-xs font-medium"
+                      [class.bg-emerald-100]="item.kind === ContributionKind.Deposit"
+                      [class.text-emerald-700]="item.kind === ContributionKind.Deposit"
+                      [class.dark:bg-emerald-950]="item.kind === ContributionKind.Deposit"
+                      [class.dark:text-emerald-300]="item.kind === ContributionKind.Deposit"
+                      [class.bg-rose-100]="item.kind === ContributionKind.Withdrawal"
+                      [class.text-rose-700]="item.kind === ContributionKind.Withdrawal"
+                      [class.dark:bg-rose-950]="item.kind === ContributionKind.Withdrawal"
+                      [class.dark:text-rose-300]="item.kind === ContributionKind.Withdrawal"
+                    >{{ 'goals.kind.' + item.kind | translate }}</span>
+                  </td>
+                  <td class="py-2.5 pr-3 font-semibold tabular-nums">{{ money(item.amount) }}</td>
+                  <td class="max-w-[16rem] truncate py-2.5 pr-3 text-slate-500 dark:text-slate-400">{{ item.note ?? '—' }}</td>
+                  @if (canEditContributions()) {
+                    <td class="py-2.5">
+                      <div class="flex justify-end gap-2">
+                        <button type="button" class="btn-secondary px-2 py-1 text-xs" [attr.aria-label]="'goals.edit' | translate" (click)="openEditContribution(item)">
+                          <app-icon name="pencil-square" />
+                        </button>
+                        <button type="button" class="btn-secondary px-2 py-1 text-xs text-rose-600 dark:text-rose-400" [attr.aria-label]="'goals.contributions.delete' | translate" (click)="askDeleteContribution(item)">
+                          <app-icon name="trash" />
+                        </button>
+                      </div>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 text-sm text-slate-500 dark:text-slate-400">
+          <span>{{ 'goals.pageOf' | translate: { page: page(), total: totalPages() } }}</span>
+          <div class="flex gap-2">
+            <button type="button" class="btn-secondary px-3 py-1" [disabled]="page() <= 1" (click)="previousPage()">{{ 'goals.previous' | translate }}</button>
+            <button type="button" class="btn-secondary px-3 py-1" [disabled]="page() >= totalPages()" (click)="nextPage()">{{ 'goals.next' | translate }}</button>
+          </div>
+        </div>
+      }
+    </section>
+  }
+</div>
+
+@if (confetti().length > 0) {
+  <div class="confetti-layer" aria-hidden="true">
+    @for (piece of confetti(); track $index) {
+      <span
+        class="confetti"
+        [class.confetti-round]="piece.round"
+        [style.left.%]="piece.left"
+        [style.width.px]="piece.size"
+        [style.height.px]="piece.size * 1.6"
+        [style.background]="piece.color"
+        [style.animation-delay.s]="piece.delay"
+        [style.animation-duration.s]="piece.duration"
+      ></span>
+    }
+  </div>
+}
+
+<app-goal-form-dialog [open]="formOpen()" [goalId]="goal()?.id ?? null" (closed)="formOpen.set(false)" />
+
+<app-contribution-dialog
+  [open]="contributionOpen()"
+  [goalId]="goal()?.id ?? null"
+  [contribution]="editingContribution()"
+  [pendingAmount]="goal()?.pendingThisMonth ?? null"
+  (closed)="closeContribution()"
+/>
+
+<app-confirm-dialog
+  [open]="deleteGoalOpen()"
+  [title]="'goals.deleteTitle' | translate"
+  [message]="'goals.deleteMessage' | translate"
+  [confirmLabel]="'goals.delete' | translate"
+  (confirmed)="confirmDeleteGoal()"
+  (cancelled)="cancelDeleteGoal()"
+/>
+
+<app-confirm-dialog
+  [open]="deletingContribution() !== null"
+  [title]="'goals.contributions.deleteTitle' | translate"
+  [message]="'goals.contributions.deleteMessage' | translate"
+  [confirmLabel]="'goals.contributions.delete' | translate"
+  (confirmed)="confirmDeleteContribution()"
+  (cancelled)="cancelDeleteContribution()"
+/>

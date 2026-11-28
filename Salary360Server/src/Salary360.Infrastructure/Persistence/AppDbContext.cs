@@ -20,6 +20,14 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IDomain
 
     public DbSet<Expense> Expenses => Set<Expense>();
 
+    public DbSet<SalaryAllocation> SalaryAllocations => Set<SalaryAllocation>();
+
+    public DbSet<AllocationLine> AllocationLines => Set<AllocationLine>();
+
+    public DbSet<Goal> Goals => Set<Goal>();
+
+    public DbSet<GoalContribution> GoalContributions => Set<GoalContribution>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

@@ -1,0 +1,194 @@
+<div class="space-y-4">
+  <section class="card flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-lg font-semibold">{{ 'goals.title' | translate }}</h1>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ 'goals.subtitle' | translate }}</p>
+    </div>
+    @if (canCreate()) {
+      <button type="button" class="btn-primary gap-2" (click)="openCreate()">
+        <app-icon name="plus" />
+        {{ 'goals.new' | translate }}
+      </button>
+    }
+  </section>
+
+  <section class="card space-y-3">
+    @if (overviewLoading()) {
+      <app-skeleton [lines]="3" />
+    } @else if (overviewError()) {
+      <div class="space-y-2 py-4 text-center">
+        <p class="text-sm text-slate-500 dark:text-slate-400">{{ 'goals.states.error' | translate }}</p>
+        <button type="button" class="btn-secondary text-xs" (click)="retry()">{{ 'goals.states.retry' | translate }}</button>
+      </div>
+    } @else {
+      <div class="grid items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <app-stat-card [label]="'goals.stats.saved' | translate" [value]="totalSavedDisplay()" icon="banknotes" [tone]="StatTone.Emerald" [percent]="overallPercent()" />
+        <app-stat-card [label]="'goals.stats.target' | translate" [value]="totalTargetDisplay()" icon="flag" [tone]="StatTone.Brand" />
+        <app-stat-card
+          [label]="'goals.stats.required' | translate"
+          [value]="requiredDisplay()"
+          icon="chart-bar"
+          [tone]="StatTone.Violet"
+          [percent]="overview()?.requiredPercentOfNet ?? null"
+          [hint]="requiredHint()"
+        />
+        <app-stat-card [label]="'goals.stats.planned' | translate" [value]="plannedDisplay()" icon="squares-2x2" [tone]="StatTone.Slate" />
+      </div>
+      @if (paceChips().length > 0) {
+        <div class="flex flex-wrap items-center gap-2">
+          @for (chip of paceChips(); track chip.pace) {
+            <span class="rounded-full px-2.5 py-0.5 text-xs font-medium" [class]="paceClasses(chip.pace).badge">
+              {{ 'goals.pace.' + chip.pace | translate }}: {{ chip.count }}
+            </span>
+          }
+        </div>
+      }
+    }
+  </section>
+
+  <section class="space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="w-full sm:w-auto">
+        <app-segmented-control
+          [ngModel]="status()"
+          (ngModelChange)="onStatusChange($event)"
+          [options]="statusOptions"
+          [ariaLabel]="'goals.statusLabel' | translate"
+        />
+      </div>
+      <div class="w-full sm:w-48">
+        <app-select
+          inputId="goalTypeFilter"
+          [options]="typeOptions()"
+          [ngModel]="typeFilter()"
+          (ngModelChange)="onTypeFilter($event)"
+          [ariaLabel]="'goals.form.type' | translate"
+          [compact]="true"
+        />
+      </div>
+    </div>
+
+    @if (listLoading()) {
+      <div class="card"><app-skeleton [lines]="6" /></div>
+    } @else if (listError()) {
+      <div class="card space-y-2 py-8 text-center">
+        <p class="text-sm text-slate-500">{{ 'goals.states.error' | translate }}</p>
+        <button type="button" class="btn-secondary text-xs" (click)="retry()">{{ 'goals.states.retry' | translate }}</button>
+      </div>
+    } @else if (items().length === 0) {
+      <div class="card flex flex-col items-center gap-3 py-12 text-center">
+        <app-icon name="flag" class="text-slate-400" />
+        <p class="text-sm text-slate-500 dark:text-slate-400">{{ 'goals.empty.' + status() | translate }}</p>
+        @if (canCreate() && status() === GoalListStatus.Active) {
+          <button type="button" class="btn-primary gap-2" (click)="openCreate()">
+            <app-icon name="plus" />
+            {{ 'goals.new' | translate }}
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        @for (goal of items(); track goal.id) {
+          <article class="card flex flex-col gap-3 p-4">
+            <div class="flex items-start gap-3">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white" [class]="categoryColorClasses(goal.colorKey).bg">
+                <app-icon [name]="categoryIconName(goal.iconKey)" />
+              </span>
+              <div class="min-w-0 flex-1">
+                <a [routerLink]="['/goals', goal.id]" class="block truncate font-semibold hover:text-brand-600 dark:hover:text-brand-400">{{ goal.name }}</a>
+                <p class="truncate text-xs text-slate-500 dark:text-slate-400">{{ 'goals.type.' + goal.type | translate }}</p>
+              </div>
+              <span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium" [class]="paceClasses(goal.pace).badge">
+                {{ 'goals.pace.' + goal.pace | translate }}
+              </span>
+            </div>
+
+            <div class="space-y-1">
+              <app-progress-bar [percent]="progressPercent(goal.progress)" [barClass]="paceClasses(goal.pace).bar" [ariaLabel]="goal.name" />
+              <p class="flex justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <span class="tabular-nums">{{ money(goal.savedAmount) }}</span>
+                <span class="tabular-nums">{{ money(goal.targetAmount) }}</span>
+              </p>
+            </div>
+
+            <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+              <dt class="text-slate-500 dark:text-slate-400">{{ 'goals.deadline' | translate }}</dt>
+              <dd class="text-right font-medium">{{ deadline(goal) }}</dd>
+              @if (!goal.isCompleted && !goal.isArchived) {
+                <dt class="text-slate-500 dark:text-slate-400">{{ 'goals.requiredPerMonth' | translate }}</dt>
+                <dd class="text-right font-medium tabular-nums">{{ money(goal.requiredPerMonth) }}</dd>
+                @if (goal.plannedThisMonth > 0) {
+                  <dt class="text-slate-500 dark:text-slate-400">{{ 'goals.plannedThisMonth' | translate }}</dt>
+                  <dd class="text-right font-medium tabular-nums">{{ money(goal.plannedThisMonth) }}</dd>
+                  <dt class="text-slate-500 dark:text-slate-400">{{ 'goals.pendingThisMonth' | translate }}</dt>
+                  <dd class="text-right font-medium tabular-nums" [class.text-amber-600]="goal.pendingThisMonth > 0" [class.dark:text-amber-400]="goal.pendingThisMonth > 0">{{ money(goal.pendingThisMonth) }}</dd>
+                }
+              }
+            </dl>
+
+            <div class="mt-auto flex flex-wrap items-center gap-2 pt-1">
+              @if (canUpdate() && !goal.isArchived) {
+                @if (goal.pendingThisMonth > 0) {
+                  <button type="button" class="btn-primary px-3 py-1 text-xs" (click)="openContribution(goal, goal.pendingThisMonth)">
+                    {{ 'goals.registerPending' | translate }}
+                  </button>
+                } @else {
+                  <button type="button" class="btn-secondary px-3 py-1 text-xs" (click)="openContribution(goal)">
+                    {{ 'goals.contribute' | translate }}
+                  </button>
+                }
+              }
+              <a [routerLink]="['/goals', goal.id]" class="btn-secondary px-3 py-1 text-xs">{{ 'goals.details' | translate }}</a>
+              <span class="ml-auto flex gap-1">
+                @if (canUpdate()) {
+                  <button type="button" class="btn-secondary px-2 py-1 text-xs" [attr.aria-label]="'goals.edit' | translate" (click)="openEdit(goal)">
+                    <app-icon name="pencil-square" />
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-secondary px-2 py-1 text-xs"
+                    [attr.aria-label]="(goal.isArchived ? 'goals.unarchive' : 'goals.archive') | translate"
+                    (click)="toggleArchive(goal)"
+                  >
+                    <app-icon [name]="goal.isArchived ? 'arrow-path' : 'archive-box'" />
+                  </button>
+                }
+                @if (canDelete()) {
+                  <button type="button" class="btn-secondary px-2 py-1 text-xs text-rose-600 dark:text-rose-400" [attr.aria-label]="'goals.delete' | translate" (click)="askDelete(goal)">
+                    <app-icon name="trash" />
+                  </button>
+                }
+              </span>
+            </div>
+          </article>
+        }
+      </div>
+
+      <div class="flex items-center justify-between gap-3 text-sm text-slate-500 dark:text-slate-400">
+        <span>{{ 'goals.pageOf' | translate: { page: page(), total: totalPages() } }}</span>
+        <div class="flex gap-2">
+          <button type="button" class="btn-secondary px-3 py-1" [disabled]="page() <= 1" (click)="previousPage()">{{ 'goals.previous' | translate }}</button>
+          <button type="button" class="btn-secondary px-3 py-1" [disabled]="page() >= totalPages()" (click)="nextPage()">{{ 'goals.next' | translate }}</button>
+        </div>
+      </div>
+    }
+  </section>
+</div>
+
+<app-goal-form-dialog [open]="formOpen()" [goalId]="editingId()" (closed)="closeForm()" />
+
+<app-contribution-dialog
+  [open]="contributionOpen()"
+  [goalId]="contributionGoal()?.id ?? null"
+  [pendingAmount]="contributionPending()"
+  (closed)="closeContribution()"
+/>
+
+<app-confirm-dialog
+  [open]="deleting() !== null"
+  [title]="'goals.deleteTitle' | translate"
+  [message]="'goals.deleteMessage' | translate"
+  [confirmLabel]="'goals.delete' | translate"
+  (confirmed)="confirmDelete()"
+  (cancelled)="cancelDelete()"
+/>

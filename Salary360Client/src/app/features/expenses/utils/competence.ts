@@ -1,9 +1,7 @@
 import { MonthYearValue } from '../../../shared/month-year-picker/interfaces/month-year-value.interface';
+import { shiftCompetence } from '../../../shared/utils/shift-competence';
 
-export function shiftCompetence(value: MonthYearValue, delta: number): MonthYearValue {
-  const date = new Date(value.year, value.month - 1 + delta, 1);
-  return { year: date.getFullYear(), month: date.getMonth() + 1 };
-}
+export { shiftCompetence };
 
 export function competenceRangePreview(
   start: MonthYearValue,

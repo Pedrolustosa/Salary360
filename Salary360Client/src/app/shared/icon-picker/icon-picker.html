@@ -1,0 +1,20 @@
+<div class="grid grid-cols-5 gap-2" role="radiogroup" [attr.aria-label]="ariaLabel() || null">
+  @for (icon of icons; track icon) {
+    <button
+      type="button"
+      role="radio"
+      class="flex h-10 items-center justify-center rounded-xl border transition disabled:cursor-not-allowed disabled:opacity-50"
+      [class.border-brand-500]="value() === icon"
+      [class.bg-brand-50]="value() === icon"
+      [class.dark:bg-brand-900/40]="value() === icon"
+      [class.border-slate-200]="value() !== icon"
+      [class.dark:border-slate-700]="value() !== icon"
+      [attr.aria-checked]="value() === icon"
+      [attr.aria-label]="icon"
+      [disabled]="disabled()"
+      (click)="select(icon)"
+    >
+      <app-icon [name]="iconName(icon)" />
+    </button>
+  }
+</div>
