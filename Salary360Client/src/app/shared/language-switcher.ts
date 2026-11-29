@@ -21,6 +21,7 @@ export class LanguageSwitcher {
   protected readonly options: SelectOption[] = this.language.languages.map((item) => ({
     value: item.code,
     label: item.label,
+    flagUrl: `url(flags/${item.flag}.svg)`,
   }));
 
   constructor() {

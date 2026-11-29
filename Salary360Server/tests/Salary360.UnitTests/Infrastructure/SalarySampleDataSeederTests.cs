@@ -53,8 +53,11 @@ public sealed class SalarySampleDataSeederTests : IAsyncLifetime
         var userCount = await context.SalaryRecords.CountAsync(record => record.UserId == userId);
         var adminCount = await context.SalaryRecords.CountAsync(record => record.UserId == adminId);
 
-        Assert.Equal(48, userCount);
-        Assert.Equal(18, adminCount);
+        Assert.True(userCount >= 190);
+        Assert.True(adminCount >= 100);
+        Assert.Contains(
+            await context.SalaryRecords.Where(record => record.UserId == userId).ToListAsync(),
+            record => record.Year == 2010);
     }
 
     [Fact]
@@ -68,8 +71,8 @@ public sealed class SalarySampleDataSeederTests : IAsyncLifetime
         var userCount = await context.SalaryRecords.CountAsync(record => record.UserId == userId);
         var adminCount = await context.SalaryRecords.CountAsync(record => record.UserId == adminId);
 
-        Assert.Equal(48, userCount);
-        Assert.Equal(18, adminCount);
+        Assert.True(userCount >= 190);
+        Assert.True(adminCount >= 100);
     }
 
     [Fact]
@@ -92,8 +95,10 @@ public sealed class SalarySampleDataSeederTests : IAsyncLifetime
             .OrderBy(year => year)
             .ToListAsync();
 
-        Assert.True(userYears.Count >= 4, $"Expected at least 4 years for user, got {userYears.Count}: {string.Join(',', userYears)}");
-        Assert.True(adminYears.Count >= 2, $"Expected at least 2 years for admin, got {adminYears.Count}: {string.Join(',', adminYears)}");
+        Assert.True(userYears.Count >= 15, $"Expected at least 15 years for user, got {userYears.Count}: {string.Join(',', userYears)}");
+        Assert.True(adminYears.Count >= 8, $"Expected at least 8 years for admin, got {adminYears.Count}: {string.Join(',', adminYears)}");
+        Assert.Equal(2010, userYears[0]);
+        Assert.Equal(2018, adminYears[0]);
 
         var userRecords = await context.SalaryRecords
             .Include(record => record.Items)

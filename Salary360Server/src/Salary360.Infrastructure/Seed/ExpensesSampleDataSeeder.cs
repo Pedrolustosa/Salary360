@@ -39,7 +39,7 @@ public sealed class ExpensesSampleDataSeeder(
 
         await SeedForEmailAsync(
             settings.User.Email,
-            SampleDataVolumeCounts.UserExpenseMonthCount(volume),
+            SampleDataVolumeCounts.UserExpenseMonthCount(volume, currentMonth),
             isAdminProfile: false,
             currentMonth,
             UserRandomSeed,
@@ -47,7 +47,7 @@ public sealed class ExpensesSampleDataSeeder(
 
         await SeedForEmailAsync(
             settings.Admin.Email,
-            SampleDataVolumeCounts.AdminExpenseMonthCount(volume),
+            SampleDataVolumeCounts.AdminExpenseMonthCount(volume, currentMonth),
             isAdminProfile: true,
             currentMonth,
             AdminRandomSeed,

@@ -77,6 +77,18 @@ public sealed class InvestmentsSampleDataSeederTests : IAsyncLifetime
                 .Where(investment => investment.UserId == userId)
                 .ToListAsync(),
             investment => investment.Valuations.Count == 0);
+
+        var fixedIncome = await context.Investments
+            .Include(investment => investment.Movements)
+            .Include(investment => investment.Valuations)
+            .SingleAsync(investment => investment.UserId == userId && investment.Name == "CDB Banco Alpha");
+        Assert.True(fixedIncome.Movements.Count >= 200);
+        Assert.True(fixedIncome.Valuations.Count >= 200);
+        Assert.Contains(fixedIncome.Valuations, valuation => valuation.Year == 2010 && valuation.Month == 1);
+        Assert.Contains(fixedIncome.Valuations, valuation => valuation.Year == 2026 && valuation.Month == 11);
+        Assert.Contains(
+            fixedIncome.Movements,
+            movement => movement.Kind == MovementKind.Withdrawal && movement.Year == 2014);
     }
 
     [Fact]

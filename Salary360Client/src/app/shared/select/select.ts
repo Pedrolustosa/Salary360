@@ -34,6 +34,7 @@ export class Select implements ControlValueAccessor {
   readonly ariaLabel = input('');
   readonly searchable = input(false);
   readonly compact = input(false);
+  readonly hideLabels = input(false);
 
   protected readonly value = signal('');
   protected readonly open = signal(false);

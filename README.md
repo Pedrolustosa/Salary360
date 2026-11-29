@@ -1,7 +1,7 @@
 # Salary360
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.5.0-blue?style=for-the-badge" alt="Version v0.5.0" />
+  <img src="https://img.shields.io/badge/version-v0.6.0-blue?style=for-the-badge" alt="Version v0.6.0" />
   <img src="https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET" />
   <img src="https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white" alt="C%23" />
   <img src="https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular" />
@@ -113,13 +113,13 @@ After identity seed, Development can load idempotent fictional sample data so ev
 | Roles + permissions | Yes (`IdentitySeeder`) | Always at startup when roles are missing |
 | Admin / User accounts | Yes (`IdentitySeeder`) | Requires configured passwords |
 | User addresses | Yes (with identity users) | From `Seed:*:Address` |
-| Salaries (`SalaryRecord` / `SalaryItem`) | Yes (`SalarySampleDataSeeder`) | Only when sample data is enabled |
-| Expenses (`ExpenseCategory` / `Expense`) | Yes (`ExpensesSampleDataSeeder`) | Default categories; fixed series (rent/streaming); variables; paid mix; over-net month; gap month without salary; max amount + max notes; education series; smaller admin set; never future competences |
-| Allocations (`SalaryAllocation` / `AllocationLine`) | Yes (`AllocationsSampleDataSeeder`) | Reserve + investment lines for recent competences; runs before goals |
-| Goals (`Goal` / `GoalContribution`) | Yes (`GoalsSampleDataSeeder`) | Ahead / on-track / behind / completed / archived / overdue / empty goals; deposits, one withdrawal, allocation reserve links with planned vs contributed variants; smaller admin set |
-| Investments (`Investment` / movements / valuations) | Yes (`InvestmentsSampleDataSeeder`, order 45) | ~6 holdings (FixedIncome, Treasury, Stocks, RealEstateFunds, Pension, Crypto): 24–36 months of contributions, monthly valuations with up/down months, one withdrawal, one archived, one estimated-from-cost (no valuations), one holding &gt;50% for concentration insight; current-competence Destinação Investment lines linked with planned &gt; / = / &lt; contributed; smaller admin set |
-| Financing (`FinancingPlan` / proposals / extras) | Yes (`FinancingSampleDataSeeder`, order 50) | Property plan with 3 proposals, vehicle with 2, zero-rate other, contracted plan with past first installment + extra + synced expenses, stress plan (cost limit / 480 months), plan linked to home down-payment goal; smaller admin set |
-| Salary intelligence | Computed | Fed by salary sample data; IPCA comes from IBGE at runtime |
+| Salaries (`SalaryRecord` / `SalaryItem`) | Yes (`SalarySampleDataSeeder`) | Medium/large: continuous history from **2010-01** (user) / **2018-01** (admin) to current competence, with a few intentional gap months; small keeps ~12 months |
+| Expenses (`ExpenseCategory` / `Expense`) | Yes (`ExpensesSampleDataSeeder`) | Same month span as salaries; default categories; fixed series (rent/streaming); variables; paid mix; over-net month; gap month without salary; max amount + max notes; education series; never future competences |
+| Allocations (`SalaryAllocation` / `AllocationLine`) | Yes (`AllocationsSampleDataSeeder`) | One allocation per seeded salary month (user full span; admin up to 24); reserve + investment lines that grow over the years; runs before goals |
+| Goals (`Goal` / `GoalContribution`) | Yes (`GoalsSampleDataSeeder`) | Long-running emergency/property goals with monthly deposits from ~2010/2012; travel/completed/archived/overdue/empty variants; withdrawal; links into recent Destinação reserves |
+| Investments (`Investment` / movements / valuations) | Yes (`InvestmentsSampleDataSeeder`, order 45) | ~6 holdings with histories from ~2010–2018 through current competence; monthly contributions/valuations; withdrawals; archived crypto; Destinação `InvestmentId` links |
+| Financing (`FinancingPlan` / proposals / extras) | Yes (`FinancingSampleDataSeeder`, order 50) | Simulation plans + contracted home loan from **2018** and vehicle loan from **2015** (extras + synced installment expenses), stress/linked plans; smaller admin set |
+| Salary intelligence | Computed | Fed by the long salary sample history; IPCA comes from IBGE at runtime |
 | Notifications | No | Ephemeral SignalR messages |
 
 Configuration under `Seed:SampleData`:
@@ -127,7 +127,7 @@ Configuration under `Seed:SampleData`:
 | Key | Default | Purpose |
 | --- | --- | --- |
 | `Enabled` | `false` in `appsettings.json`; `true` in `appsettings.Development.json` | Master switch |
-| `Volume` | `medium` | `small` (~12 / ~1 year), `medium` (~48 / ~4 years), or `large` (~120 / ~10 years) salary competences for the standard user; admin gets a smaller multi-year set |
+| `Volume` | `medium` | `small` (~12 months); `medium`/`large` fill from **2010** (user) / **2018** (admin) through the current competence across salaries, expenses and allocations |
 
 Rules:
 

@@ -74,40 +74,84 @@ public sealed class InvestmentsSampleDataSeeder(
         var fixedIncome = CreateInvestment(
             userId, FixedIncomeName, InvestmentType.FixedIncome, "Banco Alpha",
             CategoryColor.Green, CategoryIcon.Banknotes, now);
-        AddMonthlyContributions(fixedIncome, current, months: 36, amount: 800m, now);
-        AddValuations(fixedIncome, current, months: 36, swing: 0.012m, now);
+        SeedSeries(
+            fixedIncome,
+            SampleHistory.ClampStart(2010, 1, current),
+            current,
+            baseAmount: 400m,
+            annualStep: 40m,
+            swing: 0.012m,
+            now,
+            Withdrawal(2014, 6, 1500m, "Liquidity"),
+            Withdrawal(2018, 3, 2000m, "Home renovation"),
+            Withdrawal(2022, 9, 2500m, "Tax payment"));
 
         var treasury = CreateInvestment(
             userId, TreasuryName, InvestmentType.Treasury, "Tesouro Direto",
             CategoryColor.Blue, CategoryIcon.ReceiptPercent, now);
-        AddMonthlyContributions(treasury, current, months: 30, amount: 200m, now);
-        AddValuations(treasury, current, months: 30, swing: 0.004m, now);
+        SeedSeries(
+            treasury,
+            SampleHistory.ClampStart(2012, 3, current),
+            current,
+            baseAmount: 150m,
+            annualStep: 15m,
+            swing: 0.004m,
+            now,
+            Withdrawal(2019, 11, 800m, "Emergency"));
 
         var stocks = CreateInvestment(
             userId, StocksName, InvestmentType.Stocks, "Clear Corretora",
             CategoryColor.Violet, CategoryIcon.Sparkles, now);
-        AddMonthlyContributions(stocks, current, months: 24, amount: 150m, now);
-        AddValuations(stocks, current, months: 24, swing: 0.035m, now);
-        var withdrawalMonth = current.AddMonths(-6);
-        stocks.AddMovement(
-            MovementKind.Withdrawal, 200m, withdrawalMonth.Year, withdrawalMonth.Month, "Rebalance", now);
+        SeedSeries(
+            stocks,
+            SampleHistory.ClampStart(2015, 1, current),
+            current,
+            baseAmount: 120m,
+            annualStep: 20m,
+            swing: 0.04m,
+            now,
+            Withdrawal(2018, 2, 400m, "Rebalance"),
+            Withdrawal(2020, 4, 600m, "Crash trim"),
+            Withdrawal(2024, 5, 200m, "Rebalance"));
 
         var reit = CreateInvestment(
             userId, ReitName, InvestmentType.RealEstateFunds, "XP Investimentos",
             CategoryColor.Teal, CategoryIcon.Home, now);
-        AddMonthlyContributions(reit, current, months: 24, amount: 100m, now);
-        AddValuations(reit, current, months: 24, swing: 0.02m, now);
+        SeedSeries(
+            reit,
+            SampleHistory.ClampStart(2016, 6, current),
+            current,
+            baseAmount: 80m,
+            annualStep: 10m,
+            swing: 0.02m,
+            now,
+            Withdrawal(2021, 8, 500m, "Portfolio rebalance"));
 
         var pension = CreateInvestment(
             userId, PensionName, InvestmentType.Pension, "Brasilprev",
             CategoryColor.Amber, CategoryIcon.Heart, now);
-        AddMonthlyContributions(pension, current, months: 24, amount: 120m, now);
+        SeedSeries(
+            pension,
+            SampleHistory.ClampStart(2011, 1, current),
+            current,
+            baseAmount: 100m,
+            annualStep: 12m,
+            swing: null,
+            now);
 
         var crypto = CreateInvestment(
             userId, CryptoName, InvestmentType.Crypto, "Mercado Bitcoin",
             CategoryColor.Orange, CategoryIcon.CreditCard, now);
-        AddMonthlyContributions(crypto, current, months: 18, amount: 50m, now);
-        AddValuations(crypto, current, months: 18, swing: 0.08m, now);
+        SeedSeries(
+            crypto,
+            SampleHistory.ClampStart(2018, 1, current),
+            current,
+            baseAmount: 40m,
+            annualStep: 5m,
+            swing: 0.09m,
+            now,
+            Withdrawal(2021, 11, 300m, "Take profit"),
+            Withdrawal(2025, 1, 150m, "Partial exit"));
         crypto.SetArchived(true, now);
 
         return [fixedIncome, treasury, stocks, reit, pension, crypto];
@@ -118,8 +162,14 @@ public sealed class InvestmentsSampleDataSeeder(
         var treasury = CreateInvestment(
             userId, AdminName, InvestmentType.Treasury, "Tesouro Direto",
             CategoryColor.Blue, CategoryIcon.ReceiptPercent, now);
-        AddMonthlyContributions(treasury, current, months: 6, amount: 300m, now);
-        AddValuations(treasury, current, months: 6, swing: 0.003m, now);
+        SeedSeries(
+            treasury,
+            SampleHistory.ClampStart(2018, 1, current),
+            current,
+            baseAmount: 250m,
+            annualStep: 20m,
+            swing: 0.003m,
+            now);
         return [treasury];
     }
 
@@ -185,39 +235,55 @@ public sealed class InvestmentsSampleDataSeeder(
         DateTime now)
         => new(userId, name, type, institution, color, icon, null, now);
 
-    private static void AddMonthlyContributions(
-        Investment investment, DateOnly current, int months, decimal amount, DateTime now)
+    private static (int Year, int Month, decimal Amount, string? Note) Withdrawal(
+        int year, int month, decimal amount, string? note)
+        => (year, month, amount, note);
+
+    private static void SeedSeries(
+        Investment investment,
+        DateOnly start,
+        DateOnly current,
+        decimal baseAmount,
+        decimal annualStep,
+        decimal? swing,
+        DateTime now,
+        params (int Year, int Month, decimal Amount, string? Note)[] withdrawals)
     {
-        for (var offset = months - 1; offset >= 0; offset--)
+        if (start > current)
+            return;
+
+        var netInvested = 0m;
+        var months = SampleHistory.MonthsInclusive(start, current);
+        for (var index = 0; index < months; index++)
         {
-            var competence = current.AddMonths(-offset);
+            var competence = start.AddMonths(index);
+            var yearsElapsed = competence.Year - start.Year;
+            var amount = baseAmount + annualStep * yearsElapsed;
             investment.AddMovement(
                 MovementKind.Contribution, amount, competence.Year, competence.Month, null, now);
+            netInvested += amount;
+
+            if (swing is not null)
+            {
+                var wave = (decimal)Math.Sin(index * 0.55) * swing.Value;
+                var trend = Math.Min(0.35m, yearsElapsed * 0.018m);
+                var marketValue = Math.Clamp(netInvested * (1m + wave + trend), 0m, InvestmentValuation.MaxAmount);
+                investment.SetValuation(competence.Year, competence.Month, marketValue, now);
+            }
+
+            foreach (var withdrawal in withdrawals.Where(item =>
+                         item.Year == competence.Year && item.Month == competence.Month))
+            {
+                investment.AddMovement(
+                    MovementKind.Withdrawal,
+                    withdrawal.Amount,
+                    competence.Year,
+                    competence.Month,
+                    withdrawal.Note,
+                    now);
+                netInvested = Math.Max(0m, netInvested - withdrawal.Amount);
+            }
         }
     }
 
-    private static void AddValuations(
-        Investment investment,
-        DateOnly current,
-        int months,
-        decimal swing,
-        DateTime now)
-    {
-        var running = 0m;
-        for (var offset = months - 1; offset >= 0; offset--)
-        {
-            var competence = current.AddMonths(-offset);
-            var contributed = investment.Movements
-                .Where(movement =>
-                    movement.Kind == MovementKind.Contribution
-                    && movement.Year == competence.Year
-                    && movement.Month == competence.Month)
-                .Sum(movement => movement.Amount);
-            running += contributed;
-
-            var wave = (decimal)Math.Sin(offset * 0.7) * swing;
-            var marketValue = Math.Max(0m, running * (1m + wave));
-            investment.SetValuation(competence.Year, competence.Month, marketValue, now);
-        }
-    }
 }
