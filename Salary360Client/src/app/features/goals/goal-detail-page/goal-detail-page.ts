@@ -29,7 +29,7 @@ import { ContributionKind } from '../enums/contribution-kind.enum';
 import { GoalContribution } from '../interfaces/goal-contribution.interface';
 import { GoalDetail } from '../interfaces/goal-detail.interface';
 import { GoalService } from '../services/goal.service';
-import { competenceLabel } from '../utils/competence-label';
+import { competenceLabel } from '../../../shared/utils/competence-label';
 import { createGoalConfetti } from '../utils/goal-confetti';
 import { goalPaceClasses } from '../utils/goal-pace-classes';
 import { progressPercent } from '../utils/goal-progress';

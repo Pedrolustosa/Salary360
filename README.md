@@ -1,7 +1,7 @@
 # Salary360
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.4.1-blue?style=for-the-badge" alt="Version v0.4.1" />
+  <img src="https://img.shields.io/badge/version-v0.5.0-blue?style=for-the-badge" alt="Version v0.5.0" />
   <img src="https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET" />
   <img src="https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white" alt="C%23" />
   <img src="https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular" />
@@ -26,14 +26,15 @@
 
 ## Purpose of this repository
 
-**Salary360** is a mature full-stack product (**.NET 10** + **Angular 22**) that gives every paycheck a plan: organize the month (gross → benefits/deductions → net), compare evolution and purchasing power, track expenses against that net, allocate reserves and investments, follow savings **goals**, and plan **financing** (simulate SAC × Price, compare bank proposals, contract and sync installments as fixed expenses).
+**Salary360** is a mature full-stack product (**.NET 10** + **Angular 22**) that gives every paycheck a plan: organize the month (gross → benefits/deductions → net), compare evolution and purchasing power, track expenses against that net, allocate reserves and investments, follow savings **goals**, manage a manual **investments** portfolio, and plan **financing** (simulate SAC × Price, compare bank proposals, contract and sync installments as fixed expenses).
 
-At **v0.4.1** the domain surface is complete end-to-end (API + Angular screens + sample data for Development):
+At **v0.5.0** the domain surface is complete end-to-end (API + Angular screens + sample data for Development):
 
 - **Salaries** — monthly CRUD, live net with banker's rounding, evolution charts;
 - **Expenses** — personal/system categories, fixed/variable items with recurrence, month summary vs net, copy between competences;
-- **Allocations** — reserve/investment lines per competence, optional link from reserves to active goals;
+- **Allocations** — reserve/investment lines per competence, optional link from reserves to active goals and from investment lines to active investments;
 - **Goals** — targets, contributions, pace/projection via `TimeProvider`, archive rules;
+- **Investments** — manual portfolio (contributions/withdrawals, valuations, Modified Dietz returns, composition, projection), Destinação `InvestmentId` linking;
 - **Financing** — SAC/Price simulator, multi-bank proposals, CET estimate, contract tracking, expense sync into `debts`;
 - **Salary intelligence** — summary, series, IBGE/IPCA purchasing power, deterministic insights, OLS projection;
 - **Platform** — Identity (confirm e-mail + resend), JWT + role permissions, SignalR notifications, profile/address, admin matrix, light/dark theme, i18n (pt-BR | en-US | es-ES);
@@ -45,11 +46,11 @@ At **v0.4.1** the domain surface is complete end-to-end (API + Angular screens +
 | --- | --- |
 | Architecture | Clean Architecture, DDD building blocks, CQRS (own lightweight dispatcher, no MediatR), IoC composition root, `TimeProvider` for clocks, centralized exception handling, structured JSON logging |
 | Code organization | One type per file; interfaces in `Interfaces/` / `interfaces/`, enums in `Enums/` / `enums/`; HTTP contracts under `Contracts/Requests|Responses` |
-| Domains | Salaries, Expenses (+ categories), Allocations, Goals (+ contributions), Financing (plans/proposals/schedules), Salary intelligence (IPCA), Auth/Profile, Users/Roles, Notifications |
+| Domains | Salaries, Expenses (+ categories), Allocations, Goals (+ contributions), Investments (+ movements/valuations), Financing (plans/proposals/schedules), Salary intelligence (IPCA), Auth/Profile, Users/Roles, Notifications |
 | Authentication | ASP.NET Core Identity, JWT Bearer, sign-up with **e-mail confirmation**, **resend**, lockout, rate limiting; failed confirmation delivery returns `503 email_delivery_failed` |
 | Authorization | Roles `Admin` / `User` and **permissions** (`Resource.Action`) as role claims in the JWT, one policy per permission |
 | User data | Display name, date of birth, phone, status (Active/Inactive), terms/privacy timestamps, profile picture URL, optional `UserAddress`, created/updated timestamps; profile screen and admin user list |
-| Data | EF Core 10 + SQLite, migrations applied at startup, idempotent identity seed + Development sample data (salaries, expenses, allocations, goals, financing) |
+| Data | EF Core 10 + SQLite, migrations applied at startup, idempotent identity seed + Development sample data (salaries, expenses, allocations, goals, investments, financing) |
 | E-mail | `IEmailSender` (SMTP MailKit / Log), shared HTML confirmation template with body/footer placeholders |
 | Real time | SignalR hub `/hubs/notifications` (JWT query string), `INotificationPublisher`, Angular client with reconnect |
 | Frontend | Angular 22 standalone (`.ts` / `.html` / `.scss`), signals + OnPush, Tailwind, Chart.js, custom form controls (no native date/select), ngx-toastr, ngx-translate, light/dark theme |
@@ -67,7 +68,7 @@ Salary360/
 │       ├── core/                    auth, API helpers, interceptors, language and theme services (each with interfaces/, enums/, constants/)
 │       ├── layout/                  shell, sidebar, navbar, notification bell
 │       ├── features/                auth, home, admin, profile, salaries, evolution,
-│       │                            salary-intelligence, expenses, allocations, goals, financing
+│       │                            salary-intelligence, expenses, allocations, goals, investments, financing
 │       └── shared/                  icon (Heroicons), charts, form controls (incl. amount-percent, duration, rate, tabs), modal, theme toggle, progress-bar, icon-picker
 └── Salary360Server/
     ├── src/
@@ -116,6 +117,7 @@ After identity seed, Development can load idempotent fictional sample data so ev
 | Expenses (`ExpenseCategory` / `Expense`) | Yes (`ExpensesSampleDataSeeder`) | Default categories; fixed series (rent/streaming); variables; paid mix; over-net month; gap month without salary; max amount + max notes; education series; smaller admin set; never future competences |
 | Allocations (`SalaryAllocation` / `AllocationLine`) | Yes (`AllocationsSampleDataSeeder`) | Reserve + investment lines for recent competences; runs before goals |
 | Goals (`Goal` / `GoalContribution`) | Yes (`GoalsSampleDataSeeder`) | Ahead / on-track / behind / completed / archived / overdue / empty goals; deposits, one withdrawal, allocation reserve links with planned vs contributed variants; smaller admin set |
+| Investments (`Investment` / movements / valuations) | Yes (`InvestmentsSampleDataSeeder`, order 45) | ~6 holdings (FixedIncome, Treasury, Stocks, RealEstateFunds, Pension, Crypto): 24–36 months of contributions, monthly valuations with up/down months, one withdrawal, one archived, one estimated-from-cost (no valuations), one holding &gt;50% for concentration insight; current-competence Destinação Investment lines linked with planned &gt; / = / &lt; contributed; smaller admin set |
 | Financing (`FinancingPlan` / proposals / extras) | Yes (`FinancingSampleDataSeeder`, order 50) | Property plan with 3 proposals, vehicle with 2, zero-rate other, contracted plan with past first installment + extra + synced expenses, stress plan (cost limit / 480 months), plan linked to home down-payment goal; smaller admin set |
 | Salary intelligence | Computed | Fed by salary sample data; IPCA comes from IBGE at runtime |
 | Notifications | No | Ephemeral SignalR messages |
@@ -212,6 +214,7 @@ Permissions follow the `Resource.Action` format and live in `AppPermissions` (Ap
 | Expenses | View, Create, Update, Delete | ✔ | ✔ |
 | Allocations | View, Create, Update, Delete | ✔ | ✔ |
 | Goals | View, Create, Update, Delete | ✔ | ✔ |
+| Investments | View, Create, Update, Delete | ✔ | ✔ |
 | Financing | View, Create, Update, Delete | ✔ | ✔ |
 
 At login the API returns `roles` and `permissions`, and the JWT carries one `permission` claim for each. Controllers use `[Authorize(Policy = AppPermissions.Users.View)]`; the Angular app uses `permissionGuard` and `AuthService.hasPermission(...)`. The admin screen (`/admin`) shows the roles/permissions matrix, editable only by users with `Roles.Update` (the `Admin` role is locked; changes apply at the next login). **`IdentitySeeder` keeps role permission claims in sync on every startup** (adds missing ones, removes obsolete ones). After pulling new permissions, restart the API and sign in again so the JWT picks them up. The Dashboard (`/`, full-width) holds the summary cards (total, active, inactive, administrators), the user list and a sample chart (`Users.View` for the user parts). The app uses a custom thin scrollbar in both themes. To add a resource, add its constants and the role mapping in `AppPermissions`, then protect your endpoints with the matching policy.
@@ -226,8 +229,9 @@ At login the API returns `roles` and `permissions`, and the JWT carries one `per
 - **Evolution:** `/evolution` charts net and gross over time (`mode=month` for the same month across years, `mode=year` for yearly aggregates). Years without data are chart gaps (`null`, not zero). Stat cards show max net, min net and percent change between the first and last point with data.
 - **Salary intelligence:** `/salary-intelligence` turns the authenticated user's `SalaryRecord` history into indicators, IPCA purchasing-power comparison, deterministic insights and OLS projection estimates. Five independent API sections load in parallel (summary, series, purchasing power, insights, projection) with skeleton / error / empty / insufficient-data states. Filters use competence range (`yyyy-MM`) and basis (`Net` default or `Gross`). Nothing is persisted: the API recalculates on every request; the client reloads after salary create/update/delete via `SalaryService.changed$`.
 - **Expenses:** `/expenses` manages the competence month (prev/next + month-year picker): summary cards (net, total expenses, committed %, available — available turns red when negative), doughnut by category, stacked fixed×variable bars (last 12 months from `/api/expenses/series`), filters, and a compact scrollable list. Without a salary for the competence, net/available show "—" with a link to create one. `/expenses/categories` manages personal and system categories (`SystemKey`: housing, food, transport, health, education, leisure, subscriptions, taxes, debts, other); empty state can call `POST /api/expense-categories/defaults`. Expenses support unique or monthly recurrence (`SeriesId`); updates/deletes take `scope=This|ThisAndFollowing|All` (competence changes only with `This`). `POST /api/expenses/copy` copies from another month (optional fixed-only), skipping same name+category. Month summary (`GET /api/expenses/summary`) uses the existing `SalaryRecord.NetAmount` for the same year/month — it does not recalculate net with another rule. Max 100 categories/user, 200 expenses/user/month; future competence up to 60 months ahead.
-- **Allocations (Destinação):** `/allocations` edits the monthly salary allocation (`GET/PUT /api/allocations`, `POST /api/allocations/copy`). Lines are `Reserve` or `Investment` (`decimal(18,2)`). Optional `GoalId` on **Reserve** lines only links to an active, non-completed goal of the same user; investment lines cannot be linked (`link_requires_reserve`). Summary returns `GoalId` and goal name. Copy keeps still-valid links and drops the rest. Deleting a goal sets linked lines' `GoalId` to null (`DeleteBehavior.SetNull`) and returns `unlinkedAllocationLines`.
+- **Allocations (Destinação):** `/allocations` edits the monthly salary allocation (`GET/PUT /api/allocations`, `POST /api/allocations/copy`). Lines are `Reserve` or `Investment` (`decimal(18,2)`). Optional `GoalId` on **Reserve** lines links to an active, non-completed goal; optional `InvestmentId` on **Investment** lines links to an active (non-archived) investment of the same user. Cross-type links are rejected (`link_requires_reserve` / `link_requires_investment`). Summary returns both ids and names. Copy keeps still-valid links and drops the rest. Deleting a goal or investment clears the matching FK (`DeleteBehavior.SetNull`) and returns `unlinkedAllocationLines`.
 - **Goals:** `/goals` and `/goals/:id` (`/api/goals`). Saved amount is **derived** (`InitialAmount + deposits − withdrawals`), never persisted. Progress, months remaining (inclusive, min 1), required per month (`Money.Round` / banker's rounding), pace (`Completed` / `Overdue` / `Ahead` / `OnTrack` / `Behind` with a single 2% target tolerance), and completion projection (estimate from the last ≤3 months with net movement) are calculated in Application services using `TimeProvider` for the current competence. Contributions are per competence, not future; archived goals reject new launches (`409 goal_archived`); withdrawals cannot leave saved below zero (`422 insufficient_saved`). Max 100 goals/user and 1.000 contributions/goal. List items expose planned/contributed/pending for the current month from linked allocation reserve lines. Permissions: contributions use `Goals.Update`.
+- **Investments:** `/investments` and `/investments/:id` (`/api/investments`). Manual portfolio without live quotes: register holdings, contributions and withdrawals, and monthly market valuations. Net invested, current value, result and return are derived; without a valuation the current value equals net invested (`isEstimatedFromCost`). Monthly return uses a **Modified Dietz** approximation (mid-period flows). Portfolio overview covers composition by class/type, holdings shares, insights (concentration, single class, contribution streak/gaps, negative month), series, and optional real return when IBGE IPCA is available (`inflationAvailable` stays false without failing). Projection reuses `IRateCalculator` (annual → monthly) and is always labelled as an estimate — not a recommendation. List/detail expose planned/contributed/pending from linked Destinação investment lines. Archived holdings reject movements/valuations (`409 investment_archived`); withdrawals cannot exceed known balance (`422 insufficient_balance`). Max 100 investments/user. Permissions: movements and valuations use `Investments.Update`.
 - **Financing:** `/financing` (overview + plans), `/financing/simulator`, `/financing/plans/:id` (`/api/financing`). Simulate SAC and/or Price with insurance, fixed fee, costs and extra amortizations (`ReduceTerm` / `ReduceInstallment`). Estimated CET is the annualized IRR of the cash flow (liberated amount vs total installments) and is always labelled as an estimate that may differ from the bank’s official CET — the app never invents market rates. Plans hold user-entered bank proposals (ranked by CET and total cost), optional down-payment goal link, contract (immutable terms; name/notes only), schedule, performed extras, and idempotent sync of upcoming fixed expenses into the `debts` system category (up to 60 months ahead; past and already-paid expenses are not changed). Installments with competence ≤ current (`TimeProvider`) are treated as paid (documented on the tracking tab). Limits and suggested cost keys come from non-secret `FinancingSettings` in `appsettings.json`.
 - **Masks and limits:**
  postal codes are masked per selected country (e.g. `00000-000` for BR, `00000-0000` for US, `A0A 0A0` for CA) and validated for completeness; the phone mask and the maximum number of digits follow the selected country.
@@ -236,13 +240,13 @@ At login the API returns `roles` and `permissions`, and the JWT carries one `per
 - **Loading:** `app-spinner` is used in a global route-loading overlay, inside submit buttons, in pages that fetch data, and in the `index.html` boot screen.
 - **Birthday:** on the user's birthday, a confetti and cake animation is shown once per day and a cake icon stays in the navbar (click it to replay). To try it, set your date of birth to today on the profile screen.
 
-> **Database note:** the schema is applied with EF Core migrations (`DatabaseInitializer` → `MigrateAsync`). After pulling new migrations (for example `AddFinancingPlans` / `AddFinancingExpenseLinks`), restart the API so they apply. **`IdentitySeeder` syncs Financing permissions on startup**; sign in again so the JWT picks them up. For a full reseed of sample data, delete `salary360.db` or use the admin matrix for permissions only.
+> **Database note:** the schema is applied with EF Core migrations (`DatabaseInitializer` → `MigrateAsync`). After pulling new migrations (for example `AddInvestments` / Destinação `InvestmentId`), restart the API so they apply. **`IdentitySeeder` syncs Investments (and Financing) permissions on startup**; sign in again so the JWT picks them up. For a full reseed of sample data, delete `salary360.db` or use the admin matrix for permissions only.
 
 ## Running the tests
 
 ```bash
-cd Salary360Server && dotnet test        # unit + integration tests (~327: 291 unit + 36 integration)
-cd Salary360Client && npm test           # Angular Vitest specs (incl. financing ~21 focused)
+cd Salary360Server && dotnet test        # unit + integration tests (incl. Investments math, seeder, InvestmentFlowTests)
+cd Salary360Client && npm test           # Angular Vitest specs (incl. investments + financing)
 cd Salary360Client && npm run lint       # ESLint (angular-eslint)
 ```
 
@@ -298,6 +302,14 @@ The confirmation token is valid for 24 hours.
 | GET/PUT/DELETE | `/api/expenses/{id}` | Bearer + `Expenses.*` | Own expense; PATCH paid; delete/update with `scope` for series |
 | GET/PUT | `/api/allocations` | Bearer + `Allocations.*` | Monthly allocation; `POST .../copy` |
 | GET/POST | `/api/goals` | Bearer + `Goals.*` | List/create goals; detail, archive, contributions under `/api/goals/{id}/...` |
+| GET | `/api/investments` | Bearer + `Investments.View` | Paged list (`status`, `type`, `class`, paging) |
+| GET | `/api/investments/overview` | Bearer + `Investments.View` | Portfolio totals, composition, holdings, insights, optional real return |
+| GET | `/api/investments/series` | Bearer + `Investments.View` | Portfolio value series by competence range |
+| GET | `/api/investments/projection` | Bearer + `Investments.View` | Forward projection (estimate; not a recommendation) |
+| GET/POST | `/api/investments/{id}` | Bearer + `Investments.*` | Detail / create; PUT/DELETE update/delete (`unlinkedAllocationLines`) |
+| PATCH | `/api/investments/{id}/archived` | Bearer + `Investments.Update` | Archive / unarchive |
+| GET/POST/PUT/DELETE | `/api/investments/{id}/movements[...]` | Bearer + `Investments.View\|Update` | Contributions and withdrawals |
+| GET/PUT/DELETE | `/api/investments/{id}/valuations[...]` | Bearer + `Investments.View\|Update` | Monthly market valuations (replace same competence) |
 | POST | `/api/financing/simulate` | Bearer + `Financing.View` | SAC/Price simulation, CET estimate, comparison, insights (no persistence) |
 | GET | `/api/financing/asset-profiles` | Bearer + `Financing.View` | Term limits and suggested cost keys per asset type |
 | GET | `/api/financing/overview` | Bearer + `Financing.View` | Outstanding balance, next installments, % of net |
@@ -345,6 +357,15 @@ Main settings in `Salary360.API/appsettings.json`:
 | `Financing` | Per asset type (`Property` / `Vehicle` / `Other`): `MaxTermMonths`, `SuggestedCostKeys`; plus limits (`MaxPlansPerUser`, `MaxProposalsPerPlan`, `MaxCostsPerProposal`, extras caps, rate/insurance ceilings, `RecommendedIncomeCommitmentPercent`, `MaxScenarioPoints`). Not secret; validated on startup. |
 
 **Secrets never go in source control.** Provide `Jwt__Secret`, `Email__Password`, `Seed__Admin__Password` and `Seed__User__Password` through environment variables or user-secrets. Outside `Development`, the application does not start without a JWT secret, and a seed account is skipped when its password is empty.
+
+### Investments calculations
+
+- **Net invested:** contributions − withdrawals (`Money.Round`). **Current value:** latest valuation market value, or net invested when none exists (`isEstimatedFromCost`). **Result** = current − net; **accumulated return %** = result / net × 100 when net &gt; 0, otherwise `null`.
+- **Modified Dietz (approx.):** `(V1 − V0 − F) / (V0 + F/2)` where `F` is net external flow in the month. Mid-period flow assumption — labelled as an approximation in the UI. Denominator ≤ 0 → return `null`. Reference: V0=1000, F=100, V1=1120 → 1.90%.
+- **Portfolio series:** for each competence, sum of `KnownValueAt` (last valuation on/before the month, else cumulative net invested). Points without valuations are flagged estimated-from-cost.
+- **Projection:** FV with monthly rate from `IRateCalculator.ToMonthlyRate` (annual → monthly). `FV = V0·(1+i)^n + C·((1+i)^n − 1)/i` (when `i = 0`, `V0 + C·n`). Scenarios use ±2 pp annual spread. Always an estimate — never a product or rate recommendation.
+- **Real return:** when IPCA is available, `(1 + nominal%) / (1 + inflation%) − 1`; if inflation is unavailable the overview still returns `200` with `inflationAvailable=false`.
+- **Destinação link:** optional `InvestmentId` on Investment lines drives planned/pending on list and detail; delete clears links.
 
 ### Financing calculations
 

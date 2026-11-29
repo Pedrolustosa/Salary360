@@ -12,6 +12,7 @@ namespace Salary360.Application.Allocations.Commands;
 public sealed class SaveAllocationCommandHandler(
     ISalaryAllocationRepository allocationRepository,
     IGoalRepository goalRepository,
+    IInvestmentRepository investmentRepository,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     TimeProvider time) : ICommandHandler<SaveAllocationCommand, SalaryAllocationDto>
@@ -43,14 +44,36 @@ public sealed class SaveAllocationCommandHandler(
             }
         }
 
+        var investmentIds = request.Lines
+            .Where(line => line.InvestmentId.HasValue)
+            .Select(line => line.InvestmentId!.Value)
+            .Distinct()
+            .ToList();
+
+        Dictionary<Guid, Investment> investmentsById = [];
+        foreach (var investmentId in investmentIds)
+        {
+            var investment = await investmentRepository.GetByIdForUserAsync(investmentId, userId, cancellationToken);
+            if (investment is null)
+                throw new NotFoundException("Investment", investmentId, "investment_not_found");
+
+            if (investment.IsArchived)
+                throw new Domain.Common.DomainException("Investment cannot be linked.", "investment_not_linkable");
+
+            investmentsById[investmentId] = investment;
+        }
+
         foreach (var line in request.Lines)
         {
             if (line.GoalId.HasValue && line.Type != AllocationLineType.Reserve)
                 throw new Domain.Common.DomainException("Only reserve lines can link to a goal.", "link_requires_reserve");
+
+            if (line.InvestmentId.HasValue && line.Type != AllocationLineType.Investment)
+                throw new Domain.Common.DomainException("Only investment lines can link to an investment.", "link_requires_investment");
         }
 
         var lines = request.Lines
-            .Select(line => (line.Name.Trim(), line.Type, line.Amount, line.GoalId))
+            .Select(line => (line.Name.Trim(), line.Type, line.Amount, line.GoalId, line.InvestmentId))
             .ToList();
 
         var existing = await allocationRepository.GetByCompetenceAsync(
@@ -68,7 +91,8 @@ public sealed class SaveAllocationCommandHandler(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var names = goalsById.ToDictionary(pair => pair.Key, pair => pair.Value.Name);
-        return existing.ToDto(names);
+        var goalNames = goalsById.ToDictionary(pair => pair.Key, pair => pair.Value.Name);
+        var investmentNames = investmentsById.ToDictionary(pair => pair.Key, pair => pair.Value.Name);
+        return existing.ToDto(goalNames, investmentNames);
     }
 }

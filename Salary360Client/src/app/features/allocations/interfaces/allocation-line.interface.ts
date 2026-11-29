@@ -8,4 +8,6 @@ export interface AllocationLine {
   order: number;
   goalId: string | null;
   goalName: string | null;
+  investmentId: string | null;
+  investmentName: string | null;
 }

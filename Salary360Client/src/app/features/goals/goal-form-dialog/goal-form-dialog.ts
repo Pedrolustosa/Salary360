@@ -30,7 +30,7 @@ import { GoalType } from '../enums/goal-type.enum';
 import { GoalDetail } from '../interfaces/goal-detail.interface';
 import { GoalListItem } from '../interfaces/goal-list-item.interface';
 import { GoalService } from '../services/goal.service';
-import { applyCompetenceErrors } from '../utils/competence-errors';
+import { applyCompetenceErrors } from '../../../shared/utils/competence-errors';
 
 const MAX_NAME = 100;
 const MAX_NOTES = 500;

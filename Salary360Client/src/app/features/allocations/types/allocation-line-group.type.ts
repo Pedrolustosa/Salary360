@@ -5,4 +5,6 @@ export type AllocationLineGroup = FormGroup<{
   amount: FormControl<number | null>;
   goalId: FormControl<string>;
   goalName: FormControl<string | null>;
+  investmentId: FormControl<string>;
+  investmentName: FormControl<string | null>;
 }>;

@@ -82,7 +82,7 @@
               @for (row of rows(type); track row; let i = $index) {
                 <div
                   [formGroupName]="i"
-                  [class]="type === AllocationLineType.Reserve ? 'grid items-start gap-2 sm:grid-cols-[1fr_14rem_10rem_auto]' : 'grid items-start gap-2 sm:grid-cols-[1fr_10rem_auto]'"
+                  class="grid items-start gap-2 sm:grid-cols-[1fr_14rem_10rem_auto]"
                 >
                   <div>
                     <input
@@ -111,10 +111,33 @@
                         [searchable]="true"
                       />
                       <app-field-error [control]="row.controls.goalId" />
-                      @if (hasInvalidLink(row)) {
+                      @if (hasInvalidGoalLink(row)) {
                         <p class="mt-1 flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
                           <app-icon name="exclamation-triangle" />
                           {{ 'allocations.invalidGoalLink' | translate }}
+                        </p>
+                      }
+                    </div>
+                  } @else {
+                    <div>
+                      <app-select
+                        [inputId]="'allocationInvestment-' + i"
+                        formControlName="investmentId"
+                        [options]="investmentOptions()"
+                        [placeholder]="'allocations.noInvestment' | translate"
+                        [ariaLabel]="'allocations.investment' | translate"
+                        [searchable]="true"
+                      />
+                      <app-field-error [control]="row.controls.investmentId" />
+                      @if (hasInvalidInvestmentLink(row)) {
+                        <p class="mt-1 flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
+                          <app-icon name="exclamation-triangle" />
+                          {{ 'allocations.invalidInvestmentLink' | translate }}
+                        </p>
+                      }
+                      @if (investmentCurrentValue(row); as currentValue) {
+                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          {{ 'allocations.investmentCurrent' | translate: { value: currentValue } }}
                         </p>
                       }
                     </div>

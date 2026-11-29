@@ -9,4 +9,6 @@ public sealed record AllocationLineDto(
     decimal Amount,
     int Order,
     Guid? GoalId,
-    string? GoalName);
+    string? GoalName,
+    Guid? InvestmentId,
+    string? InvestmentName);

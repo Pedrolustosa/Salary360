@@ -156,6 +156,9 @@ namespace Salary360.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("GoalId")
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid?>("InvestmentId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -175,6 +178,8 @@ namespace Salary360.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("GoalId");
+
+                    b.HasIndex("InvestmentId");
 
                     b.HasIndex("SalaryAllocationId");
 
@@ -590,6 +595,132 @@ namespace Salary360.Infrastructure.Persistence.Migrations
                     b.ToTable("GoalContributions", (string)null);
                 });
 
+            modelBuilder.Entity("Salary360.Domain.Entities.Investment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ColorKey")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("IconKey")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Institution")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "IsArchived");
+
+                    b.ToTable("Investments", (string)null);
+                });
+
+            modelBuilder.Entity("Salary360.Domain.Entities.InvestmentMovement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("InvestmentId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvestmentId", "Year", "Month");
+
+                    b.ToTable("InvestmentMovements", (string)null);
+                });
+
+            modelBuilder.Entity("Salary360.Domain.Entities.InvestmentValuation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("InvestmentId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("MarketValue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvestmentId", "Year", "Month")
+                        .IsUnique();
+
+                    b.ToTable("InvestmentValuations", (string)null);
+                });
+
             modelBuilder.Entity("Salary360.Domain.Entities.SalaryAllocation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -901,6 +1032,11 @@ namespace Salary360.Infrastructure.Persistence.Migrations
                         .HasForeignKey("GoalId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Salary360.Domain.Entities.Investment", null)
+                        .WithMany()
+                        .HasForeignKey("InvestmentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Salary360.Domain.Entities.SalaryAllocation", null)
                         .WithMany("Lines")
                         .HasForeignKey("SalaryAllocationId")
@@ -966,6 +1102,24 @@ namespace Salary360.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Salary360.Domain.Entities.InvestmentMovement", b =>
+                {
+                    b.HasOne("Salary360.Domain.Entities.Investment", null)
+                        .WithMany("Movements")
+                        .HasForeignKey("InvestmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Salary360.Domain.Entities.InvestmentValuation", b =>
+                {
+                    b.HasOne("Salary360.Domain.Entities.Investment", null)
+                        .WithMany("Valuations")
+                        .HasForeignKey("InvestmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Salary360.Domain.Entities.SalaryItem", b =>
                 {
                     b.HasOne("Salary360.Domain.Entities.SalaryRecord", null)
@@ -999,6 +1153,13 @@ namespace Salary360.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Salary360.Domain.Entities.Goal", b =>
                 {
                     b.Navigation("Contributions");
+                });
+
+            modelBuilder.Entity("Salary360.Domain.Entities.Investment", b =>
+                {
+                    b.Navigation("Movements");
+
+                    b.Navigation("Valuations");
                 });
 
             modelBuilder.Entity("Salary360.Domain.Entities.SalaryAllocation", b =>

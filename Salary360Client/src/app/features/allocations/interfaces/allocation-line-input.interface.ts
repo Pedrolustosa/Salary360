@@ -5,4 +5,5 @@ export interface AllocationLineInput {
   type: AllocationLineType;
   amount: number;
   goalId: string | null;
+  investmentId: string | null;
 }

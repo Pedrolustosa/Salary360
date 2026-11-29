@@ -15,7 +15,8 @@
     "expenses": "Expenses",
     "allocations": "Allocation",
     "goals": "Goals",
-    "financing": "Financing"
+    "financing": "Financing",
+    "investments": "Investments"
   },
   "auth": {
     "loginSubtitle": "Every paycheck with a purpose.",
@@ -93,7 +94,19 @@
     "financingProposalDeleted": "Proposal deleted successfully.",
     "financingContracted": "Financing contracted successfully.",
     "financingContractCancelled": "Contract cancelled. The plan is back in planning.",
-    "financingExtraAdded": "Extra amortization registered successfully."
+    "financingExtraAdded": "Extra amortization registered successfully.",
+    "investmentCreated": "Investment created successfully.",
+    "investmentUpdated": "Investment updated successfully.",
+    "investmentDeleted": "Investment deleted successfully.",
+    "investmentArchived": "Investment archived.",
+    "investmentUnarchived": "Investment restored.",
+    "investmentUnlinked": "{{count}} allocation line(s) were unlinked from the investment.",
+    "movementAdded": "Movement recorded successfully.",
+    "movementUpdated": "Movement updated successfully.",
+    "movementDeleted": "Movement deleted successfully.",
+    "valuationSaved": "Valuation saved successfully.",
+    "valuationUpdated": "Valuation updated successfully.",
+    "valuationDeleted": "Valuation deleted successfully."
   },
   "errors": {
     "network": "Could not reach the server.",
@@ -130,6 +143,7 @@
       "identity_failed": "The operation could not be completed.",
       "duplicate_category_name": "A category with this name already exists.",
       "category_in_use": "The category is in use and must be reassigned.",
+      "not_found": "Record not found.",
       "category_not_found": "Category not found.",
       "too_many_categories": "Category limit reached.",
       "too_many_expenses_in_month": "Monthly expense limit reached.",
@@ -173,7 +187,19 @@
       "invalid_scenario_range": "Invalid down payment scenario range.",
       "too_many_scenario_points": "Too many down payment scenario points.",
       "invalid_page": "Invalid page.",
-      "invalid_page_size": "Invalid page size."
+      "invalid_page_size": "Invalid page size.",
+      "investment_archived": "The investment is archived.",
+      "insufficient_balance": "The withdrawal exceeds the known balance.",
+      "duplicate_investment_name": "An investment with this name already exists.",
+      "too_many_investments": "Investment limit reached.",
+      "too_many_movements": "Movement limit for this investment reached.",
+      "too_many_valuations": "Valuation limit for this investment reached.",
+      "investment_not_found": "Investment not found.",
+      "investment_not_linkable": "This investment cannot be linked.",
+      "link_requires_investment": "Only investment lines can be linked to an investment.",
+      "invalid_investment_type": "Invalid investment type.",
+      "invalid_rate": "Invalid rate.",
+      "invalid_horizon": "Invalid projection horizon."
     },
     "fields": {
       "required": "This field is required.",
@@ -226,7 +252,8 @@
       "too_many_costs": "Too many costs in the proposal.",
       "too_many_extras": "Too many extra amortizations.",
       "invalid_extra_effect": "Invalid amortization effect.",
-      "extra_outside_term": "Extra amortization is outside the term."
+      "extra_outside_term": "Extra amortization is outside the term.",
+      "invalid_rate": "Invalid rate."
     }
   },
   "home": {
@@ -486,7 +513,8 @@
       "Salaries": "Salaries",
       "Expenses": "Expenses",
       "Allocations": "Allocation",
-      "Goals": "Goals"
+      "Goals": "Goals",
+      "Investments": "Investments"
     },
     "actions": {
       "View": "View",
@@ -569,7 +597,11 @@
     "allocationLine": "E.g.: Emergency fund",
     "financingPlanName": "E.g.: Downtown apartment",
     "financingNotes": "E.g.: Bank X proposal",
-    "financingInstitution": "E.g.: Bank XYZ"
+    "financingInstitution": "E.g.: Bank XYZ",
+    "investmentName": "E.g.: Tesouro Selic",
+    "investmentInstitution": "E.g.: Brokerage XYZ",
+    "investmentNotes": "E.g.: Emergency reserve",
+    "percent": "0.00"
   },
   "date": {
     "placeholderDmy": "dd/mm/yyyy",
@@ -827,7 +859,7 @@
     },
     "sectionHint": {
       "Reserve": "Saved amounts, which can be linked to a goal.",
-      "Investment": "Amounts put into investments."
+      "Investment": "Amounts put into investments, which can be linked to a holding."
     },
     "stats": {
       "reserve": "Reserves",
@@ -837,7 +869,11 @@
     "states": {
       "error": "Could not load the allocation.",
       "retry": "Try again"
-    }
+    },
+    "investment": "Linked investment",
+    "noInvestment": "No investment",
+    "invalidInvestmentLink": "The linked investment is no longer valid. Pick another one or remove the link.",
+    "investmentCurrent": "Current value: {{value}}"
   },
   "shared": {
     "amountPercent": {
@@ -1072,6 +1108,175 @@
     "badges": {
       "bestCet": "Best CET",
       "bestTotalCost": "Best total cost"
+    }
+  },
+  "investments": {
+    "title": "Investments",
+    "subtitle": "Track your portfolio, contributions, and market value.",
+    "new": "New investment",
+    "allTypes": "All types",
+    "allClasses": "All classes",
+    "allKinds": "All movements",
+    "statusLabel": "Investment status",
+    "details": "Details",
+    "contribute": "Add contribution",
+    "registerPending": "Register planned",
+    "updateValue": "Update value",
+    "edit": "Edit",
+    "archive": "Archive",
+    "unarchive": "Restore",
+    "delete": "Delete",
+    "deleteTitle": "Delete investment",
+    "deleteMessage": "Are you sure you want to delete this investment? Linked allocation lines will be unlinked.",
+    "back": "Back",
+    "plannedThisMonth": "Planned this month",
+    "contributedThisMonth": "Contributed this month",
+    "pendingThisMonth": "Pending this month",
+    "pageOf": "Page {{page}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "status": {
+      "Active": "Active",
+      "Archived": "Archived"
+    },
+    "type": {
+      "FixedIncome": "Fixed income",
+      "Treasury": "Treasury",
+      "Savings": "Savings",
+      "Stocks": "Stocks",
+      "RealEstateFunds": "Real estate funds",
+      "Funds": "Funds",
+      "Crypto": "Crypto",
+      "Pension": "Pension",
+      "Other": "Other"
+    },
+    "class": {
+      "FixedIncome": "Fixed income",
+      "VariableIncome": "Variable income",
+      "Pension": "Pension",
+      "Other": "Other"
+    },
+    "kind": {
+      "Contribution": "Contribution",
+      "Withdrawal": "Withdrawal"
+    },
+    "empty": {
+      "Active": "No active investments. Create the first one to get started.",
+      "Archived": "No archived investments."
+    },
+    "states": {
+      "error": "Could not load this data.",
+      "retry": "Try again",
+      "notFound": "Investment not found."
+    },
+    "stats": {
+      "invested": "Total invested",
+      "current": "Current value",
+      "result": "Result",
+      "contributed": "This month",
+      "plannedHint": "Planned: {{amount}}",
+      "investedShort": "Invested",
+      "currentShort": "Current",
+      "return": "Return",
+      "share": "Share"
+    },
+    "composition": {
+      "title": "Composition",
+      "byClass": "By class",
+      "byType": "By type",
+      "empty": "No composition data yet."
+    },
+    "chart": {
+      "title": "Portfolio evolution",
+      "currentValue": "Current value",
+      "netInvested": "Net invested",
+      "empty": "No data for the chart."
+    },
+    "estimation": {
+      "warning": "Some values are estimated from cost because there is no market valuation yet.",
+      "badge": "Estimated"
+    },
+    "insights": {
+      "title": "Insights",
+      "disclaimer": "Informative only — not a recommendation.",
+      "negative_month_return": "The portfolio fell {{percent}}% this month.",
+      "portfolio_concentration": "{{name}} represents {{percent}}% of the portfolio.",
+      "single_class_portfolio": "{{percent}}% is concentrated in {{class}}.",
+      "no_contribution_this_month": "No contribution this month. Planned: {{planned}}.",
+      "contribution_below_planned": "Contributed {{contributed}} of {{planned}} planned (short {{difference}}).",
+      "contribution_streak": "{{months}} months contributing in a row."
+    },
+    "form": {
+      "createTitle": "New investment",
+      "editTitle": "Edit investment",
+      "name": "Name",
+      "type": "Type",
+      "class": "Class",
+      "institution": "Institution",
+      "color": "Color",
+      "icon": "Icon",
+      "notes": "Notes",
+      "save": "Save"
+    },
+    "movement": {
+      "createTitle": "New movement",
+      "editTitle": "Edit movement",
+      "kind": "Type",
+      "amount": "Amount",
+      "competence": "Competence",
+      "note": "Note",
+      "pendingHint": "Amount prefilled with the planned pending contribution.",
+      "save": "Save"
+    },
+    "movements": {
+      "title": "Movements",
+      "empty": "No movements recorded.",
+      "delete": "Delete movement",
+      "deleteTitle": "Delete movement",
+      "deleteMessage": "Are you sure you want to delete this movement?"
+    },
+    "valuation": {
+      "createTitle": "Update market value",
+      "editTitle": "Edit valuation",
+      "competence": "Competence",
+      "marketValue": "Market value",
+      "replaceWarning": "There is already a valuation for this competence ({{value}}). Saving will replace it.",
+      "save": "Save"
+    },
+    "valuations": {
+      "title": "Valuations",
+      "empty": "No valuations recorded.",
+      "variation": "Variation",
+      "delete": "Delete valuation",
+      "deleteTitle": "Delete valuation",
+      "deleteMessage": "Are you sure you want to delete this valuation?"
+    },
+    "tabs": {
+      "label": "Investment sections",
+      "overview": "Overview",
+      "movements": "Movements",
+      "valuations": "Valuations",
+      "projection": "Projection"
+    },
+    "returns": {
+      "title": "Monthly returns",
+      "approximation": "Approximate returns based on recorded valuations and contributions.",
+      "empty": "No monthly return data yet."
+    },
+    "projection": {
+      "disclaimer": "This projection is not a recommendation or a return guarantee.",
+      "monthlyContribution": "Monthly contribution",
+      "annualRate": "Annual rate (%)",
+      "horizon": "Horizon",
+      "needRate": "Enter an annual rate and horizon to calculate the projection.",
+      "chartTitle": "Projected balance",
+      "perYear": "per year",
+      "totalReturn": "Estimated return",
+      "scenarios": {
+        "conservative": "Conservative",
+        "base": "Base",
+        "optimistic": "Optimistic"
+      }
     }
   }
 }

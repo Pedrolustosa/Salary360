@@ -30,7 +30,7 @@ import { GoalType } from '../enums/goal-type.enum';
 import { GoalListItem } from '../interfaces/goal-list-item.interface';
 import { GoalsOverview } from '../interfaces/goals-overview.interface';
 import { GoalService } from '../services/goal.service';
-import { competenceLabel } from '../utils/competence-label';
+import { competenceLabel } from '../../../shared/utils/competence-label';
 import { goalPaceClasses } from '../utils/goal-pace-classes';
 import { progressPercent } from '../utils/goal-progress';
 

@@ -6,4 +6,5 @@ public sealed record AllocationLineInputDto(
     string Name,
     AllocationLineType Type,
     decimal Amount,
-    Guid? GoalId);
+    Guid? GoalId,
+    Guid? InvestmentId);

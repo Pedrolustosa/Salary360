@@ -50,10 +50,10 @@ public sealed class AllocationsSampleDataSeeder(
             if (exists)
                 continue;
 
-            var lines = new List<(string, AllocationLineType, decimal, Guid?)>
+            var lines = new List<(string, AllocationLineType, decimal, Guid?, Guid?)>
             {
-                ("Emergency reserve", AllocationLineType.Reserve, 500m + offset * 50m, null),
-                ("Investment ETF", AllocationLineType.Investment, 300m, null)
+                ("Emergency reserve", AllocationLineType.Reserve, 500m + offset * 50m, null, null),
+                ("Investment ETF", AllocationLineType.Investment, 300m, null, null)
             };
 
             dbContext.SalaryAllocations.Add(new SalaryAllocation(user.Id, competence.Year, competence.Month, lines, now));

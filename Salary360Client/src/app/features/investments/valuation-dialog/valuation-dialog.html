@@ -1,0 +1,47 @@
+<app-modal
+  [open]="open()"
+  [title]="title()"
+  [dirty]="form.dirty"
+  [confirmClose]="confirmClose"
+  maxWidthClass="max-w-md"
+  (cancelled)="cancel()"
+>
+  <form class="space-y-4" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="field-label required" for="valuationCompetence">{{ 'investments.valuation.competence' | translate }}</label>
+        <app-month-year-picker inputId="valuationCompetence" formControlName="competence" />
+        <app-field-error [control]="form.controls.competence" />
+      </div>
+      <div>
+        <label class="field-label required" for="valuationValue">{{ 'investments.valuation.marketValue' | translate }}</label>
+        <app-money-input inputId="valuationValue" formControlName="marketValue" [placeholder]="'placeholders.money' | translate" />
+        <app-field-error [control]="form.controls.marketValue" />
+        @if (form.controls.marketValue.touched && form.controls.marketValue.hasError('required') && !form.controls.marketValue.hasError('serverError')) {
+          <p class="field-error">{{ 'validation.required' | translate }}</p>
+        }
+      </div>
+    </div>
+
+    @if (replacedValue(); as previous) {
+      <p class="flex items-start gap-1 text-xs text-amber-600 dark:text-amber-400" role="status">
+        <app-icon name="exclamation-triangle" />
+        <span>{{ 'investments.valuation.replaceWarning' | translate: { value: previous } }}</span>
+      </p>
+    }
+
+    <div class="flex justify-end gap-2 pt-2">
+      <button type="button" class="btn-secondary" (click)="cancel()">{{ 'common.cancel' | translate }}</button>
+      <button type="submit" class="btn-primary" [disabled]="saving()">{{ 'investments.valuation.save' | translate }}</button>
+    </div>
+  </form>
+</app-modal>
+
+<app-confirm-dialog
+  [open]="discardOpen()"
+  [title]="'expenses.unsavedTitle' | translate"
+  [message]="'expenses.unsavedMessage' | translate"
+  [confirmLabel]="'expenses.discard' | translate"
+  (confirmed)="discardConfirmed()"
+  (cancelled)="discardCancelled()"
+/>

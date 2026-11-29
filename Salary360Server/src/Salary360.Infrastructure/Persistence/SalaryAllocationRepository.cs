@@ -36,6 +36,40 @@ public sealed class SalaryAllocationRepository(AppDbContext context, TimeProvide
         return count;
     }
 
+    public async Task<int> UnlinkInvestmentAsync(Guid investmentId, CancellationToken cancellationToken = default)
+    {
+        var allocations = await context.SalaryAllocations
+            .Where(allocation => allocation.Lines.Any(line => line.InvestmentId == investmentId))
+            .ToListAsync(cancellationToken);
+
+        var now = time.GetUtcNow().UtcDateTime;
+        var count = 0;
+        foreach (var allocation in allocations)
+            count += allocation.ClearInvestmentLinks(investmentId, now);
+
+        return count;
+    }
+
+    public async Task<Dictionary<Guid, decimal>> GetPlannedAmountsByInvestmentAsync(
+        Guid userId, int year, int month, CancellationToken cancellationToken = default)
+    {
+        var rows = await context.AllocationLines
+            .AsNoTracking()
+            .Where(line =>
+                line.InvestmentId.HasValue
+                && line.Type == AllocationLineType.Investment
+                && context.SalaryAllocations.Any(allocation =>
+                    allocation.Id == line.SalaryAllocationId
+                    && allocation.UserId == userId
+                    && allocation.Year == year
+                    && allocation.Month == month))
+            .GroupBy(line => line.InvestmentId!.Value)
+            .Select(group => new { InvestmentId = group.Key, Total = group.Sum(line => line.Amount) })
+            .ToListAsync(cancellationToken);
+
+        return rows.ToDictionary(row => row.InvestmentId, row => row.Total);
+    }
+
     public async Task<decimal> SumPlannedForGoalInMonthAsync(
         Guid userId, Guid goalId, int year, int month, CancellationToken cancellationToken = default)
     {

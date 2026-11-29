@@ -107,6 +107,20 @@ export const routes: Routes = [
           import('./features/goals/goal-detail-page/goal-detail-page').then((m) => m.GoalDetailPage),
       },
       {
+        path: 'investments',
+        canActivate: [permissionGuard(Permission.InvestmentsView)],
+        loadComponent: () =>
+          import('./features/investments/investments-page/investments-page').then((m) => m.InvestmentsPage),
+      },
+      {
+        path: 'investments/:id',
+        canActivate: [permissionGuard(Permission.InvestmentsView)],
+        loadComponent: () =>
+          import('./features/investments/investment-detail-page/investment-detail-page').then(
+            (m) => m.InvestmentDetailPage,
+          ),
+      },
+      {
         path: 'financing',
         canActivate: [permissionGuard(Permission.FinancingView)],
         loadComponent: () =>

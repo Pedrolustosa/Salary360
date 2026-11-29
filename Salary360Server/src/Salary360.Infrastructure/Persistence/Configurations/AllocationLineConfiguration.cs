@@ -11,6 +11,7 @@ public sealed class AllocationLineConfiguration : IEntityTypeConfiguration<Alloc
         builder.ToTable("AllocationLines");
         builder.HasKey(line => line.Id);
         builder.HasIndex(line => line.GoalId);
+        builder.HasIndex(line => line.InvestmentId);
 
         builder.Property(line => line.Name).HasMaxLength(AllocationLine.MaxNameLength).IsRequired();
         builder.Property(line => line.Type).HasConversion<string>().HasMaxLength(32).IsRequired();
@@ -21,5 +22,12 @@ public sealed class AllocationLineConfiguration : IEntityTypeConfiguration<Alloc
             .HasForeignKey(line => line.GoalId)
             .OnDelete(DeleteBehavior.SetNull)
             .IsRequired(false);
+
+        builder.HasOne<Investment>()
+            .WithMany()
+            .HasForeignKey(line => line.InvestmentId)
+            .OnDelete(DeleteBehavior.SetNull)
+            .IsRequired(false);
     }
 }
+

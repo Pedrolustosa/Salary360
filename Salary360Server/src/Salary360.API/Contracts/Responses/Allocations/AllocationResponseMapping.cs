@@ -19,7 +19,9 @@ public static class AllocationResponseMapping
                 line.Amount,
                 line.Order,
                 line.GoalId,
-                line.GoalName)).ToList(),
+                line.GoalName,
+                line.InvestmentId,
+                line.InvestmentName)).ToList(),
             dto.CreatedAtUtc,
             dto.UpdatedAtUtc);
 

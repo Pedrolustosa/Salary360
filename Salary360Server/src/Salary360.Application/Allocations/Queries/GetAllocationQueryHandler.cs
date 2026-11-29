@@ -8,6 +8,7 @@ namespace Salary360.Application.Allocations.Queries;
 public sealed class GetAllocationQueryHandler(
     ISalaryAllocationRepository allocationRepository,
     IGoalRepository goalRepository,
+    IInvestmentRepository investmentRepository,
     ICurrentUser currentUser) : IQueryHandler<GetAllocationQuery, SalaryAllocationDto?>
 {
     public async Task<SalaryAllocationDto?> HandleAsync(
@@ -23,7 +24,13 @@ public sealed class GetAllocationQueryHandler(
             .Where(line => line.GoalId.HasValue)
             .Select(line => line.GoalId!.Value)
             .Distinct();
-        var names = await goalRepository.GetNamesByIdsAsync(userId, goalIds, cancellationToken);
-        return allocation.ToDto(names);
+        var investmentIds = allocation.Lines
+            .Where(line => line.InvestmentId.HasValue)
+            .Select(line => line.InvestmentId!.Value)
+            .Distinct();
+
+        var goalNames = await goalRepository.GetNamesByIdsAsync(userId, goalIds, cancellationToken);
+        var investmentNames = await investmentRepository.GetNamesByIdsAsync(userId, investmentIds, cancellationToken);
+        return allocation.ToDto(goalNames, investmentNames);
     }
 }

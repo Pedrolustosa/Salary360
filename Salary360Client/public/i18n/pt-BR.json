@@ -15,7 +15,8 @@
     "expenses": "Despesas",
     "allocations": "Destinação",
     "goals": "Objetivos",
-    "financing": "Financiamentos"
+    "financing": "Financiamentos",
+    "investments": "Investimentos"
   },
   "auth": {
     "loginSubtitle": "Cada salário com um propósito.",
@@ -93,7 +94,19 @@
     "financingProposalDeleted": "Proposta excluída com sucesso.",
     "financingContracted": "Financiamento contratado com sucesso.",
     "financingContractCancelled": "Contrato cancelado. O plano voltou para análise.",
-    "financingExtraAdded": "Amortização extra registrada com sucesso."
+    "financingExtraAdded": "Amortização extra registrada com sucesso.",
+    "investmentCreated": "Investimento criado com sucesso.",
+    "investmentUpdated": "Investimento atualizado com sucesso.",
+    "investmentDeleted": "Investimento excluído com sucesso.",
+    "investmentArchived": "Investimento arquivado.",
+    "investmentUnarchived": "Investimento restaurado.",
+    "investmentUnlinked": "{{count}} linha(s) de destinação foram desvinculadas do investimento.",
+    "movementAdded": "Movimento registrado com sucesso.",
+    "movementUpdated": "Movimento atualizado com sucesso.",
+    "movementDeleted": "Movimento excluído com sucesso.",
+    "valuationSaved": "Valorização salva com sucesso.",
+    "valuationUpdated": "Valorização atualizada com sucesso.",
+    "valuationDeleted": "Valorização excluída com sucesso."
   },
   "errors": {
     "network": "Não foi possível conectar ao servidor.",
@@ -130,6 +143,7 @@
       "identity_failed": "Não foi possível concluir a operação.",
       "duplicate_category_name": "Já existe uma categoria com este nome.",
       "category_in_use": "A categoria está em uso e precisa ser reatribuída.",
+      "not_found": "Registro não encontrado.",
       "category_not_found": "Categoria não encontrada.",
       "too_many_categories": "Limite de categorias atingido.",
       "too_many_expenses_in_month": "Limite de despesas no mês atingido.",
@@ -173,7 +187,19 @@
       "invalid_scenario_range": "Intervalo de cenário de entrada inválido.",
       "too_many_scenario_points": "Muitos pontos no cenário de entrada.",
       "invalid_page": "Página inválida.",
-      "invalid_page_size": "Tamanho de página inválido."
+      "invalid_page_size": "Tamanho de página inválido.",
+      "investment_archived": "O investimento está arquivado.",
+      "insufficient_balance": "O resgate excede o saldo conhecido.",
+      "duplicate_investment_name": "Já existe um investimento com este nome.",
+      "too_many_investments": "Limite de investimentos atingido.",
+      "too_many_movements": "Limite de movimentos para este investimento atingido.",
+      "too_many_valuations": "Limite de valorizações para este investimento atingido.",
+      "investment_not_found": "Investimento não encontrado.",
+      "investment_not_linkable": "Este investimento não pode ser vinculado.",
+      "link_requires_investment": "Apenas linhas de investimento podem ser vinculadas a um investimento.",
+      "invalid_investment_type": "Tipo de investimento inválido.",
+      "invalid_rate": "Taxa inválida.",
+      "invalid_horizon": "Horizonte de projeção inválido."
     },
     "fields": {
       "required": "Campo obrigatório.",
@@ -226,7 +252,8 @@
       "too_many_costs": "Muitos custos na proposta.",
       "too_many_extras": "Muitas amortizações extras.",
       "invalid_extra_effect": "Efeito da amortização inválido.",
-      "extra_outside_term": "A amortização extra está fora do prazo."
+      "extra_outside_term": "A amortização extra está fora do prazo.",
+      "invalid_rate": "Taxa inválida."
     }
   },
   "home": {
@@ -486,7 +513,8 @@
       "Salaries": "Salários",
       "Expenses": "Despesas",
       "Allocations": "Destinação",
-      "Goals": "Objetivos"
+      "Goals": "Objetivos",
+      "Investments": "Investimentos"
     },
     "actions": {
       "View": "Visualizar",
@@ -569,7 +597,11 @@
     "allocationLine": "Ex.: Reserva de emergência",
     "financingPlanName": "Ex.: Apartamento Centro",
     "financingNotes": "Ex.: Proposta do banco X",
-    "financingInstitution": "Ex.: Banco XYZ"
+    "financingInstitution": "Ex.: Banco XYZ",
+    "investmentName": "Ex.: Tesouro Selic",
+    "investmentInstitution": "Ex.: Corretora XYZ",
+    "investmentNotes": "Ex.: Reserva de emergência",
+    "percent": "0,00"
   },
   "date": {
     "placeholderDmy": "dd/mm/aaaa",
@@ -827,7 +859,7 @@
     },
     "sectionHint": {
       "Reserve": "Valores guardados, podendo ser vinculados a um objetivo.",
-      "Investment": "Valores aplicados em investimentos."
+      "Investment": "Valores destinados a investimentos, que podem ser vinculados a um ativo."
     },
     "stats": {
       "reserve": "Reservas",
@@ -837,7 +869,11 @@
     "states": {
       "error": "Não foi possível carregar a destinação.",
       "retry": "Tentar novamente"
-    }
+    },
+    "investment": "Investimento vinculado",
+    "noInvestment": "Sem investimento",
+    "invalidInvestmentLink": "O investimento vinculado não é mais válido. Escolha outro ou remova o vínculo.",
+    "investmentCurrent": "Valor atual: {{value}}"
   },
   "shared": {
     "amountPercent": {
@@ -1072,6 +1108,175 @@
     "badges": {
       "bestCet": "Melhor CET",
       "bestTotalCost": "Melhor custo total"
+    }
+  },
+  "investments": {
+    "title": "Investimentos",
+    "subtitle": "Acompanhe sua carteira, aportes e valor de mercado.",
+    "new": "Novo investimento",
+    "allTypes": "Todos os tipos",
+    "allClasses": "Todas as classes",
+    "allKinds": "Todos os movimentos",
+    "statusLabel": "Status do investimento",
+    "details": "Detalhes",
+    "contribute": "Registrar aporte",
+    "registerPending": "Registrar previsto",
+    "updateValue": "Atualizar valor",
+    "edit": "Editar",
+    "archive": "Arquivar",
+    "unarchive": "Restaurar",
+    "delete": "Excluir",
+    "deleteTitle": "Excluir investimento",
+    "deleteMessage": "Tem certeza de que deseja excluir este investimento? Linhas de destinação vinculadas serão desvinculadas.",
+    "back": "Voltar",
+    "plannedThisMonth": "Planejado neste mês",
+    "contributedThisMonth": "Aportado neste mês",
+    "pendingThisMonth": "Pendente neste mês",
+    "pageOf": "Página {{page}} de {{total}}",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "status": {
+      "Active": "Ativos",
+      "Archived": "Arquivados"
+    },
+    "type": {
+      "FixedIncome": "Renda fixa",
+      "Treasury": "Tesouro",
+      "Savings": "Poupança",
+      "Stocks": "Ações",
+      "RealEstateFunds": "Fundos imobiliários",
+      "Funds": "Fundos",
+      "Crypto": "Cripto",
+      "Pension": "Previdência",
+      "Other": "Outro"
+    },
+    "class": {
+      "FixedIncome": "Renda fixa",
+      "VariableIncome": "Renda variável",
+      "Pension": "Previdência",
+      "Other": "Outro"
+    },
+    "kind": {
+      "Contribution": "Aporte",
+      "Withdrawal": "Resgate"
+    },
+    "empty": {
+      "Active": "Nenhum investimento ativo. Crie o primeiro para começar.",
+      "Archived": "Nenhum investimento arquivado."
+    },
+    "states": {
+      "error": "Não foi possível carregar estes dados.",
+      "retry": "Tentar novamente",
+      "notFound": "Investimento não encontrado."
+    },
+    "stats": {
+      "invested": "Total investido",
+      "current": "Valor atual",
+      "result": "Resultado",
+      "contributed": "Neste mês",
+      "plannedHint": "Planejado: {{amount}}",
+      "investedShort": "Investido",
+      "currentShort": "Atual",
+      "return": "Retorno",
+      "share": "Participação"
+    },
+    "composition": {
+      "title": "Composição",
+      "byClass": "Por classe",
+      "byType": "Por tipo",
+      "empty": "Ainda não há dados de composição."
+    },
+    "chart": {
+      "title": "Evolução da carteira",
+      "currentValue": "Valor atual",
+      "netInvested": "Investido líquido",
+      "empty": "Sem dados para o gráfico."
+    },
+    "estimation": {
+      "warning": "Alguns valores são estimados pelo custo porque ainda não há valorização de mercado.",
+      "badge": "Estimado"
+    },
+    "insights": {
+      "title": "Insights",
+      "disclaimer": "Apenas informativo — não é uma recomendação.",
+      "negative_month_return": "A carteira caiu {{percent}}% neste mês.",
+      "portfolio_concentration": "{{name}} representa {{percent}}% da carteira.",
+      "single_class_portfolio": "{{percent}}% está concentrado em {{class}}.",
+      "no_contribution_this_month": "Nenhum aporte neste mês. Planejado: {{planned}}.",
+      "contribution_below_planned": "Aportado {{contributed}} de {{planned}} planejado (faltam {{difference}}).",
+      "contribution_streak": "{{months}} meses aportando seguidos."
+    },
+    "form": {
+      "createTitle": "Novo investimento",
+      "editTitle": "Editar investimento",
+      "name": "Nome",
+      "type": "Tipo",
+      "class": "Classe",
+      "institution": "Instituição",
+      "color": "Cor",
+      "icon": "Ícone",
+      "notes": "Observações",
+      "save": "Salvar"
+    },
+    "movement": {
+      "createTitle": "Novo movimento",
+      "editTitle": "Editar movimento",
+      "kind": "Tipo",
+      "amount": "Valor",
+      "competence": "Competência",
+      "note": "Nota",
+      "pendingHint": "Valor preenchido com o aporte planejado pendente.",
+      "save": "Salvar"
+    },
+    "movements": {
+      "title": "Movimentos",
+      "empty": "Nenhum movimento registrado.",
+      "delete": "Excluir movimento",
+      "deleteTitle": "Excluir movimento",
+      "deleteMessage": "Tem certeza de que deseja excluir este movimento?"
+    },
+    "valuation": {
+      "createTitle": "Atualizar valor de mercado",
+      "editTitle": "Editar valorização",
+      "competence": "Competência",
+      "marketValue": "Valor de mercado",
+      "replaceWarning": "Já existe uma valorização para esta competência ({{value}}). Salvar irá substituí-la.",
+      "save": "Salvar"
+    },
+    "valuations": {
+      "title": "Valorizações",
+      "empty": "Nenhuma valorização registrada.",
+      "variation": "Variação",
+      "delete": "Excluir valorização",
+      "deleteTitle": "Excluir valorização",
+      "deleteMessage": "Tem certeza de que deseja excluir esta valorização?"
+    },
+    "tabs": {
+      "label": "Seções do investimento",
+      "overview": "Visão geral",
+      "movements": "Movimentos",
+      "valuations": "Valorizações",
+      "projection": "Projeção"
+    },
+    "returns": {
+      "title": "Retornos mensais",
+      "approximation": "Retornos aproximados com base em valorizações e aportes registrados.",
+      "empty": "Ainda não há dados de retorno mensal."
+    },
+    "projection": {
+      "disclaimer": "Esta projeção não é uma recomendação nem garantia de retorno.",
+      "monthlyContribution": "Aporte mensal",
+      "annualRate": "Taxa anual (%)",
+      "horizon": "Horizonte",
+      "needRate": "Informe uma taxa anual e um horizonte para calcular a projeção.",
+      "chartTitle": "Saldo projetado",
+      "perYear": "ao ano",
+      "totalReturn": "Retorno estimado",
+      "scenarios": {
+        "conservative": "Conservador",
+        "base": "Base",
+        "optimistic": "Otimista"
+      }
     }
   }
 }
