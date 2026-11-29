@@ -17,35 +17,35 @@ public static class SampleDataVolumeCounts
         return SampleDataVolume.Medium;
     }
 
-    public static int UserRecordCount(SampleDataVolume volume)
+    public static int UserRecordCount(SampleDataVolume volume, DateOnly current)
         => volume switch
         {
             SampleDataVolume.Small => 12,
-            SampleDataVolume.Large => 120,
-            _ => 48
+            SampleDataVolume.Large => SampleHistory.MonthsThrough(current),
+            _ => SampleHistory.MonthsThrough(current)
         };
 
-    public static int AdminRecordCount(SampleDataVolume volume)
+    public static int AdminRecordCount(SampleDataVolume volume, DateOnly current)
         => volume switch
         {
             SampleDataVolume.Small => 6,
-            SampleDataVolume.Large => 36,
-            _ => 18
+            SampleDataVolume.Large => SampleHistory.MonthsThrough(current, SampleHistory.AdminAnchor),
+            _ => SampleHistory.MonthsThrough(current, SampleHistory.AdminAnchor)
         };
 
-    public static int UserExpenseMonthCount(SampleDataVolume volume)
-        => volume switch
-        {
-            SampleDataVolume.Small => 12,
-            SampleDataVolume.Large => 36,
-            _ => 24
-        };
+    public static int UserExpenseMonthCount(SampleDataVolume volume, DateOnly current)
+        => UserRecordCount(volume, current);
 
-    public static int AdminExpenseMonthCount(SampleDataVolume volume)
+    public static int AdminExpenseMonthCount(SampleDataVolume volume, DateOnly current)
+        => AdminRecordCount(volume, current);
+
+    public static int UserAllocationMonthCount(SampleDataVolume volume, DateOnly current)
+        => UserRecordCount(volume, current);
+
+    public static int AdminAllocationMonthCount(SampleDataVolume volume, DateOnly current)
         => volume switch
         {
-            SampleDataVolume.Small => 3,
-            SampleDataVolume.Large => 12,
-            _ => 6
+            SampleDataVolume.Small => 1,
+            _ => Math.Min(24, AdminRecordCount(volume, current))
         };
 }

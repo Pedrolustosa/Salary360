@@ -52,52 +52,56 @@ public sealed class GoalsSampleDataSeeder(
         }
 
         var goals = new List<Goal>();
+        var emergencyStart = SampleHistory.ClampStart(2010, 6, current);
         var emergency = CreateGoal(
-            user.Id, EmergencyName, GoalType.EmergencyFund, 10000m, 2000m,
-            current.AddMonths(-6), current.AddMonths(6), CategoryColor.Green, CategoryIcon.Banknotes, now);
-        AddDeposits(emergency, current, [( -5, 800m), (-4, 900m), (-3, 850m), (-2, 1000m), (-1, 950m)], now);
+            user.Id, EmergencyName, GoalType.EmergencyFund, 25000m, 500m,
+            emergencyStart, current.AddMonths(18), CategoryColor.Green, CategoryIcon.Banknotes, now);
+        AddMonthlyDeposits(emergency, emergencyStart, current, 200m, 15m, now, skipEvery: 7);
+        emergency.AddContribution(
+            ContributionKind.Withdrawal, 400m, current.AddMonths(-4).Year, current.AddMonths(-4).Month, "Adjustment", now);
         goals.Add(emergency);
 
+        var travelStart = SampleHistory.ClampStart(2022, 1, current);
         var travel = CreateGoal(
-            user.Id, TravelName, GoalType.Travel, 6000m, 500m,
-            current.AddMonths(-3), current.AddMonths(9), CategoryColor.Teal, CategoryIcon.Sparkles, now);
-        AddDeposits(travel, current, [(-3, 400m), (-2, 400m), (-1, 400m)], now);
+            user.Id, TravelName, GoalType.Travel, 8000m, 300m,
+            travelStart, current.AddMonths(10), CategoryColor.Teal, CategoryIcon.Sparkles, now);
+        AddMonthlyDeposits(travel, travelStart, current, 180m, 10m, now, skipEvery: 5);
         goals.Add(travel);
 
         if (fullSet)
         {
+            var propertyStart = SampleHistory.ClampStart(2012, 3, current);
             var property = CreateGoal(
-                user.Id, PropertyName, GoalType.Property, 50000m, 1000m,
-                current.AddMonths(-8), current.AddMonths(16), CategoryColor.Blue, CategoryIcon.Home, now);
-            AddDeposits(property, current, [(-6, 200m), (-4, 150m), (-2, 100m)], now);
+                user.Id, PropertyName, GoalType.Property, 120000m, 2000m,
+                propertyStart, current.AddMonths(36), CategoryColor.Blue, CategoryIcon.Home, now);
+            AddMonthlyDeposits(property, propertyStart, current, 350m, 25m, now, skipEvery: 11);
             goals.Add(property);
 
+            var completedStart = SampleHistory.ClampStart(2019, 1, current);
             var completed = CreateGoal(
-                user.Id, CompletedName, GoalType.Purchase, 3000m, 500m,
-                current.AddMonths(-10), current.AddMonths(2), CategoryColor.Violet, CategoryIcon.CreditCard, now);
-            AddDeposits(completed, current, [(-8, 800m), (-6, 900m), (-4, 900m)], now);
+                user.Id, CompletedName, GoalType.Purchase, 4500m, 400m,
+                completedStart, current.AddMonths(2), CategoryColor.Violet, CategoryIcon.CreditCard, now);
+            AddMonthlyDeposits(completed, completedStart, current.AddMonths(-2), 250m, 10m, now, skipEvery: 0);
             goals.Add(completed);
 
+            var archivedStart = SampleHistory.ClampStart(2016, 1, current);
             var archived = CreateGoal(
-                user.Id, ArchivedName, GoalType.Vehicle, 8000m, 1000m,
-                current.AddMonths(-12), current.AddMonths(12), CategoryColor.Orange, CategoryIcon.Truck, now);
-            AddDeposits(archived, current, [(-10, 500m)], now);
+                user.Id, ArchivedName, GoalType.Vehicle, 12000m, 800m,
+                archivedStart, current.AddMonths(12), CategoryColor.Orange, CategoryIcon.Truck, now);
+            AddMonthlyDeposits(archived, archivedStart, current.AddMonths(-24), 220m, 10m, now, skipEvery: 4);
             archived.SetArchived(true, now);
             goals.Add(archived);
 
+            var overdueStart = SampleHistory.ClampStart(2023, 1, current);
             var overdue = CreateGoal(
-                user.Id, OverdueName, GoalType.Purchase, 2000m, 100m,
-                current.AddMonths(-8), current.AddMonths(-1), CategoryColor.Red, CategoryIcon.ShoppingBag, now);
-            AddDeposits(overdue, current, [(-6, 100m), (-4, 50m)], now);
+                user.Id, OverdueName, GoalType.Purchase, 2500m, 100m,
+                overdueStart, current.AddMonths(-1), CategoryColor.Red, CategoryIcon.ShoppingBag, now);
+            AddMonthlyDeposits(overdue, overdueStart, current.AddMonths(-2), 80m, 5m, now, skipEvery: 3);
             goals.Add(overdue);
 
             goals.Add(CreateGoal(
                 user.Id, EmptyName, GoalType.Other, 1500m, 0m,
                 current, current.AddMonths(12), CategoryColor.Slate, CategoryIcon.EllipsisHorizontal, now));
-
-            var withdrawalMonth = current.AddMonths(-3);
-            emergency.AddContribution(
-                ContributionKind.Withdrawal, 200m, withdrawalMonth.Year, withdrawalMonth.Month, "Adjustment", now);
         }
 
         dbContext.Goals.AddRange(goals);
@@ -114,7 +118,7 @@ public sealed class GoalsSampleDataSeeder(
             .Where(allocation => allocation.UserId == userId)
             .OrderByDescending(allocation => allocation.Year)
             .ThenByDescending(allocation => allocation.Month)
-            .Take(3)
+            .Take(12)
             .ToListAsync(cancellationToken);
 
         if (allocations.Count == 0)
@@ -124,21 +128,18 @@ public sealed class GoalsSampleDataSeeder(
         for (var index = 0; index < allocations.Count; index++)
         {
             var allocation = allocations[index];
-            var planned = index switch
-            {
-                0 => 1200m,
-                1 => 950m,
-                _ => 700m
-            };
+            var planned = 900m + index * 20m;
 
             var lines = allocation.Lines
                 .OrderBy(line => line.Order)
                 .Select(line =>
                 {
                     if (line.Type == AllocationLineType.Reserve && line.Name.Contains("Emergency", StringComparison.OrdinalIgnoreCase))
-                        return (EmergencyName, line.Type, planned, (Guid?)emergencyId, (Guid?)null);
+                        return (EmergencyName, line.Type, planned, (Guid?)emergencyId, line.InvestmentId);
+                    if (line.Type == AllocationLineType.Reserve && line.Name.Contains("Vacation", StringComparison.OrdinalIgnoreCase))
+                        return (TravelName, line.Type, 300m, (Guid?)travelId, line.InvestmentId);
                     if (line.Type == AllocationLineType.Reserve)
-                        return (TravelName, line.Type, 400m, (Guid?)travelId, (Guid?)null);
+                        return (TravelName, line.Type, 350m, (Guid?)travelId, line.InvestmentId);
                     return (line.Name, line.Type, line.Amount, (Guid?)null, line.InvestmentId);
                 })
                 .ToList();
@@ -175,13 +176,35 @@ public sealed class GoalsSampleDataSeeder(
             start.Year, start.Month, deadline.Year, deadline.Month,
             color, icon, null, now);
 
-    private static void AddDeposits(
-        Goal goal, DateOnly current, (int Offset, decimal Amount)[] deposits, DateTime now)
+    private static void AddMonthlyDeposits(
+        Goal goal,
+        DateOnly start,
+        DateOnly end,
+        decimal baseAmount,
+        decimal annualStep,
+        DateTime now,
+        int skipEvery)
     {
-        foreach (var (offset, amount) in deposits)
+        if (end < start)
+            return;
+
+        var index = 0;
+        foreach (var competence in SampleHistory.Competences(start, end))
         {
-            var competence = current.AddMonths(offset);
-            goal.AddContribution(ContributionKind.Deposit, amount, competence.Year, competence.Month, null, now);
+            if (skipEvery > 0 && index > 0 && index % skipEvery == 0)
+            {
+                index++;
+                continue;
+            }
+
+            if (goal.Contributions.Count >= Goal.MaxContributions)
+                break;
+
+            var years = competence.Year - start.Year;
+            var amount = baseAmount + annualStep * years;
+            goal.AddContribution(
+                ContributionKind.Deposit, amount, competence.Year, competence.Month, null, now);
+            index++;
         }
     }
 }

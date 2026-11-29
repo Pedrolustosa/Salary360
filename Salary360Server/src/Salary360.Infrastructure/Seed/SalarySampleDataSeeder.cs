@@ -30,7 +30,7 @@ public sealed class SalarySampleDataSeeder(
 
         await SeedForEmailAsync(
             settings.User.Email,
-            SampleDataVolumeCounts.UserRecordCount(volume),
+            SampleDataVolumeCounts.UserRecordCount(volume, currentMonth),
             isAdminProfile: false,
             currentMonth,
             createdAtUtc,
@@ -39,7 +39,7 @@ public sealed class SalarySampleDataSeeder(
 
         await SeedForEmailAsync(
             settings.Admin.Email,
-            SampleDataVolumeCounts.AdminRecordCount(volume),
+            SampleDataVolumeCounts.AdminRecordCount(volume, currentMonth),
             isAdminProfile: true,
             currentMonth,
             createdAtUtc,
@@ -125,37 +125,63 @@ public sealed class SalarySampleDataSeeder(
 
     private static List<(int Year, int Month)> BuildCompetences(int targetCount, DateOnly currentMonth, int randomSeed)
     {
+        if (targetCount >= 100)
+        {
+            var start = currentMonth.AddMonths(-(targetCount - 1));
+            if (start < SampleHistory.Anchor)
+                start = SampleHistory.Anchor;
+
+            var gaps = new HashSet<(int Year, int Month)>
+            {
+                (2012, 2),
+                (2015, 3),
+                (2015, 4),
+                (2020, 4),
+                (2020, 5)
+            };
+
+            var competences = SampleHistory.Competences(start, currentMonth)
+                .Where(competence => !gaps.Contains((competence.Year, competence.Month)))
+                .Select(competence => (competence.Year, competence.Month))
+                .ToList();
+
+            if (competences.Count > targetCount)
+                competences = competences.TakeLast(targetCount).ToList();
+
+            return competences;
+        }
+
         var gapCount = targetCount >= 12 ? Math.Max(2, targetCount / 8) : Math.Max(0, targetCount / 6);
         var spanHint = targetCount + gapCount + 2;
         var random = new Random(randomSeed);
-        var gaps = new HashSet<int>();
+        var gapOffsets = new HashSet<int>();
 
-        while (gaps.Count < gapCount)
+        while (gapOffsets.Count < gapCount)
         {
             var yearBlock = random.Next(0, Math.Max(1, spanHint / 12));
             var monthInYear = random.Next(1, 12);
             var offset = yearBlock * 12 + monthInYear;
             if (offset > 0)
-                gaps.Add(offset);
+                gapOffsets.Add(offset);
         }
 
         if (targetCount >= 24)
         {
-            gaps.Add(14);
-            gaps.Add(15);
+            gapOffsets.Add(14);
+            gapOffsets.Add(15);
         }
 
-        var competences = new List<(int Year, int Month)>(targetCount);
-        for (var offset = 0; competences.Count < targetCount; offset++)
+        var shortCompetences = new List<(int Year, int Month)>(targetCount);
+        for (var offset = 0; shortCompetences.Count < targetCount; offset++)
         {
-            if (gaps.Contains(offset))
+            if (gapOffsets.Contains(offset))
                 continue;
 
             var competence = currentMonth.AddMonths(-offset);
-            competences.Add((competence.Year, competence.Month));
+            shortCompetences.Add((competence.Year, competence.Month));
         }
 
-        return competences;
+        return shortCompetences;
     }
 
     private static SalaryRecord BuildRecord(

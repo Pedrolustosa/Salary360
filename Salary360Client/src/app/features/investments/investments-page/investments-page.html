@@ -66,12 +66,14 @@
       } @else if (doughnutValues().length === 0) {
         <p class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">{{ 'investments.composition.empty' | translate }}</p>
       } @else {
-        <app-doughnut-chart
-          [labels]="doughnutLabels()"
-          [values]="doughnutValues()"
-          [colors]="doughnutColors()"
-          [ariaLabel]="'investments.composition.title' | translate"
-        />
+        <div class="h-72">
+          <app-doughnut-chart
+            [labels]="doughnutLabels()"
+            [values]="doughnutValues()"
+            [colors]="doughnutColors()"
+            [ariaLabel]="'investments.composition.title' | translate"
+          />
+        </div>
       }
     </div>
 

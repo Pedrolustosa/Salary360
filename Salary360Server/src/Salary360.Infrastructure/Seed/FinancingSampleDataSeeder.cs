@@ -105,14 +105,33 @@ public sealed class FinancingSampleDataSeeder(
 
             if (!existingNames.Contains(ContractedPlan))
             {
-                var first = current.AddMonths(-3);
+                var first = SampleHistory.ClampStart(2018, 3, current);
                 var plan = new FinancingPlan(
                     user.Id, ContractedPlan, FinancedAssetType.Property,
-                    300000m, 60000m, 120, null, null, now);
+                    300000m, 60000m, 240, null, null, now);
                 var proposal = plan.AddProposal(
                     "Contracted Bank", AmortizationSystem.Price, RateKind.Annual, 9.9m, 0.01m, 20m, null, [], now);
                 plan.Contract(proposal.Id, first.Year, first.Month, now);
                 plan.AddExtraPayment(first.Year, first.Month, 2000m, ExtraAmortizationEffect.ReduceTerm, now);
+                var mid = first.AddMonths(36);
+                if (mid <= current)
+                    plan.AddExtraPayment(mid.Year, mid.Month, 5000m, ExtraAmortizationEffect.ReduceInstallment, now);
+                dbContext.FinancingPlans.Add(plan);
+                await dbContext.SaveChangesAsync(cancellationToken);
+                await SyncSampleExpensesAsync(user.Id, plan, current, now, cancellationToken);
+                created++;
+            }
+
+            const string LongVehiclePlan = "Sample long vehicle loan";
+            if (!existingNames.Contains(LongVehiclePlan))
+            {
+                var first = SampleHistory.ClampStart(2015, 6, current);
+                var plan = new FinancingPlan(
+                    user.Id, LongVehiclePlan, FinancedAssetType.Vehicle,
+                    65000m, 15000m, 60, null, null, now);
+                var proposal = plan.AddProposal(
+                    "Auto Bank Long", AmortizationSystem.Price, RateKind.Monthly, 1.35m, 0.03m, 12m, null, [], now);
+                plan.Contract(proposal.Id, first.Year, first.Month, now);
                 dbContext.FinancingPlans.Add(plan);
                 await dbContext.SaveChangesAsync(cancellationToken);
                 await SyncSampleExpensesAsync(user.Id, plan, current, now, cancellationToken);
