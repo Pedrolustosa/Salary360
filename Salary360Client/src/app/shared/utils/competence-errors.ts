@@ -1,6 +1,6 @@
 import { FormGroup } from '@angular/forms';
-import { apiFieldErrors } from '../../../core/api/api-error';
-import { SERVER_ERROR_KEY } from '../../../core/forms/server-errors';
+import { apiFieldErrors } from '../../core/api/api-error';
+import { SERVER_ERROR_KEY } from '../../core/forms/server-errors';
 
 export function applyCompetenceErrors(form: FormGroup, controlName: string, fields: readonly string[], error: unknown): boolean {
   const errors = apiFieldErrors(error);

@@ -269,6 +269,7 @@ public sealed class FinancingFlowTests : IClassFixture<ApiFactory>
                 "Expenses.View", "Expenses.Create", "Expenses.Update", "Expenses.Delete",
                 "Allocations.View", "Allocations.Create", "Allocations.Update", "Allocations.Delete",
                 "Goals.View", "Goals.Create", "Goals.Update", "Goals.Delete",
+                "Investments.View", "Investments.Create", "Investments.Update", "Investments.Delete",
                 "Financing.View", "Financing.Create", "Financing.Update", "Financing.Delete"
             }
         });

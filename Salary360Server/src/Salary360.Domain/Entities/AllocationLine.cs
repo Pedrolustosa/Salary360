@@ -18,10 +18,11 @@ public sealed class AllocationLine : Entity
         AllocationLineType type,
         decimal amount,
         int order,
-        Guid? goalId)
+        Guid? goalId,
+        Guid? investmentId)
     {
         SalaryAllocationId = salaryAllocationId;
-        Apply(name, type, amount, order, goalId);
+        Apply(name, type, amount, order, goalId, investmentId);
     }
 
     public Guid SalaryAllocationId { get; private set; }
@@ -36,14 +37,25 @@ public sealed class AllocationLine : Entity
 
     public Guid? GoalId { get; private set; }
 
-    internal void Apply(string name, AllocationLineType type, decimal amount, int order, Guid? goalId)
+    public Guid? InvestmentId { get; private set; }
+
+    internal void Apply(
+        string name,
+        AllocationLineType type,
+        decimal amount,
+        int order,
+        Guid? goalId,
+        Guid? investmentId)
     {
         Name = name.Trim();
         Type = type;
         Amount = Money.Round(amount);
         Order = order;
         GoalId = goalId;
+        InvestmentId = investmentId;
     }
 
     internal void ClearGoalLink() => GoalId = null;
+
+    internal void ClearInvestmentLink() => InvestmentId = null;
 }

@@ -37,7 +37,7 @@ describe('AllocationService', () => {
       .save({
         year: 2026,
         month: 11,
-        lines: [{ name: 'Reserve', type: AllocationLineType.Reserve, amount: 100, goalId: null }],
+        lines: [{ name: 'Reserve', type: AllocationLineType.Reserve, amount: 100, goalId: null, investmentId: null }],
       })
       .subscribe();
     const req = controller.expectOne(base);

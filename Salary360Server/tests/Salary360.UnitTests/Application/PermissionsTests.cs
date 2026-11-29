@@ -22,7 +22,9 @@ public sealed class PermissionsTests
                 AppPermissions.Goals.View, AppPermissions.Goals.Create,
                 AppPermissions.Goals.Update, AppPermissions.Goals.Delete,
                 AppPermissions.Financing.View, AppPermissions.Financing.Create,
-                AppPermissions.Financing.Update, AppPermissions.Financing.Delete
+                AppPermissions.Financing.Update, AppPermissions.Financing.Delete,
+                AppPermissions.Investments.View, AppPermissions.Investments.Create,
+                AppPermissions.Investments.Update, AppPermissions.Investments.Delete
             ],
             AppPermissions.ByRole[AppRoles.User]);
 

@@ -53,7 +53,7 @@ public sealed class GlobalExceptionHandler(
             },
             ErrorCodes.ValidationFailed),
         IdentityOperationException identity => MapIdentity(identity),
-        DomainException domain when domain.Code == "goal_archived" => ApiProblem.Create(
+        DomainException domain when domain.Code is "goal_archived" or "investment_archived" => ApiProblem.Create(
             StatusCodes.Status409Conflict, "The resource is archived.", domain.Code),
         DomainException domain when domain.Code is "plan_contracted" or "plan_not_contracted" => ApiProblem.Create(
             StatusCodes.Status409Conflict, "The financing plan state conflicts with this operation.", domain.Code),

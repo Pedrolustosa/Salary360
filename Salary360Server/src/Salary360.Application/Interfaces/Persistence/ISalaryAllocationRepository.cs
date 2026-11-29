@@ -12,6 +12,11 @@ public interface ISalaryAllocationRepository
 
     Task<int> UnlinkGoalAsync(Guid goalId, CancellationToken cancellationToken = default);
 
+    Task<int> UnlinkInvestmentAsync(Guid investmentId, CancellationToken cancellationToken = default);
+
+    Task<Dictionary<Guid, decimal>> GetPlannedAmountsByInvestmentAsync(
+        Guid userId, int year, int month, CancellationToken cancellationToken = default);
+
     Task<decimal> SumPlannedForGoalInMonthAsync(
         Guid userId, Guid goalId, int year, int month, CancellationToken cancellationToken = default);
 

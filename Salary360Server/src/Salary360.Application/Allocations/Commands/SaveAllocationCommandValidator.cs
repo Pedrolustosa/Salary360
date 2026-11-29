@@ -42,6 +42,11 @@ public sealed class SaveAllocationCommandValidator : AbstractValidator<SaveAlloc
             line.RuleFor(x => x)
                 .Must(x => x.Type != AllocationLineType.Investment || x.GoalId is null)
                 .WithErrorCode("link_requires_reserve");
+
+            line.RuleFor(x => x)
+                .Must(x => x.Type != AllocationLineType.Reserve || x.InvestmentId is null)
+                .WithErrorCode("link_requires_investment");
         });
     }
 }
+

@@ -14,6 +14,9 @@ using Salary360.Application.Financing.Services;
 using Salary360.Application.Goals;
 using Salary360.Application.Goals.Interfaces;
 using Salary360.Application.Goals.Services;
+using Salary360.Application.Investments;
+using Salary360.Application.Investments.Interfaces;
+using Salary360.Application.Investments.Services;
 using Salary360.Application.Interfaces.Email;
 using Salary360.Application.Interfaces.Identity;
 using Salary360.Application.Interfaces.Messaging;
@@ -85,7 +88,14 @@ public static class DependencyInjection
         services.AddSingleton<IFinancingComparer, FinancingComparer>();
         services.AddSingleton<IFinancingInsightGenerator, FinancingInsightGenerator>();
         services.AddSingleton<IDownPaymentScenarioBuilder, DownPaymentScenarioBuilder>();
+        services.AddSingleton<IInvestmentPositionCalculator, InvestmentPositionCalculator>();
+        services.AddSingleton<IInvestmentReturnCalculator, InvestmentReturnCalculator>();
+        services.AddSingleton<IPortfolioSeriesBuilder, PortfolioSeriesBuilder>();
+        services.AddSingleton<IPortfolioCompositionCalculator, PortfolioCompositionCalculator>();
+        services.AddSingleton<IInvestmentProjectionCalculator, InvestmentProjectionCalculator>();
+        services.AddSingleton<IPortfolioInsightGenerator, PortfolioInsightGenerator>();
         services.AddScoped<GoalMetricsBuilder>();
+        services.AddScoped<InvestmentMetricsBuilder>();
         services.AddScoped<IDefaultExpenseCategoryService, DefaultExpenseCategoryService>();
 
         return services;
@@ -121,6 +131,7 @@ public static class DependencyInjection
         services.AddScoped<ISampleDataSeeder, ExpensesSampleDataSeeder>();
         services.AddScoped<ISampleDataSeeder, AllocationsSampleDataSeeder>();
         services.AddScoped<ISampleDataSeeder, GoalsSampleDataSeeder>();
+        services.AddScoped<ISampleDataSeeder, InvestmentsSampleDataSeeder>();
         services.AddScoped<ISampleDataSeeder, FinancingSampleDataSeeder>();
 
         services.AddMemoryCache();
@@ -154,6 +165,7 @@ public static class DependencyInjection
         services.AddScoped<IExpenseRepository, ExpenseRepository>();
         services.AddScoped<ISalaryAllocationRepository, SalaryAllocationRepository>();
         services.AddScoped<IGoalRepository, GoalRepository>();
+        services.AddScoped<IInvestmentRepository, InvestmentRepository>();
         services.AddScoped<IFinancingPlanRepository, FinancingPlanRepository>();
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
 

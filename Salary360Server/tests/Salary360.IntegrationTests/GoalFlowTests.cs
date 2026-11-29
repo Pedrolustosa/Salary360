@@ -74,8 +74,8 @@ public sealed class GoalFlowTests : IClassFixture<ApiFactory>
             month = now.Month,
             lines = new object[]
             {
-                new { name = "Reserve", type = "Reserve", amount = 400m, goalId = (Guid?)goalId },
-                new { name = "ETF", type = "Investment", amount = 200m, goalId = (Guid?)null }
+                new { name = "Reserve", type = "Reserve", amount = 400m, goalId = (Guid?)goalId, investmentId = (Guid?)null },
+                new { name = "ETF", type = "Investment", amount = 200m, goalId = (Guid?)null, investmentId = (Guid?)null }
             }
         });
         Assert.Equal(HttpStatusCode.OK, saveAllocation.StatusCode);
@@ -86,7 +86,7 @@ public sealed class GoalFlowTests : IClassFixture<ApiFactory>
             month = now.Month,
             lines = new object[]
             {
-                new { name = "ETF", type = "Investment", amount = 200m, goalId = (Guid?)goalId }
+                new { name = "ETF", type = "Investment", amount = 200m, goalId = (Guid?)goalId, investmentId = (Guid?)null }
             }
         });
         Assert.Equal(HttpStatusCode.BadRequest, investmentLink.StatusCode);
@@ -100,7 +100,7 @@ public sealed class GoalFlowTests : IClassFixture<ApiFactory>
             month = now.Month,
             lines = new object[]
             {
-                new { name = "Free reserve", type = "Reserve", amount = 100m, goalId = (Guid?)null }
+                new { name = "Free reserve", type = "Reserve", amount = 100m, goalId = (Guid?)null, investmentId = (Guid?)null }
             }
         });
         Assert.Equal(HttpStatusCode.OK, saveWithoutGoal.StatusCode);
@@ -130,7 +130,7 @@ public sealed class GoalFlowTests : IClassFixture<ApiFactory>
             month = now.Month,
             lines = new object[]
             {
-                new { name = "Reserve", type = "Reserve", amount = 250m, goalId = (Guid?)goalId }
+                new { name = "Reserve", type = "Reserve", amount = 250m, goalId = (Guid?)goalId, investmentId = (Guid?)null }
             }
         });
         Assert.Equal(HttpStatusCode.OK, relink.StatusCode);

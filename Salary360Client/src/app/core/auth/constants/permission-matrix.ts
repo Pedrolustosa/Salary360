@@ -6,6 +6,7 @@ export const PERMISSION_RESOURCES = [
   'Expenses',
   'Allocations',
   'Goals',
+  'Investments',
   'Financing',
 ] as const;
 export const PERMISSION_ACTIONS = ['View', 'Create', 'Update', 'Delete'] as const;

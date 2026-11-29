@@ -28,6 +28,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IDomain
 
     public DbSet<GoalContribution> GoalContributions => Set<GoalContribution>();
 
+    public DbSet<Investment> Investments => Set<Investment>();
+
+    public DbSet<InvestmentMovement> InvestmentMovements => Set<InvestmentMovement>();
+
+    public DbSet<InvestmentValuation> InvestmentValuations => Set<InvestmentValuation>();
+
     public DbSet<FinancingPlan> FinancingPlans => Set<FinancingPlan>();
 
     public DbSet<FinancingProposal> FinancingProposals => Set<FinancingProposal>();

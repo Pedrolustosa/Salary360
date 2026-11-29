@@ -46,7 +46,7 @@ public sealed class AllocationsController(IDispatcher dispatcher) : ControllerBa
                 request.Year,
                 request.Month,
                 request.Lines
-                    .Select(line => new AllocationLineInputDto(line.Name, line.Type, line.Amount, line.GoalId))
+                    .Select(line => new AllocationLineInputDto(line.Name, line.Type, line.Amount, line.GoalId, line.InvestmentId))
                     .ToList()),
             cancellationToken);
         return Ok(saved.ToResponse());

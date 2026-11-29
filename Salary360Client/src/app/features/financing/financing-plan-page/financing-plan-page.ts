@@ -42,7 +42,7 @@ import { SelectOption } from '../../../shared/select/interfaces/select-option.in
 import { Skeleton } from '../../../shared/skeleton/skeleton';
 import { Tabs } from '../../../shared/tabs/tabs';
 import { TabItem } from '../../../shared/tabs/interfaces/tab-item.interface';
-import { competenceLabel } from '../../goals/utils/competence-label';
+import { competenceLabel } from '../../../shared/utils/competence-label';
 import { FinancingProposalFormDialog } from '../financing-proposal-form-dialog/financing-proposal-form-dialog';
 import { ExtraAmortizationEffect } from '../enums/extra-amortization-effect.enum';
 import { FinancingPlanStatus } from '../enums/financing-plan-status.enum';

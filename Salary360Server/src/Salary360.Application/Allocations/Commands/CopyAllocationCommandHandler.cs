@@ -11,6 +11,7 @@ namespace Salary360.Application.Allocations.Commands;
 public sealed class CopyAllocationCommandHandler(
     ISalaryAllocationRepository allocationRepository,
     IGoalRepository goalRepository,
+    IInvestmentRepository investmentRepository,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     TimeProvider time) : ICommandHandler<CopyAllocationCommand, CopyAllocationResultDto>
@@ -32,6 +33,10 @@ public sealed class CopyAllocationCommandHandler(
             .Select(goal => goal.Id)
             .ToHashSet();
 
+        var linkableInvestments = (await investmentRepository.ListActiveLinkableAsync(userId, cancellationToken))
+            .Select(investment => investment.Id)
+            .ToHashSet();
+
         var dropped = 0;
         var lines = source.Lines
             .OrderBy(line => line.Order)
@@ -44,7 +49,14 @@ public sealed class CopyAllocationCommandHandler(
                     goalId = null;
                 }
 
-                return (line.Name, line.Type, line.Amount, goalId);
+                Guid? investmentId = line.InvestmentId;
+                if (investmentId.HasValue && !linkableInvestments.Contains(investmentId.Value))
+                {
+                    dropped++;
+                    investmentId = null;
+                }
+
+                return (line.Name, line.Type, line.Amount, goalId, investmentId);
             })
             .ToList();
 

@@ -14,6 +14,13 @@ const NAV_ITEMS: readonly NavItem[] = [
   { labelKey: 'nav.allocations', route: '/allocations', icon: 'squares-2x2', exact: false, permission: Permission.AllocationsView },
   { labelKey: 'nav.goals', route: '/goals', icon: 'flag', exact: false, permission: Permission.GoalsView },
   {
+    labelKey: 'nav.investments',
+    route: '/investments',
+    icon: 'arrow-trending-up',
+    exact: false,
+    permission: Permission.InvestmentsView,
+  },
+  {
     labelKey: 'nav.financing',
     route: '/financing',
     icon: 'building-library',

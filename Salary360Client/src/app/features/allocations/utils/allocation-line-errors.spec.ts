@@ -10,6 +10,8 @@ function group(): AllocationLineGroup {
     amount: new FormControl<number | null>(null),
     goalId: new FormControl('', { nonNullable: true }),
     goalName: new FormControl<string | null>(null),
+    investmentId: new FormControl('', { nonNullable: true }),
+    investmentName: new FormControl<string | null>(null),
   });
 }
 
@@ -25,6 +27,17 @@ describe('applyAllocationLineErrors', () => {
     expect(groups[1].controls.name.errors?.[SERVER_ERROR_KEY]).toBe('required');
     expect(groups[0].controls.amount.errors?.[SERVER_ERROR_KEY]).toBe('must_be_positive');
     expect(groups[1].controls.goalId.errors?.[SERVER_ERROR_KEY]).toBe('link_requires_reserve');
+  });
+
+  it('should map investment link errors onto investmentId', () => {
+    const groups = [group()];
+    const error = new HttpErrorResponse({
+      status: 400,
+      error: { errors: { 'lines[0]': ['link_requires_investment'] } },
+    });
+
+    expect(applyAllocationLineErrors(groups, error)).toBe(true);
+    expect(groups[0].controls.investmentId.errors?.[SERVER_ERROR_KEY]).toBe('link_requires_investment');
   });
 
   it('should ignore unrelated errors', () => {

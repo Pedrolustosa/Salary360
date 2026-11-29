@@ -1,0 +1,288 @@
+<div class="space-y-4">
+  <section class="card flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-lg font-semibold">{{ 'investments.title' | translate }}</h1>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ 'investments.subtitle' | translate }}</p>
+    </div>
+    @if (canCreate()) {
+      <button type="button" class="btn-primary gap-2" (click)="openCreate()">
+        <app-icon name="plus" />
+        {{ 'investments.new' | translate }}
+      </button>
+    }
+  </section>
+
+  <section class="card space-y-3">
+    @if (overviewLoading()) {
+      <app-skeleton [lines]="3" />
+    } @else if (overviewError()) {
+      <div class="space-y-2 py-4 text-center">
+        <p class="text-sm text-slate-500 dark:text-slate-400">{{ 'investments.states.error' | translate }}</p>
+        <button type="button" class="btn-secondary text-xs" (click)="retry()">{{ 'investments.states.retry' | translate }}</button>
+      </div>
+    } @else {
+      <div class="grid items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <app-stat-card [label]="'investments.stats.invested' | translate" [value]="investedDisplay()" icon="banknotes" [tone]="StatTone.Slate" />
+        <app-stat-card [label]="'investments.stats.current' | translate" [value]="currentDisplay()" icon="chart-bar" [tone]="StatTone.Brand" />
+        <app-stat-card
+          [label]="'investments.stats.result' | translate"
+          [value]="resultDisplay()"
+          icon="arrow-trending-up"
+          [tone]="resultCardTone()"
+          [hint]="resultHint()"
+        />
+        <app-stat-card
+          [label]="'investments.stats.contributed' | translate"
+          [value]="contributedDisplay()"
+          icon="squares-2x2"
+          [tone]="StatTone.Violet"
+          [hint]="contributedHint()"
+        />
+      </div>
+      @if (showEstimatedWarning()) {
+        <p class="flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+          <app-icon name="exclamation-triangle" class="mt-0.5 shrink-0" />
+          <span>{{ 'investments.estimation.warning' | translate }}</span>
+        </p>
+      }
+    }
+  </section>
+
+  <section class="grid gap-3 lg:grid-cols-2">
+    <div class="card space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ 'investments.composition.title' | translate }}</h2>
+        <app-segmented-control
+          [ngModel]="compositionMode()"
+          (ngModelChange)="onCompositionMode($event)"
+          [options]="compositionOptions"
+          [ariaLabel]="'investments.composition.title' | translate"
+        />
+      </div>
+      @if (overviewLoading()) {
+        <app-skeleton [lines]="4" />
+      } @else if (overviewError()) {
+        <p class="py-8 text-center text-sm text-slate-500">{{ 'investments.states.error' | translate }}</p>
+      } @else if (doughnutValues().length === 0) {
+        <p class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">{{ 'investments.composition.empty' | translate }}</p>
+      } @else {
+        <app-doughnut-chart
+          [labels]="doughnutLabels()"
+          [values]="doughnutValues()"
+          [colors]="doughnutColors()"
+          [ariaLabel]="'investments.composition.title' | translate"
+        />
+      }
+    </div>
+
+    <div class="card space-y-3">
+      <h2 class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ 'investments.chart.title' | translate }}</h2>
+      @if (seriesLoading()) {
+        <app-skeleton [lines]="4" />
+      } @else if (seriesError()) {
+        <div class="space-y-2 py-8 text-center">
+          <p class="text-sm text-slate-500">{{ 'investments.states.error' | translate }}</p>
+          <button type="button" class="btn-secondary text-xs" (click)="retry()">{{ 'investments.states.retry' | translate }}</button>
+        </div>
+      } @else if (series().length === 0) {
+        <p class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">{{ 'investments.chart.empty' | translate }}</p>
+      } @else {
+        <app-line-chart
+          [labels]="chartLabels()"
+          [datasets]="chartDatasets()"
+          [yTickFormatter]="yFormatter"
+          [ariaLabel]="'investments.chart.title' | translate"
+        />
+      }
+    </div>
+  </section>
+
+  @if (insights().length > 0) {
+    <section class="card space-y-3">
+      <div>
+        <h2 class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ 'investments.insights.title' | translate }}</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">{{ 'investments.insights.disclaimer' | translate }}</p>
+      </div>
+      <ul class="space-y-2">
+        @for (insight of insights(); track insight.code) {
+          <li class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+            {{ 'investments.insights.' + insight.code | translate: insightParams(insight) }}
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="w-full sm:w-auto">
+        <app-segmented-control
+          [ngModel]="status()"
+          (ngModelChange)="onStatusChange($event)"
+          [options]="statusOptions"
+          [ariaLabel]="'investments.statusLabel' | translate"
+        />
+      </div>
+      <div class="flex w-full flex-wrap gap-2 sm:w-auto">
+        <div class="w-full sm:w-44">
+          <app-select
+            inputId="investmentTypeFilter"
+            [options]="typeOptions()"
+            [ngModel]="typeFilter()"
+            (ngModelChange)="onTypeFilter($event)"
+            [ariaLabel]="'investments.form.type' | translate"
+            [compact]="true"
+          />
+        </div>
+        <div class="w-full sm:w-44">
+          <app-select
+            inputId="investmentClassFilter"
+            [options]="classOptions()"
+            [ngModel]="classFilter()"
+            (ngModelChange)="onClassFilter($event)"
+            [ariaLabel]="'investments.form.class' | translate"
+            [compact]="true"
+          />
+        </div>
+      </div>
+    </div>
+
+    @if (listLoading()) {
+      <div class="card"><app-skeleton [lines]="6" /></div>
+    } @else if (listError()) {
+      <div class="card space-y-2 py-8 text-center">
+        <p class="text-sm text-slate-500">{{ 'investments.states.error' | translate }}</p>
+        <button type="button" class="btn-secondary text-xs" (click)="retry()">{{ 'investments.states.retry' | translate }}</button>
+      </div>
+    } @else if (items().length === 0) {
+      <div class="card flex flex-col items-center gap-3 py-12 text-center">
+        <app-icon name="arrow-trending-up" class="text-slate-400" />
+        <p class="text-sm text-slate-500 dark:text-slate-400">{{ 'investments.empty.' + status() | translate }}</p>
+        @if (canCreate() && status() === InvestmentListStatus.Active) {
+          <button type="button" class="btn-primary gap-2" (click)="openCreate()">
+            <app-icon name="plus" />
+            {{ 'investments.new' | translate }}
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        @for (item of items(); track item.id) {
+          <article class="card flex flex-col gap-3 p-4">
+            <div class="flex items-start gap-3">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white" [class]="categoryColorClasses(item.colorKey).bg">
+                <app-icon [name]="categoryIconName(item.iconKey)" />
+              </span>
+              <div class="min-w-0 flex-1">
+                <a [routerLink]="['/investments', item.id]" class="block truncate font-semibold hover:text-brand-600 dark:hover:text-brand-400">{{ item.name }}</a>
+                <p class="truncate text-xs text-slate-500 dark:text-slate-400">
+                  {{ 'investments.type.' + item.type | translate }}
+                  @if (item.institution) {
+                    <span> · {{ item.institution }}</span>
+                  }
+                </p>
+              </div>
+              @if (item.isEstimatedFromCost) {
+                <span class="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                  {{ 'investments.estimation.badge' | translate }}
+                </span>
+              }
+            </div>
+
+            <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+              <dt class="text-slate-500 dark:text-slate-400">{{ 'investments.stats.investedShort' | translate }}</dt>
+              <dd class="text-right font-medium tabular-nums">{{ money(item.netInvested) }}</dd>
+              <dt class="text-slate-500 dark:text-slate-400">{{ 'investments.stats.currentShort' | translate }}</dt>
+              <dd class="text-right font-medium tabular-nums">{{ money(item.currentValue) }}</dd>
+              <dt class="text-slate-500 dark:text-slate-400">{{ 'investments.stats.return' | translate }}</dt>
+              <dd class="text-right font-medium tabular-nums" [class]="resultTextClass(item.result)">{{ percent(item.returnPercent) }}</dd>
+              <dt class="text-slate-500 dark:text-slate-400">{{ 'investments.stats.share' | translate }}</dt>
+              <dd class="text-right font-medium tabular-nums">{{ percent(item.shareOfPortfolioPercent) }}</dd>
+              @if (!item.isArchived && item.plannedThisMonth > 0) {
+                <dt class="text-slate-500 dark:text-slate-400">{{ 'investments.plannedThisMonth' | translate }}</dt>
+                <dd class="text-right font-medium tabular-nums">{{ money(item.plannedThisMonth) }}</dd>
+                <dt class="text-slate-500 dark:text-slate-400">{{ 'investments.pendingThisMonth' | translate }}</dt>
+                <dd
+                  class="text-right font-medium tabular-nums"
+                  [class.text-amber-600]="item.pendingThisMonth > 0"
+                  [class.dark:text-amber-400]="item.pendingThisMonth > 0"
+                >{{ money(item.pendingThisMonth) }}</dd>
+              }
+            </dl>
+
+            <div class="mt-auto flex flex-wrap items-center gap-2 pt-1">
+              @if (canUpdate() && !item.isArchived) {
+                @if (item.pendingThisMonth > 0) {
+                  <button type="button" class="btn-primary px-3 py-1 text-xs" (click)="openMovement(item, item.pendingThisMonth)">
+                    {{ 'investments.registerPending' | translate }}
+                  </button>
+                } @else {
+                  <button type="button" class="btn-secondary px-3 py-1 text-xs" (click)="openMovement(item)">
+                    {{ 'investments.contribute' | translate }}
+                  </button>
+                }
+                <button type="button" class="btn-secondary px-3 py-1 text-xs" (click)="openValuation(item)">
+                  {{ 'investments.updateValue' | translate }}
+                </button>
+              }
+              <a [routerLink]="['/investments', item.id]" class="btn-secondary px-3 py-1 text-xs">{{ 'investments.details' | translate }}</a>
+              <span class="ml-auto flex gap-1">
+                @if (canUpdate()) {
+                  <button type="button" class="btn-secondary px-2 py-1 text-xs" [attr.aria-label]="'investments.edit' | translate" (click)="openEdit(item)">
+                    <app-icon name="pencil-square" />
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-secondary px-2 py-1 text-xs"
+                    [attr.aria-label]="(item.isArchived ? 'investments.unarchive' : 'investments.archive') | translate"
+                    (click)="toggleArchive(item)"
+                  >
+                    <app-icon [name]="item.isArchived ? 'arrow-path' : 'archive-box'" />
+                  </button>
+                }
+                @if (canDelete()) {
+                  <button type="button" class="btn-secondary px-2 py-1 text-xs text-rose-600 dark:text-rose-400" [attr.aria-label]="'investments.delete' | translate" (click)="askDelete(item)">
+                    <app-icon name="trash" />
+                  </button>
+                }
+              </span>
+            </div>
+          </article>
+        }
+      </div>
+
+      <div class="flex items-center justify-between gap-3 text-sm text-slate-500 dark:text-slate-400">
+        <span>{{ 'investments.pageOf' | translate: { page: page(), total: totalPages() } }}</span>
+        <div class="flex gap-2">
+          <button type="button" class="btn-secondary px-3 py-1" [disabled]="page() <= 1" (click)="previousPage()">{{ 'investments.previous' | translate }}</button>
+          <button type="button" class="btn-secondary px-3 py-1" [disabled]="page() >= totalPages()" (click)="nextPage()">{{ 'investments.next' | translate }}</button>
+        </div>
+      </div>
+    }
+  </section>
+</div>
+
+<app-investment-form-dialog [open]="formOpen()" [investmentId]="editingId()" (closed)="closeForm()" />
+
+<app-movement-dialog
+  [open]="movementOpen()"
+  [investmentId]="movementInvestment()?.id ?? null"
+  [pendingAmount]="movementPending()"
+  (closed)="closeMovement()"
+/>
+
+<app-valuation-dialog
+  [open]="valuationOpen()"
+  [investmentId]="valuationInvestment()?.id ?? null"
+  [suggestedValue]="valuationInvestment()?.currentValue ?? null"
+  (closed)="closeValuation()"
+/>
+
+<app-confirm-dialog
+  [open]="deleting() !== null"
+  [title]="'investments.deleteTitle' | translate"
+  [message]="'investments.deleteMessage' | translate"
+  [confirmLabel]="'investments.delete' | translate"
+  (confirmed)="confirmDelete()"
+  (cancelled)="cancelDelete()"
+/>

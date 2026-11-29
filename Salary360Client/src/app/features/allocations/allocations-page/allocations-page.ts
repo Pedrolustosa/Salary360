@@ -23,6 +23,9 @@ import { shiftCompetence } from '../../../shared/utils/shift-competence';
 import { GoalListStatus } from '../../goals/enums/goal-list-status.enum';
 import { GoalListItem } from '../../goals/interfaces/goal-list-item.interface';
 import { GoalService } from '../../goals/services/goal.service';
+import { InvestmentListStatus } from '../../../core/investments/enums/investment-list-status.enum';
+import { InvestmentListItem } from '../../../core/investments/interfaces/investment-list-item.interface';
+import { InvestmentService } from '../../../core/investments/investment.service';
 import { AllocationLineType } from '../enums/allocation-line-type.enum';
 import { AllocationLine } from '../interfaces/allocation-line.interface';
 import { SalaryAllocation } from '../interfaces/salary-allocation.interface';
@@ -33,6 +36,7 @@ import { applyAllocationLineErrors } from '../utils/allocation-line-errors';
 const MAX_NAME = 100;
 const MAX_LINES = 50;
 const GOALS_PAGE_SIZE = 50;
+const INVESTMENTS_PAGE_SIZE = 50;
 
 @Component({
   selector: 'app-allocations-page',
@@ -57,6 +61,7 @@ export class AllocationsPage {
   private readonly fb = inject(FormBuilder);
   private readonly allocations = inject(AllocationService);
   private readonly goals = inject(GoalService);
+  private readonly investments = inject(InvestmentService);
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
@@ -64,6 +69,7 @@ export class AllocationsPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly reload$ = new Subject<void>();
   private readonly goalsReload$ = new Subject<void>();
+  private readonly investmentsReload$ = new Subject<void>();
   private rowSubscriptions = new Subscription();
 
   protected readonly StatTone = StatTone;
@@ -87,6 +93,8 @@ export class AllocationsPage {
   protected readonly copyConfirmOpen = signal(false);
   protected readonly activeGoals = signal<GoalListItem[]>([]);
   private readonly linkedGoals = signal<AllocationLine[]>([]);
+  protected readonly activeInvestments = signal<InvestmentListItem[]>([]);
+  private readonly linkedInvestments = signal<AllocationLine[]>([]);
 
   protected readonly form = this.fb.group({
     reserve: this.fb.array<AllocationLineGroup>([]),
@@ -131,6 +139,19 @@ export class AllocationsPage {
     ];
   });
 
+  protected readonly investmentOptions = computed<SelectOption[]>(() => {
+    const active = this.activeInvestments();
+    const known = new Set(active.map((item) => item.id));
+    const extras = this.linkedInvestments()
+      .filter((line) => line.investmentId && line.investmentName && !known.has(line.investmentId))
+      .map((line) => ({ value: line.investmentId as string, label: line.investmentName as string }));
+    return [
+      { value: '', label: this.translate.instant('allocations.noInvestment') },
+      ...active.map((item) => ({ value: item.id, label: item.name })),
+      ...extras,
+    ];
+  });
+
   constructor() {
     this.destroyRef.onDestroy(() => this.rowSubscriptions.unsubscribe());
 
@@ -170,6 +191,23 @@ export class AllocationsPage {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
+
+    merge(of(undefined), this.investmentsReload$, this.investments.changed$)
+      .pipe(
+        switchMap(() =>
+          this.investments
+            .list({ status: InvestmentListStatus.Active, page: 1, pageSize: INVESTMENTS_PAGE_SIZE })
+            .pipe(
+              tap((result) => this.activeInvestments.set(result.items)),
+              catchError(() => {
+                this.activeInvestments.set([]);
+                return of(null);
+              }),
+            ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 
   protected money(value: number): string {
@@ -180,14 +218,25 @@ export class AllocationsPage {
     return type === AllocationLineType.Reserve ? this.form.controls.reserve.controls : this.form.controls.investment.controls;
   }
 
-  protected hasInvalidLink(row: AllocationLineGroup): boolean {
+  protected hasInvalidGoalLink(row: AllocationLineGroup): boolean {
     return row.controls.goalId.value !== '' && row.controls.goalName.value === null;
+  }
+
+  protected hasInvalidInvestmentLink(row: AllocationLineGroup): boolean {
+    return row.controls.investmentId.value !== '' && row.controls.investmentName.value === null;
+  }
+
+  protected investmentCurrentValue(row: AllocationLineGroup): string | null {
+    const id = row.controls.investmentId.value;
+    if (!id) return null;
+    const item = this.activeInvestments().find((investment) => investment.id === id);
+    return item ? this.money(item.currentValue) : null;
   }
 
   protected addLine(type: AllocationLineType): void {
     if (!this.canAddLine()) return;
     const array = type === AllocationLineType.Reserve ? this.form.controls.reserve : this.form.controls.investment;
-    array.push(this.createRow('', null, '', null));
+    array.push(this.createRow('', null, '', null, '', null));
     this.form.markAsDirty();
   }
 
@@ -281,6 +330,7 @@ export class AllocationsPage {
           const groups = [...this.form.controls.reserve.controls, ...this.form.controls.investment.controls];
           applyAllocationLineErrors(groups, failure);
           this.goalsReload$.next();
+          this.investmentsReload$.next();
         },
       });
   }
@@ -312,6 +362,7 @@ export class AllocationsPage {
       type,
       amount: value.amount ?? 0,
       goalId: type === AllocationLineType.Reserve && value.goalId ? value.goalId : null,
+      investmentId: type === AllocationLineType.Investment && value.investmentId ? value.investmentId : null,
     };
   }
 
@@ -322,9 +373,17 @@ export class AllocationsPage {
     this.form.controls.investment.clear({ emitEvent: false });
 
     const lines = [...(allocation?.lines ?? [])].sort((a, b) => a.order - b.order);
-    this.linkedGoals.set(lines);
+    this.linkedGoals.set(lines.filter((line) => line.type === AllocationLineType.Reserve));
+    this.linkedInvestments.set(lines.filter((line) => line.type === AllocationLineType.Investment));
     for (const line of lines) {
-      const row = this.createRow(line.name, line.amount, line.goalId ?? '', line.goalName);
+      const row = this.createRow(
+        line.name,
+        line.amount,
+        line.goalId ?? '',
+        line.goalName,
+        line.investmentId ?? '',
+        line.investmentName,
+      );
       const array = line.type === AllocationLineType.Reserve ? this.form.controls.reserve : this.form.controls.investment;
       array.push(row, { emitEvent: false });
     }
@@ -342,12 +401,21 @@ export class AllocationsPage {
     this.rowSubscriptions = new Subscription();
   }
 
-  private createRow(name: string, amount: number | null, goalId: string, goalName: string | null): AllocationLineGroup {
+  private createRow(
+    name: string,
+    amount: number | null,
+    goalId: string,
+    goalName: string | null,
+    investmentId: string,
+    investmentName: string | null,
+  ): AllocationLineGroup {
     const group: AllocationLineGroup = this.fb.group({
       name: this.fb.control(name, { nonNullable: true, validators: [Validators.required, Validators.maxLength(MAX_NAME)] }),
       amount: this.fb.control<number | null>(amount, { validators: [Validators.required, Validators.min(0.01)] }),
       goalId: this.fb.control(goalId, { nonNullable: true }),
       goalName: this.fb.control<string | null>(goalName),
+      investmentId: this.fb.control(investmentId, { nonNullable: true }),
+      investmentName: this.fb.control<string | null>(investmentName),
     });
 
     this.rowSubscriptions.add(
@@ -359,6 +427,20 @@ export class AllocationsPage {
         const goal = this.activeGoals().find((item) => item.id === id);
         const resolvedName = goal?.name ?? this.linkedGoals().find((line) => line.goalId === id)?.goalName ?? null;
         group.controls.goalName.setValue(resolvedName, { emitEvent: false });
+        if (resolvedName && !group.controls.name.value.trim()) group.controls.name.setValue(resolvedName);
+      }),
+    );
+
+    this.rowSubscriptions.add(
+      group.controls.investmentId.valueChanges.subscribe((id) => {
+        if (!id) {
+          group.controls.investmentName.setValue(null, { emitEvent: false });
+          return;
+        }
+        const investment = this.activeInvestments().find((item) => item.id === id);
+        const resolvedName =
+          investment?.name ?? this.linkedInvestments().find((line) => line.investmentId === id)?.investmentName ?? null;
+        group.controls.investmentName.setValue(resolvedName, { emitEvent: false });
         if (resolvedName && !group.controls.name.value.trim()) group.controls.name.setValue(resolvedName);
       }),
     );

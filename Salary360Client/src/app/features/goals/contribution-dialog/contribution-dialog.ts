@@ -15,7 +15,7 @@ import { SegmentedOption } from '../../../shared/segmented-control/interfaces/se
 import { ContributionKind } from '../enums/contribution-kind.enum';
 import { GoalContribution } from '../interfaces/goal-contribution.interface';
 import { GoalService } from '../services/goal.service';
-import { applyCompetenceErrors } from '../utils/competence-errors';
+import { applyCompetenceErrors } from '../../../shared/utils/competence-errors';
 
 const MAX_NOTE = 200;
 const COMPETENCE_ERROR_FIELDS = ['year', 'month', ''] as const;

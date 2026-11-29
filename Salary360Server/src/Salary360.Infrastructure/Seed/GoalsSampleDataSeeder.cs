@@ -136,10 +136,10 @@ public sealed class GoalsSampleDataSeeder(
                 .Select(line =>
                 {
                     if (line.Type == AllocationLineType.Reserve && line.Name.Contains("Emergency", StringComparison.OrdinalIgnoreCase))
-                        return (EmergencyName, line.Type, planned, (Guid?)emergencyId);
+                        return (EmergencyName, line.Type, planned, (Guid?)emergencyId, (Guid?)null);
                     if (line.Type == AllocationLineType.Reserve)
-                        return (TravelName, line.Type, 400m, (Guid?)travelId);
-                    return (line.Name, line.Type, line.Amount, (Guid?)null);
+                        return (TravelName, line.Type, 400m, (Guid?)travelId, (Guid?)null);
+                    return (line.Name, line.Type, line.Amount, (Guid?)null, line.InvestmentId);
                 })
                 .ToList();
 
@@ -147,9 +147,9 @@ public sealed class GoalsSampleDataSeeder(
             {
                 lines =
                 [
-                    (EmergencyName, AllocationLineType.Reserve, planned, emergencyId),
-                    (TravelName, AllocationLineType.Reserve, 400m, travelId),
-                    ("Investment ETF", AllocationLineType.Investment, 300m, null)
+                    (EmergencyName, AllocationLineType.Reserve, planned, emergencyId, null),
+                    (TravelName, AllocationLineType.Reserve, 400m, travelId, null),
+                    ("Investment ETF", AllocationLineType.Investment, 300m, null, null)
                 ];
             }
 

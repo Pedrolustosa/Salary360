@@ -18,7 +18,7 @@ public sealed class SalaryAllocation : AggregateRoot
         Guid userId,
         int year,
         int month,
-        IEnumerable<(string Name, AllocationLineType Type, decimal Amount, Guid? GoalId)> lines,
+        IEnumerable<(string Name, AllocationLineType Type, decimal Amount, Guid? GoalId, Guid? InvestmentId)> lines,
         DateTime createdAtUtc)
     {
         UserId = userId;
@@ -49,7 +49,7 @@ public sealed class SalaryAllocation : AggregateRoot
     public void Update(
         int year,
         int month,
-        IEnumerable<(string Name, AllocationLineType Type, decimal Amount, Guid? GoalId)> lines,
+        IEnumerable<(string Name, AllocationLineType Type, decimal Amount, Guid? GoalId, Guid? InvestmentId)> lines,
         DateTime updatedAtUtc)
         => Apply(year, month, lines, updatedAtUtc);
 
@@ -68,10 +68,25 @@ public sealed class SalaryAllocation : AggregateRoot
         return count;
     }
 
+    public int ClearInvestmentLinks(Guid investmentId, DateTime updatedAtUtc)
+    {
+        var count = 0;
+        foreach (var line in _lines.Where(line => line.InvestmentId == investmentId))
+        {
+            line.ClearInvestmentLink();
+            count++;
+        }
+
+        if (count > 0)
+            UpdatedAtUtc = updatedAtUtc;
+
+        return count;
+    }
+
     private void Apply(
         int year,
         int month,
-        IEnumerable<(string Name, AllocationLineType Type, decimal Amount, Guid? GoalId)> lines,
+        IEnumerable<(string Name, AllocationLineType Type, decimal Amount, Guid? GoalId, Guid? InvestmentId)> lines,
         DateTime updatedAtUtc)
     {
         if (year is < 1900 or > 2100)
@@ -92,7 +107,7 @@ public sealed class SalaryAllocation : AggregateRoot
 
         for (var index = 0; index < lineList.Count; index++)
         {
-            var (name, type, amount, goalId) = lineList[index];
+            var (name, type, amount, goalId, investmentId) = lineList[index];
             if (string.IsNullOrWhiteSpace(name))
                 throw new DomainException("Line name is required.", "required");
 
@@ -108,10 +123,13 @@ public sealed class SalaryAllocation : AggregateRoot
             if (type == AllocationLineType.Investment && goalId.HasValue)
                 throw new DomainException("Only reserve lines can link to a goal.", "link_requires_reserve");
 
+            if (type == AllocationLineType.Reserve && investmentId.HasValue)
+                throw new DomainException("Only investment lines can link to an investment.", "link_requires_investment");
+
             if (index < _lines.Count)
-                _lines[index].Apply(name, type, amount, index, goalId);
+                _lines[index].Apply(name, type, amount, index, goalId, investmentId);
             else
-                _lines.Add(new AllocationLine(Id, name, type, amount, index, goalId));
+                _lines.Add(new AllocationLine(Id, name, type, amount, index, goalId, investmentId));
         }
 
         UpdatedAtUtc = updatedAtUtc;
