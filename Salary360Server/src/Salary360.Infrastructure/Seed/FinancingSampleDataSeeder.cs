@@ -15,6 +15,7 @@ public sealed class FinancingSampleDataSeeder(
     IOptions<SeedSettings> seedOptions,
     IFinancingSimulator simulator,
     TimeProvider timeProvider,
+    AllocationsSampleDataSeeder allocationSampleDataSeeder,
     ILogger<FinancingSampleDataSeeder> logger) : ISampleDataSeeder
 {
     private const string PropertyPlan = "Sample property plan";
@@ -179,7 +180,82 @@ public sealed class FinancingSampleDataSeeder(
         if (created > 0)
             await dbContext.SaveChangesAsync(cancellationToken);
 
+        await EnsureDashboardFinancingAsync(user.Id, fullSet, current, now, cancellationToken);
+
+        var allocationUpdated = await allocationSampleDataSeeder.EnsureDashboardAllocationScenarioAsync(
+            user.Id, current, isAdmin: !fullSet, cancellationToken);
+        if (allocationUpdated > 0)
+            await dbContext.SaveChangesAsync(cancellationToken);
+
         logger.LogInformation("Financing sample data: {Created} created for {Email}", created, email);
+    }
+
+    private async Task EnsureDashboardFinancingAsync(
+        Guid userId,
+        bool fullSet,
+        DateOnly current,
+        DateTime now,
+        CancellationToken cancellationToken)
+    {
+        var planName = fullSet ? ContractedPlan : AdminPlan;
+        var plan = await dbContext.FinancingPlans
+            .Include(item => item.Proposals)
+            .Include(item => item.ExtraPayments)
+            .FirstOrDefaultAsync(item => item.UserId == userId && item.Name == planName, cancellationToken);
+
+        if (plan is null || plan.Status != FinancingPlanStatus.Contracted)
+            return;
+
+        if (!fullSet)
+            return;
+
+        var proposal = plan.GetContractedProposal();
+        var extras = FinancingProposalSimulation.ToExtraInputs(plan.ExtraPayments);
+        var summary = FinancingProposalSimulation.Simulate(
+            simulator,
+            plan,
+            proposal,
+            extras,
+            plan.FirstInstallmentYear,
+            plan.FirstInstallmentMonth);
+
+        var row = summary.Schedule.Schedule
+            .FirstOrDefault(item => item.Year == current.Year && item.Month == current.Month);
+        if (row is null || row.Year is null || row.Month is null)
+            return;
+
+        var expenseName = $"{plan.Name} #{row.Number}";
+        var exists = await dbContext.Expenses.AnyAsync(
+            expense => expense.UserId == userId
+                       && expense.FinancingPlanId == plan.Id
+                       && expense.Year == current.Year
+                       && expense.Month == current.Month,
+            cancellationToken);
+        if (exists)
+            return;
+
+        var debts = await dbContext.ExpenseCategories
+            .FirstOrDefaultAsync(category => category.UserId == userId && category.SystemKey == "debts", cancellationToken);
+        if (debts is null)
+            return;
+
+        dbContext.Expenses.Add(new Expense(
+            userId,
+            debts.Id,
+            expenseName,
+            ExpenseType.Fixed,
+            row.TotalInstallment,
+            current.Year,
+            current.Month,
+            null,
+            false,
+            null,
+            null,
+            now,
+            null,
+            plan.Id,
+            row.Number));
+        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
     private async Task SyncSampleExpensesAsync(

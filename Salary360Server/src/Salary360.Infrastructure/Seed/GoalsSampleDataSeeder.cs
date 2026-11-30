@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Salary360.Domain.Common;
 using Salary360.Domain.Entities;
 using Salary360.Domain.Enums;
 using Salary360.Infrastructure.Persistence;
@@ -21,6 +22,9 @@ public sealed class GoalsSampleDataSeeder(
     private const string ArchivedName = "Old car fund";
     private const string OverdueName = "Missed gadget";
     private const string EmptyName = "Wedding gift";
+    private const string DashboardBehindName = "Dashboard pace behind";
+    private const string DashboardAheadName = "Dashboard pace ahead";
+    private const string DashboardPendingName = "Dashboard pending reserve";
 
     public int GetOrder() => 40;
 
@@ -45,9 +49,11 @@ public sealed class GoalsSampleDataSeeder(
         if (user is null)
             return;
 
-        if (await dbContext.Goals.AnyAsync(goal => goal.UserId == user.Id, cancellationToken))
+        var hasGoals = await dbContext.Goals.AnyAsync(goal => goal.UserId == user.Id, cancellationToken);
+        if (hasGoals)
         {
             logger.LogInformation("Goal sample data: 0 created, existing goals skipped");
+            await EnsureDashboardGoalsAsync(user.Id, fullSet, current, now, cancellationToken);
             return;
         }
 
@@ -109,6 +115,7 @@ public sealed class GoalsSampleDataSeeder(
 
         await LinkAllocationsAsync(user.Id, emergency.Id, travel.Id, current, cancellationToken);
         logger.LogInformation("Goal sample data: {Created} created", goals.Count);
+        await EnsureDashboardGoalsAsync(user.Id, fullSet, current, now, cancellationToken);
     }
 
     private async Task LinkAllocationsAsync(
@@ -175,6 +182,105 @@ public sealed class GoalsSampleDataSeeder(
             userId, name, type, target, initial,
             start.Year, start.Month, deadline.Year, deadline.Month,
             color, icon, null, now);
+
+    private async Task EnsureDashboardGoalsAsync(
+        Guid userId,
+        bool fullSet,
+        DateOnly current,
+        DateTime now,
+        CancellationToken cancellationToken)
+    {
+        var existingNames = await dbContext.Goals.AsNoTracking()
+            .Where(goal => goal.UserId == userId)
+            .Select(goal => goal.Name)
+            .ToListAsync(cancellationToken);
+
+        var created = 0;
+        Guid? pendingId = null;
+
+        if (fullSet && !existingNames.Contains(DashboardBehindName))
+        {
+            var start = current.AddMonths(-12);
+            var deadline = current.AddMonths(12);
+            var behind = CreateGoal(
+                userId, DashboardBehindName, GoalType.Other, 12_000m, 0m,
+                start, deadline, CategoryColor.Red, CategoryIcon.ShoppingBag, now);
+            AddMonthlyDeposits(behind, start, current.AddMonths(-9), 120m, 0m, now, skipEvery: 0);
+            dbContext.Goals.Add(behind);
+            created++;
+        }
+
+        if (fullSet && !existingNames.Contains(DashboardAheadName))
+        {
+            var start = current.AddMonths(-12);
+            var deadline = current.AddMonths(12);
+            var ahead = CreateGoal(
+                userId, DashboardAheadName, GoalType.Other, 12_000m, 1_000m,
+                start, deadline, CategoryColor.Green, CategoryIcon.Banknotes, now);
+            AddMonthlyDeposits(ahead, start, current, 520m, 0m, now, skipEvery: 0);
+            dbContext.Goals.Add(ahead);
+            created++;
+        }
+
+        if (!existingNames.Contains(DashboardPendingName))
+        {
+            var start = current;
+            var deadline = current.AddMonths(18);
+            var initial = fullSet ? 0m : 200m;
+            var pending = CreateGoal(
+                userId, DashboardPendingName, GoalType.Other, 3_000m, initial,
+                start, deadline, CategoryColor.Amber, CategoryIcon.EllipsisHorizontal, now);
+            dbContext.Goals.Add(pending);
+            pendingId = pending.Id;
+            created++;
+        }
+        else
+        {
+            pendingId = await dbContext.Goals.AsNoTracking()
+                .Where(goal => goal.UserId == userId && goal.Name == DashboardPendingName)
+                .Select(goal => goal.Id)
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
+        if (created > 0)
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+        if (pendingId is not null && pendingId != Guid.Empty)
+            await EnsurePendingGoalAllocationAsync(userId, pendingId.Value, fullSet, current, now, cancellationToken);
+
+        if (created > 0)
+            logger.LogInformation("Goal dashboard sample data: {Created} created", created);
+    }
+
+    private async Task EnsurePendingGoalAllocationAsync(
+        Guid userId,
+        Guid pendingGoalId,
+        bool fullSet,
+        DateOnly current,
+        DateTime now,
+        CancellationToken cancellationToken)
+    {
+        var allocation = await dbContext.SalaryAllocations
+            .Include(item => item.Lines)
+            .FirstOrDefaultAsync(
+                item => item.UserId == userId && item.Year == current.Year && item.Month == current.Month,
+                cancellationToken);
+
+        if (allocation is null)
+            return;
+
+        if (allocation.Lines.Any(line => line.GoalId == pendingGoalId))
+            return;
+
+        var planned = fullSet ? Money.Round(320m) : Money.Round(150m);
+        var lines = allocation.Lines
+            .OrderBy(line => line.Order)
+            .Select(line => (line.Name, line.Type, line.Amount, line.GoalId, line.InvestmentId))
+            .ToList();
+        lines.Add((DashboardPendingName, AllocationLineType.Reserve, planned, pendingGoalId, null));
+        allocation.Update(allocation.Year, allocation.Month, lines, now);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
 
     private static void AddMonthlyDeposits(
         Goal goal,

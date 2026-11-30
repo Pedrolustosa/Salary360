@@ -1,0 +1,28 @@
+<section class="card">
+  @if (loading()) {
+    <app-skeleton [lines]="2" />
+  } @else if (error()) {
+    <div class="space-y-2 py-4 text-center">
+      <p class="text-sm text-slate-500 dark:text-slate-400">{{ 'dashboard.states.error' | translate }}</p>
+      <button type="button" class="btn-secondary text-xs" (click)="retry.emit()">{{ 'dashboard.states.retry' | translate }}</button>
+    </div>
+  } @else {
+    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <app-stat-card [label]="'dashboard.kpis.net' | translate" [value]="net()" icon="banknotes" [tone]="StatTone.Brand" />
+      @if (showExpenses()) {
+        <app-stat-card
+          [label]="'dashboard.kpis.expenses' | translate"
+          [value]="expenses()"
+          icon="receipt-percent"
+          [tone]="StatTone.Rose"
+          [percent]="summary()?.committedPercent ?? null"
+          [hint]="committed()"
+        />
+      }
+      <app-stat-card [label]="'dashboard.kpis.free' | translate" [value]="free()" icon="sparkles" [tone]="StatTone.Emerald" />
+      @if (showFinancing()) {
+        <app-stat-card [label]="'dashboard.kpis.installments' | translate" [value]="installments()" icon="building-library" [tone]="StatTone.Violet" />
+      }
+    </div>
+  }
+</section>

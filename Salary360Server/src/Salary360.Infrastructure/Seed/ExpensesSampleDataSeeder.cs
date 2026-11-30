@@ -27,6 +27,8 @@ public sealed class ExpensesSampleDataSeeder(
     private const string OverspendName = "One-off overspend";
     private const string GapMonthName = "Gap month expense";
     private const string PlanningName = "Planning ceiling";
+    private const string DashboardOverdueName = "Dashboard Overdue Rent";
+    private const string DashboardDueSoonName = "Dashboard Due Soon Fee";
 
     public int GetOrder() => 20;
 
@@ -307,6 +309,15 @@ public sealed class ExpensesSampleDataSeeder(
                 ref skipped);
         }
 
+        EnsureDashboardExpenses(
+            user.Id,
+            isAdminProfile,
+            currentMonth,
+            categories,
+            existingKeys,
+            ref created,
+            ref skipped);
+
         if (created > 0)
             await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -388,6 +399,64 @@ public sealed class ExpensesSampleDataSeeder(
 
         existingKeys.Add(key);
         created++;
+    }
+
+    private void EnsureDashboardExpenses(
+        Guid userId,
+        bool isAdminProfile,
+        DateOnly currentMonth,
+        Dictionary<string, Guid> categories,
+        HashSet<(string Name, Guid CategoryId, int Year, int Month)> existingKeys,
+        ref int created,
+        ref int skipped)
+    {
+        var today = timeProvider.GetUtcNow().UtcDateTime.Day;
+        var year = currentMonth.Year;
+        var month = currentMonth.Month;
+        var overdueDueDay = Math.Max(1, today - 7);
+        var dueSoonDay = Math.Min(
+            DateTime.DaysInMonth(year, month),
+            today + (isAdminProfile ? 10 : 5));
+        if (dueSoonDay <= today)
+            dueSoonDay = Math.Min(DateTime.DaysInMonth(year, month), today + 3);
+
+        var overdueAmount = isAdminProfile ? 450m : Money.Round(890m);
+        var dueSoonAmount = isAdminProfile ? 120m : Money.Round(275.50m);
+
+        TryAdd(
+            userId,
+            categories["housing"],
+            DashboardOverdueName,
+            ExpenseType.Fixed,
+            overdueAmount,
+            year,
+            month,
+            overdueDueDay,
+            isPaid: false,
+            null,
+            null,
+            existingKeys,
+            ref created,
+            ref skipped);
+
+        if (dueSoonDay > today)
+        {
+            TryAdd(
+                userId,
+                categories["other"],
+                DashboardDueSoonName,
+                ExpenseType.Variable,
+                dueSoonAmount,
+                year,
+                month,
+                dueSoonDay,
+                isPaid: false,
+                null,
+                null,
+                existingKeys,
+                ref created,
+                ref skipped);
+        }
     }
 
     private static (int Year, int Month)? FindGapMonth(

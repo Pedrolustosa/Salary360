@@ -1,0 +1,39 @@
+<section class="card flex h-full min-h-60 flex-col">
+  <h2 class="mb-2 text-sm font-semibold">{{ 'dashboard.categories.title' | translate }}</h2>
+  @if (loading()) {
+    <app-skeleton [lines]="4" />
+  } @else if (error()) {
+    <div class="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
+      <p class="text-sm text-slate-500">{{ 'dashboard.states.error' | translate }}</p>
+      <button type="button" class="btn-secondary text-xs" (click)="retry.emit()">{{ 'dashboard.states.retry' | translate }}</button>
+    </div>
+  } @else if (empty()) {
+    <div class="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
+      <p class="text-sm text-slate-500">{{ 'dashboard.categories.empty' | translate }}</p>
+      @if (canCreate()) {
+        <a routerLink="/expenses" class="btn-primary text-xs">{{ 'dashboard.categories.cta' | translate }}</a>
+      }
+    </div>
+  } @else {
+    <div class="grid gap-3 lg:grid-cols-2">
+      <div class="h-40">
+        <app-doughnut-chart [labels]="labels()" [values]="values()" [ariaLabel]="'dashboard.categories.title' | translate" />
+      </div>
+      <ul class="max-h-40 space-y-1 overflow-auto text-xs">
+        @for (slice of slices(); track $index) {
+          <li class="flex items-center justify-between gap-2">
+            <span class="inline-flex min-w-0 items-center gap-1.5">
+              @if (slice.iconKey && slice.colorKey) {
+                <span class="flex h-6 w-6 items-center justify-center rounded-md text-white" [class]="categoryColorClasses(slice.colorKey).bg">
+                  <app-icon [name]="categoryIconName(slice.iconKey)" class="h-3.5 w-3.5" />
+                </span>
+              }
+              <span class="truncate">{{ slice.name ?? ('dashboard.categories.other' | translate) }}</span>
+            </span>
+            <span class="shrink-0 text-slate-500">{{ money(slice.total) }} · {{ percent(slice.percentOfTotal) }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</section>

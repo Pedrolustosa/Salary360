@@ -1,0 +1,15 @@
+<section class="card flex flex-col items-center gap-4 py-10 text-center">
+  <app-icon name="banknotes" class="h-12 w-12 text-brand-600 dark:text-brand-400" />
+  <div>
+    <h2 class="text-base font-semibold">{{ 'dashboard.gettingStarted.title' | translate }}</h2>
+    <p class="mt-2 max-w-lg text-sm text-slate-500 dark:text-slate-400">{{ 'dashboard.gettingStarted.text' | translate }}</p>
+  </div>
+  @if (canCreateSalary()) {
+    <a routerLink="/salaries/new" class="btn-primary gap-2">
+      <app-icon name="plus" />
+      {{ 'dashboard.gettingStarted.cta' | translate }}
+    </a>
+  } @else {
+    <p class="text-xs text-slate-500">{{ 'dashboard.gettingStarted.noPermission' | translate }}</p>
+  }
+</section>

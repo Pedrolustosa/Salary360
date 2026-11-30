@@ -1,7 +1,7 @@
 # Salary360
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.7.0-blue?style=for-the-badge" alt="Version v0.7.0" />
+  <img src="https://img.shields.io/badge/version-v0.8.0-blue?style=for-the-badge" alt="Version v0.8.0" />
   <img src="https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET" />
   <img src="https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white" alt="C%23" />
   <img src="https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular" />
@@ -28,8 +28,9 @@
 
 **Salary360** is a mature full-stack product (**.NET 10** + **Angular 22**) that gives every paycheck a plan: organize the month (gross → benefits/deductions → net), compare evolution and purchasing power, track expenses against that net, allocate reserves and investments, follow savings **goals**, manage a manual **investments** portfolio, and plan **financing** (simulate SAC × Price, compare bank proposals, contract and sync installments as fixed expenses).
 
-At **v0.5.0** the domain surface is complete end-to-end (API + Angular screens + sample data for Development):
+At **v0.8.0** the product adds a financial **Dashboard** on `/` (month KPIs, cash flow, categories, upcoming dues, attention providers, patrimony tab) while keeping the full domain surface:
 
+- **Dashboard** — authenticated `/` with Month / Patrimony / Administration tabs; parallel `/api/dashboard/*` section endpoints; no `Dashboard.*` permission (each section uses the source module’s `View`); attention via Strategy providers (not persisted);
 - **Salaries** — monthly CRUD, live net with banker's rounding, evolution charts;
 - **Expenses** — personal/system categories, fixed/variable items with recurrence, month summary vs net, copy between competences;
 - **Allocations** — reserve/investment lines per competence, optional link from reserves to active goals and from investment lines to active investments;
@@ -46,7 +47,7 @@ At **v0.5.0** the domain surface is complete end-to-end (API + Angular screens +
 | --- | --- |
 | Architecture | Clean Architecture, DDD building blocks, CQRS (own lightweight dispatcher, no MediatR), IoC composition root, `TimeProvider` for clocks, centralized exception handling, structured JSON logging |
 | Code organization | One type per file; interfaces in `Interfaces/` / `interfaces/`, enums in `Enums/` / `enums/`; HTTP contracts under `Contracts/Requests|Responses` |
-| Domains | Salaries, Expenses (+ categories), Allocations, Goals (+ contributions), Investments (+ movements/valuations), Financing (plans/proposals/schedules), Salary intelligence (IPCA), Auth/Profile, Users/Roles, Notifications |
+| Domains | Dashboard (composed reads), Salaries, Expenses (+ categories), Allocations, Goals (+ contributions), Investments (+ movements/valuations), Financing (plans/proposals/schedules), Salary intelligence (IPCA), Auth/Profile, Users/Roles, Notifications |
 | Authentication | ASP.NET Core Identity, JWT Bearer, sign-up with **e-mail confirmation**, **resend**, lockout, rate limiting; failed confirmation delivery returns `503 email_delivery_failed` |
 | Authorization | Roles `Admin` / `User` and **permissions** (`Resource.Action`) as role claims in the JWT, one policy per permission |
 | User data | Display name, date of birth, phone, status (Active/Inactive), terms/privacy timestamps, profile picture URL, optional `UserAddress`, created/updated timestamps; profile screen and admin user list |
@@ -55,7 +56,7 @@ At **v0.5.0** the domain surface is complete end-to-end (API + Angular screens +
 | Real time | SignalR hub `/hubs/notifications` (JWT query string), `INotificationPublisher`, Angular client with reconnect |
 | Frontend | Angular 22 standalone (`.ts` / `.html` / `.scss`), signals + OnPush, Tailwind, Chart.js, custom form controls (no native date/select), ngx-toastr, ngx-translate, light/dark theme |
 | Quality gates | `TreatWarningsAsErrors`, ESLint (`npm run lint`), Prettier, nullable + latest analysis level |
-| Tests | xUnit unit + `WebApplicationFactory` integration tests; Angular Vitest (~170+ specs) for services, guards, interceptors and pages |
+| Tests | xUnit unit + `WebApplicationFactory` integration tests; Angular Vitest (280+ specs) for services, guards, interceptors, dashboard and pages |
 | Errors and security | RFC 9457 `ProblemDetails` with stable snake_case `code`s, FluentValidation on every command, rate limiting + Identity lockout, secrets in user-secrets |
 
 ## Repository layout
@@ -67,9 +68,9 @@ Salary360/
 │   └── src/app/
 │       ├── core/                    auth, API helpers, interceptors, language and theme services (each with interfaces/, enums/, constants/)
 │       ├── layout/                  shell, sidebar, navbar, notification bell
-│       ├── features/                auth, home, admin, profile, salaries, evolution,
+│       ├── features/                auth, dashboard, home, admin, profile, salaries, evolution,
 │       │                            salary-intelligence, expenses, allocations, goals, investments, financing
-│       └── shared/                  icon (Heroicons), charts, form controls (incl. amount-percent, duration, rate, tabs), modal, theme toggle, progress-bar, icon-picker
+│       └── shared/                  icon (Heroicons), charts, allocation-bar, form controls (incl. amount-percent, duration, rate, tabs), modal, theme toggle, progress-bar, icon-picker
 └── Salary360Server/
     ├── src/
     │   ├── Salary360.API/           controllers, JWT setup, CORS, rate limiting, exception handler
@@ -193,13 +194,13 @@ npm run lint
 ## Theme and internationalization
 
 - **Theme:** `ThemeService` toggles the `dark` class on `<html>` (Tailwind `dark:` variant). The choice is stored in `localStorage`; on the first visit the operating system preference is used. The toggle is in the toolbar of every screen and the Chart.js legend follows the theme.
-- **Languages:** `pt-BR`, `en-US`, `es-ES` in `Salary360Client/public/i18n/`. The app waits for the selected language to load before rendering, so translation keys are never shown. Every visible text, validation message and API error (including ASP.NET Identity errors, mapped by code under `errors.identity.*`) comes from these files. The project description shown on the home screen is the `app.description` key.
+- **Languages:** `pt-BR`, `en-US`, `es-ES` in `Salary360Client/public/i18n/`. The app waits for the selected language to load before rendering, so translation keys are never shown. Every visible text, validation message and API error (including ASP.NET Identity errors, mapped by code under `errors.identity.*`) comes from these files. The product description key is `app.description`.
 
 ## Application shell and real-time notifications
 
 - **Layout:** after sign-in every page renders inside `Shell`: a **sidebar** (navigation, role-aware, **expandable/collapsible** to an icon-only rail on desktop with the choice persisted, drawer on mobile) and a **navbar** (sidebar toggle button, notification bell, theme toggle, language selector, user and sign-out). Auth screens stay outside the shell. Add menu entries in `layout/sidebar.ts` (`NAV_ITEMS`).
 - **Icons:** [Heroicons](https://heroicons.com) (the Tailwind CSS icon set, outline 24) through the `<app-icon name="bell" />` component. Add an icon by copying its SVG path(s) into `shared/icon-paths.ts`.
-- **Notifications (SignalR):** the backend publishes through `INotificationPublisher` (`SendToUserAsync`, `BroadcastAsync`); the API implements it with `IHubContext<NotificationsHub>`. Users are targeted by the JWT `sub` claim. The browser cannot set headers on WebSockets, so the hub accepts the JWT as the `access_token` query string. The Angular `NotificationService` connects when the shell opens, disconnects when it closes, keeps the list and the unread counter as signals, and the bell shows them. Notification texts are translated by `type` (`notifications.types.<type>.title|message`), falling back to the text sent by the server. On the home screen, **Send test notification** exercises the whole path.
+- **Notifications (SignalR):** the backend publishes through `INotificationPublisher` (`SendToUserAsync`, `BroadcastAsync`); the API implements it with `IHubContext<NotificationsHub>`. Users are targeted by the JWT `sub` claim. The browser cannot set headers on WebSockets, so the hub accepts the JWT as the `access_token` query string. The Angular `NotificationService` connects when the shell opens, disconnects when it closes, keeps the list and the unread counter as signals, and the bell shows them. Notification texts are translated by `type` (`notifications.types.<type>.title|message`), falling back to the text sent by the server. On the Dashboard **Administration** tab, **Send test notification** exercises the whole path.
 
 ## Permissions per role
 
@@ -217,12 +218,13 @@ Permissions follow the `Resource.Action` format and live in `AppPermissions` (Ap
 | Investments | View, Create, Update, Delete | ✔ | ✔ |
 | Financing | View, Create, Update, Delete | ✔ | ✔ |
 
-At login the API returns `roles` and `permissions`, and the JWT carries one `permission` claim for each. Controllers use `[Authorize(Policy = AppPermissions.Users.View)]`; the Angular app uses `permissionGuard` and `AuthService.hasPermission(...)`. The admin screen (`/admin`) shows the roles/permissions matrix, editable only by users with `Roles.Update` (the `Admin` role is locked; changes apply at the next login). **`IdentitySeeder` keeps role permission claims in sync on every startup** (adds missing ones, removes obsolete ones). After pulling new permissions, restart the API and sign in again so the JWT picks them up. The Dashboard (`/`, full-width) holds the summary cards (total, active, inactive, administrators), the user list and a sample chart (`Users.View` for the user parts). The app uses a custom thin scrollbar in both themes. To add a resource, add its constants and the role mapping in `AppPermissions`, then protect your endpoints with the matching policy.
+At login the API returns `roles` and `permissions`, and the JWT carries one `permission` claim for each. Controllers use `[Authorize(Policy = AppPermissions.Users.View)]`; the Angular app uses `permissionGuard` and `AuthService.hasPermission(...)`. The admin screen (`/admin`) shows the roles/permissions matrix, editable only by users with `Roles.Update` (the `Admin` role is locked; changes apply at the next login). **`IdentitySeeder` keeps role permission claims in sync on every startup** (adds missing ones, removes obsolete ones). After pulling new permissions, restart the API and sign in again so the JWT picks them up. There is **no `Dashboard.*` permission**: `/` requires authentication only; each financial section is omitted in the UI and returns `403` on its API when the source module’s `View` is missing. The Administration tab on `/` (user cards, user list, test notification) still requires `Users.View`. The app uses a custom thin scrollbar in both themes. To add a resource, add its constants and the role mapping in `AppPermissions`, then protect your endpoints with the matching policy.
 
 ## User experience features
 
 - **Remember me:** the login checkbox keeps the session in `localStorage` and remembers the e-mail (never the password). Unchecked, the session lives in `sessionStorage`.
 - **Inactive accounts:** an inactive user cannot sign in (`403` with code `user_inactive`, shown as a toast). Each request also checks that the token's user still exists and is active, so deactivated or deleted users are rejected (401) and the client signs out.
+- **Dashboard (`/`):** financial month panel with competence navigation (`?tab=&year=&month=`). **Month** tab: KPIs (net, expenses + committed %, planned savings, free with Balanced/Surplus/Deficit seal), Destinação bar, 12-month cash flow (gaps as `null`), expenses by category (top 5 + Other), upcoming dues, attention points. **Patrimony & goals** tab: closest goals, contracted financing, investments (estimated labels when valued from cost), informative net-worth estimate (`investments current + goals saved − financing outstanding`; financed assets are not included). **Administration** tab (`Users.View`): user stat cards, user list, send test notification. Without a salary for the selected month, a **Getting started** wizard replaces empty charts (Salaries → Expenses → Allocations → Goals), each step gated by module permission. Sections load in parallel with isolated skeleton/error/empty/success; failed sections do not break others. Attention items are computed on read by `IAttentionProvider` implementations (Strategy), capped at 8, never persisted (future Alerts feature will reuse the same providers). Upcoming dues: unpaid expenses with `DueDay` clamped via `Expense.ResolveDueDay` between today and today+days (default 15), plus overdue unpaid in the current competence; contracted financing installments for the current competence appear without a day (model stores competence only). All `/api/dashboard/*` responses send `Cache-Control: private, no-store`.
 - **Profile:** `/profile` is a single tabbed card (Personal data, Address, Account). Personal data and Address are editable; Account shows e-mail-bound info, roles, status and dates. Read-only fields are rendered as disabled (dashed, greyed) inputs.
 - **Form components (Tailwind, no native pickers):** `app-date-picker` (typed mask by language, `dd/mm/yyyy` or `mm/dd/yyyy`, plus a calendar with month and year navigation and min/max), `app-month-year-picker` (competence `{ year, month }`, blocks future months), `app-money-input` (BRL numeric value with locale-aware display), `app-amount-percent-input` (absolute or % of a base), `app-duration-input` (years/months), `app-rate-input` (monthly/annual %), `app-tabs`, `app-select` (searchable dropdown with optional flags, also used for the language switcher and the address country), and `app-phone-input`. Every input has a placeholder and a `maxlength`; required labels show a red asterisk and optional ones an "(optional)" tag.
 - **Salaries:** `/salaries` lists monthly records; `/salaries/new` and `/salaries/:id` create or edit gross amount, optional notes and up to 50 benefit/deduction items; live net summary uses banker's rounding to 2 decimals (same as the API). Net may be negative (UI warns; API accepts). Unique competence per user (`UserId` + year + month); duplicate create returns `409`.
@@ -296,6 +298,15 @@ The confirmation token is valid for 24 hours.
 | PUT | `/api/users/{id}/status` | Bearer + `Users.Update` | Activates or deactivates a user (you cannot deactivate yourself) |
 | PUT | `/api/roles/{name}/permissions` | Bearer + `Roles.Update` | Replaces the permissions of a role (the `Admin` role is locked) |
 | POST | `/api/notifications/test` | Bearer | Pushes a test notification to the caller through SignalR |
+| GET | `/api/dashboard/availability` | Bearer | Which sections the user can see + `hasSalary` for the competence |
+| GET | `/api/dashboard/summary` | Bearer + `Salaries.View` | Month KPIs; other modules embedded only with their `View` |
+| GET | `/api/dashboard/cash-flow` | Bearer + `Salaries.View` | Up to 24 months of net / expenses / planned savings / free (`null` gaps) |
+| GET | `/api/dashboard/expenses-by-category` | Bearer + `Expenses.View` | Top N categories + Other |
+| GET | `/api/dashboard/goals` | Bearer + `Goals.View` | Active goals nearest deadline (limit 1–10) |
+| GET | `/api/dashboard/financing` | Bearer + `Financing.View` | Contracted plans: outstanding, month installment, % of net, estimated end |
+| GET | `/api/dashboard/investments` | Bearer + `Investments.View` | Portfolio totals, result, composition by class |
+| GET | `/api/dashboard/upcoming` | Bearer + `Expenses.View` | Upcoming/overdue dues (+ financing installments when `Financing.View`) |
+| GET | `/api/dashboard/attention` | Bearer | Attention items from providers (each provider checks its module permission) |
 | GET/POST | `/api/expense-categories` | Bearer + `Expenses.*` | List/create categories; `POST .../defaults` seeds system keys |
 | PUT/DELETE | `/api/expense-categories/{id}` | Bearer + `Expenses.Update\|Delete` | Update or delete a category |
 | GET/POST | `/api/expenses` | Bearer + `Expenses.*` | List (filters + paging) / create; `GET .../summary`, `GET .../series`, `POST .../copy` |

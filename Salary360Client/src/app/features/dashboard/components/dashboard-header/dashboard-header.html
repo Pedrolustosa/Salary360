@@ -1,0 +1,51 @@
+<section class="card flex flex-wrap items-center justify-between gap-3">
+  <div class="min-w-0">
+    <h1 class="text-lg font-semibold">{{ 'dashboard.title' | translate }}</h1>
+    <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{{ label() }}</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" class="btn-secondary px-2 py-1" (click)="prev.emit()" [attr.aria-label]="'dashboard.competence.prev' | translate">
+      <app-icon name="chevron-double-left" />
+    </button>
+    <div class="w-44">
+      <app-month-year-picker
+        inputId="dashboardCompetence"
+        [allowFuture]="true"
+        [ngModel]="pickerValue()"
+        (ngModelChange)="onPicker($event)"
+      />
+    </div>
+    <button type="button" class="btn-secondary px-2 py-1" (click)="next.emit()" [attr.aria-label]="'dashboard.competence.next' | translate">
+      <app-icon name="chevron-double-right" />
+    </button>
+    <button type="button" class="btn-secondary text-xs" (click)="currentMonth.emit()">
+      {{ 'dashboard.competence.current' | translate }}
+    </button>
+  </div>
+  <div class="flex w-full flex-wrap gap-2 border-t border-slate-100 pt-3 dark:border-slate-800 lg:w-auto lg:border-0 lg:pt-0">
+    @if (canCreateSalary()) {
+      <a routerLink="/salaries/new" class="btn-secondary gap-1.5 text-xs">
+        <app-icon name="banknotes" />
+        {{ 'dashboard.shortcuts.newSalary' | translate }}
+      </a>
+    }
+    @if (canCreateExpense()) {
+      <a routerLink="/expenses" class="btn-secondary gap-1.5 text-xs">
+        <app-icon name="receipt-percent" />
+        {{ 'dashboard.shortcuts.newExpense' | translate }}
+      </a>
+    }
+    @if (canCreateInvestment()) {
+      <a routerLink="/investments" class="btn-secondary gap-1.5 text-xs">
+        <app-icon name="arrow-trending-up" />
+        {{ 'dashboard.shortcuts.contribution' | translate }}
+      </a>
+    }
+    @if (canViewFinancing()) {
+      <a routerLink="/financing/simulator" class="btn-secondary gap-1.5 text-xs">
+        <app-icon name="sparkles" />
+        {{ 'dashboard.shortcuts.simulateFinancing' | translate }}
+      </a>
+    }
+  </div>
+</section>

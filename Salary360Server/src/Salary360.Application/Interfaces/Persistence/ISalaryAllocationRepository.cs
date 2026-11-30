@@ -23,6 +23,14 @@ public interface ISalaryAllocationRepository
     Task<IReadOnlyDictionary<Guid, decimal>> SumPlannedForGoalsInMonthAsync(
         Guid userId, IEnumerable<Guid> goalIds, int year, int month, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<(int Year, int Month, decimal TotalAllocated)>> SumAllocatedByMonthAsync(
+        Guid userId,
+        int fromYear,
+        int fromMonth,
+        int toYear,
+        int toMonth,
+        CancellationToken cancellationToken = default);
+
     void Add(SalaryAllocation allocation);
 
     void Remove(SalaryAllocation allocation);

@@ -1,0 +1,115 @@
+<div class="flex max-h-[calc(100vh-7rem)] flex-col gap-3 overflow-hidden">
+  <app-dashboard-header
+    [competence]="facade.competence()"
+    [pickerValue]="pickerValue()"
+    (prev)="previousMonth()"
+    (next)="nextMonth()"
+    (currentMonth)="goCurrentMonth()"
+    (competencePick)="onCompetencePick($event)"
+  />
+  <app-tabs [items]="tabItems()" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)" [ariaLabel]="'dashboard.tabs.label' | translate" />
+  <div class="min-h-0 flex-1 overflow-y-auto">
+    @if (activeTab() === DashboardTab.Month) {
+      @if (facade.showGettingStarted()) {
+        <app-dashboard-getting-started [year]="facade.competence().year" [month]="facade.competence().month" />
+      } @else {
+        <div class="grid gap-3 pb-1 lg:grid-cols-2 xl:grid-cols-3">
+          @if (facade.canViewSalaries()) {
+              <app-dashboard-kpis
+                class="xl:col-span-3"
+                [loading]="facade.summaryLoading()"
+                [error]="facade.summaryError()"
+                [summary]="facade.summary()"
+                [showExpenses]="facade.canViewExpenses()"
+                [showFinancing]="facade.canViewFinancing()"
+                (retry)="retry()"
+              />
+          }
+          @if (facade.canViewAllocations()) {
+            <app-dashboard-allocation-card
+              [loading]="facade.allocationLoading()"
+              [error]="facade.allocationError()"
+              [totals]="facade.allocationTotals()"
+              [summary]="facade.summary()"
+              [canManage]="canManageAllocations()"
+              (retry)="retry()"
+            />
+          }
+          @if (facade.canViewSalaries()) {
+            <app-dashboard-cash-flow-card
+              [loading]="facade.cashFlowLoading()"
+              [error]="facade.cashFlowError()"
+              [cashFlow]="facade.cashFlow()"
+              (retry)="retry()"
+            />
+          }
+          @if (facade.canViewExpenses()) {
+            <app-dashboard-categories-card
+              [loading]="facade.categoriesLoading()"
+              [error]="facade.categoriesError()"
+              [data]="facade.categories()"
+              [canCreate]="canCreateExpense()"
+              (retry)="retry()"
+            />
+            <app-dashboard-upcoming-card
+              [loading]="facade.upcomingLoading()"
+              [error]="facade.upcomingError()"
+              [data]="facade.upcoming()"
+              (retry)="retry()"
+            />
+          }
+          <app-dashboard-attention-card
+            class="xl:col-span-2"
+            [loading]="facade.attentionLoading()"
+            [error]="facade.attentionError()"
+            [data]="facade.attention()"
+            [competenceYear]="facade.competence().year"
+            [competenceMonth]="facade.competence().month"
+            (retry)="retry()"
+          />
+        </div>
+      }
+    } @else if (activeTab() === DashboardTab.Patrimony) {
+      <div class="grid gap-3 pb-1 lg:grid-cols-2">
+        <app-dashboard-net-worth-card
+          class="lg:col-span-2"
+          [investmentsLoading]="facade.investmentsLoading()"
+          [goalsLoading]="facade.goalsOverviewLoading()"
+          [financingLoading]="facade.financingLoading()"
+          [investmentsError]="facade.investmentsError()"
+          [goalsError]="facade.goalsOverviewError()"
+          [financingError]="facade.financingError()"
+          [investments]="facade.investments()"
+          [goalsOverview]="facade.goalsOverview()"
+          [financing]="facade.financing()"
+          [showInvestments]="facade.canViewInvestments()"
+          [showGoals]="facade.canViewGoals()"
+          [showFinancing]="facade.canViewFinancing()"
+          (retry)="retry()"
+        />
+        @if (facade.canViewInvestments()) {
+          <app-dashboard-investments-card
+            [loading]="facade.investmentsLoading()"
+            [error]="facade.investmentsError()"
+            [data]="facade.investments()"
+            (retry)="retry()"
+          />
+        }
+        @if (facade.canViewGoals()) {
+          <app-dashboard-goals-card [loading]="facade.goalsLoading()" [error]="facade.goalsError()" [data]="facade.goals()" (retry)="retry()" />
+        }
+        @if (facade.canViewFinancing()) {
+          <app-dashboard-financing-card
+            class="lg:col-span-2"
+            [loading]="facade.financingLoading()"
+            [error]="facade.financingError()"
+            [data]="facade.financing()"
+            (retry)="retry()"
+          />
+        }
+      </div>
+    } @else {
+      <app-dashboard-admin-section />
+    }
+  </div>
+</div>

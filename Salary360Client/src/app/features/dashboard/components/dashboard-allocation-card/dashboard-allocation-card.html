@@ -1,0 +1,41 @@
+<section class="card flex h-full min-h-52 flex-col">
+  <div class="mb-2 flex items-center justify-between gap-2">
+    <h2 class="text-sm font-semibold">{{ 'dashboard.allocation.title' | translate }}</h2>
+    @if (situation(); as sit) {
+      <span class="rounded-full px-2 py-0.5 text-xs font-medium"
+        [class]="sit === AllocationSituation.Deficit ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200'
+          : sit === AllocationSituation.Surplus ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200'
+          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'">
+        {{ 'dashboard.allocation.situation.' + sit | translate }}
+      </span>
+    }
+  </div>
+  @if (loading()) {
+    <app-skeleton [lines]="3" />
+  } @else if (error()) {
+    <div class="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
+      <p class="text-sm text-slate-500">{{ 'dashboard.states.error' | translate }}</p>
+      <button type="button" class="btn-secondary text-xs" (click)="retry.emit()">{{ 'dashboard.states.retry' | translate }}</button>
+    </div>
+  } @else if (empty()) {
+    <div class="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
+      <app-icon name="squares-2x2" class="text-slate-400" />
+      <p class="text-sm text-slate-500">{{ 'dashboard.allocation.empty' | translate }}</p>
+      @if (canManage()) {
+        <a routerLink="/allocations" class="btn-primary text-xs">{{ 'dashboard.allocation.cta' | translate }}</a>
+      }
+    </div>
+  } @else {
+    <app-allocation-bar
+      [reserveAmount]="reserve()"
+      [investmentAmount]="investment()"
+      [freeAmount]="free()"
+      [netAmount]="net()"
+    />
+    <dl class="mt-3 grid grid-cols-3 gap-2 text-xs">
+      <div><dt class="text-slate-500">{{ 'dashboard.allocation.reserve' | translate }}</dt><dd class="font-medium">{{ money(reserve()) }}</dd></div>
+      <div><dt class="text-slate-500">{{ 'dashboard.allocation.investment' | translate }}</dt><dd class="font-medium">{{ money(investment()) }}</dd></div>
+      <div><dt class="text-slate-500">{{ 'dashboard.allocation.free' | translate }}</dt><dd class="font-medium">{{ money(free()) }}</dd></div>
+    </dl>
+  }
+</section>

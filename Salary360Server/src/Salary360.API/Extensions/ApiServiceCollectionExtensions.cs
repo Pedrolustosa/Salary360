@@ -9,6 +9,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
+using Salary360.API.Filters;
 using Salary360.API.Hubs;
 using Salary360.API.Interfaces;
 using Salary360.API.Middleware;
@@ -77,6 +78,8 @@ public static class ApiServiceCollectionExtensions
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
+        services.AddScoped<ICurrentUserPermissions, CurrentUserPermissions>();
+        services.AddScoped<DashboardNoStoreFilter>();
 
         services.AddSignalR();
         services.AddSingleton<IUserIdProvider, SubjectUserIdProvider>();

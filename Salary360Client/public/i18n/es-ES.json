@@ -188,6 +188,8 @@
       "too_many_scenario_points": "Demasiados puntos en el escenario de entrada.",
       "invalid_page": "Página inválida.",
       "invalid_page_size": "Tamaño de página inválido.",
+      "invalid_limit": "Límite inválido.",
+      "invalid_range": "Intervalo inválido.",
       "investment_archived": "La inversión está archivada.",
       "insufficient_balance": "El retiro supera el saldo conocido.",
       "duplicate_investment_name": "Ya existe una inversión con este nombre.",
@@ -1281,6 +1283,135 @@
         "base": "Base",
         "optimistic": "Optimista"
       }
+    }
+  },
+  "dashboard": {
+    "title": "Panel",
+    "tabs": {
+      "label": "Pestañas del panel",
+      "month": "Mes",
+      "patrimony": "Patrimonio",
+      "admin": "Administración"
+    },
+    "competence": {
+      "prev": "Mes anterior",
+      "next": "Mes siguiente",
+      "current": "Mes actual"
+    },
+    "shortcuts": {
+      "newSalary": "Registrar salario",
+      "newExpense": "Nuevo gasto",
+      "contribution": "Registrar aporte",
+      "simulateFinancing": "Simular financiación"
+    },
+    "states": {
+      "error": "No se pudieron cargar estos datos.",
+      "retry": "Reintentar"
+    },
+    "kpis": {
+      "net": "Salario neto",
+      "expenses": "Gastos del mes",
+      "free": "Libre",
+      "installments": "Cuotas del mes"
+    },
+    "allocation": {
+      "title": "Asignación del salario",
+      "reserve": "Reserva",
+      "investment": "Inversión",
+      "free": "Libre",
+      "legend": "Reserva, inversión y libre",
+      "empty": "Sin asignación este mes.",
+      "cta": "Definir asignación",
+      "situation": {
+        "Balanced": "Equilibrado",
+        "Surplus": "Superávit",
+        "Deficit": "Déficit"
+      }
+    },
+    "cashFlow": {
+      "title": "Flujo de caja",
+      "net": "Neto",
+      "expenses": "Gastos",
+      "free": "Libre",
+      "empty": "Sin historial para mostrar."
+    },
+    "categories": {
+      "title": "Gastos por categoría",
+      "other": "Otros",
+      "empty": "Sin gastos este mes.",
+      "cta": "Registrar gasto"
+    },
+    "upcoming": {
+      "title": "Próximos vencimientos",
+      "empty": "Nada en los próximos días.",
+      "viewAll": "Ver gastos",
+      "kind": {
+        "Expense": "Gasto",
+        "FinancingInstallment": "Cuota"
+      }
+    },
+    "attention": {
+      "title": "Atención",
+      "empty": "Nada pendiente este mes.",
+      "open": "Abrir",
+      "codes": {
+        "salary_missing_for_month": "No hay salario registrado para {{month}}.",
+        "allocation_missing": "Asignación no definida este mes.",
+        "allocation_deficit": "La asignación supera lo disponible en {{amount}}.",
+        "allocation_surplus": "Sobra de {{amount}} tras gastos y asignación.",
+        "expenses_overdue": "{{count}} gasto(s) vencido(s) ({{total}}).",
+        "expenses_above_net": "Gastos ({{total}}) por encima del neto ({{net}}).",
+        "goal_behind": "El objetivo {{name}} va retrasado.",
+        "goal_overdue": "El objetivo {{name}} superó el plazo.",
+        "goal_pending_contribution": "Faltan {{pending}} en {{name}}.",
+        "installment_this_month": "Las cuotas suman {{total}} este mes.",
+        "installment_above_limit": "Cuotas al {{percent}} del neto (límite {{limit}}%).",
+        "no_investment_contribution": "Sin aporte registrado. Planeado: {{planned}}.",
+        "portfolio_concentration": "{{name}} concentra el {{percent}}% de la cartera."
+      }
+    },
+    "goals": {
+      "title": "Objetivos",
+      "empty": "Sin objetivos activos.",
+      "cta": "Crear objetivo",
+      "viewAll": "Ver objetivos",
+      "pending": "Pendiente este mes: {{amount}}"
+    },
+    "financing": {
+      "title": "Financiación",
+      "outstanding": "Saldo pendiente",
+      "monthInstallments": "Cuotas del mes",
+      "empty": "Sin financiación contratada.",
+      "viewAll": "Ver financiación"
+    },
+    "investments": {
+      "title": "Inversiones",
+      "current": "Valor actual",
+      "result": "Resultado",
+      "composition": "Composición por clase",
+      "estimated": "Valores estimados",
+      "empty": "Sin inversiones activas.",
+      "cta": "Registrar inversión",
+      "viewAll": "Ver inversiones"
+    },
+    "netWorth": {
+      "title": "Patrimonio estimado",
+      "estimated": "Estimado",
+      "estimatedHint": "Las inversiones pueden usar costo sin valoración de mercado.",
+      "total": "Total estimado",
+      "investments": "Cartera",
+      "goals": "Ahorro en objetivos",
+      "debt": "Deudas"
+    },
+    "gettingStarted": {
+      "title": "Empieza por el salario",
+      "text": "Registra el salario del mes para ver gastos, asignación y flujo de caja.",
+      "cta": "Registrar salario",
+      "noPermission": "No tienes permiso para registrar salarios. Pide acceso a un administrador."
+    },
+    "admin": {
+      "title": "Administración",
+      "subtitle": "Usuarios y notificaciones de prueba."
     }
   }
 }

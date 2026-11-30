@@ -1,0 +1,78 @@
+using NSubstitute;
+using Salary360.Application.Dashboard.Attention;
+using Salary360.Application.Dashboard.Attention.Providers;
+using Salary360.Application.Dashboard.Enums;
+using Salary360.Application.Interfaces.Persistence;
+
+namespace Salary360.UnitTests.Application.Dashboard;
+
+public sealed class SalaryAttentionProviderTests
+{
+    private readonly ISalaryRecordRepository salaryRepository = Substitute.For<ISalaryRecordRepository>();
+    private readonly SalaryAttentionProvider provider = null!;
+
+    public SalaryAttentionProviderTests()
+        => provider = new SalaryAttentionProvider(salaryRepository);
+
+    [Fact]
+    public async Task GetAsync_WhenSalaryExists_ReturnsEmpty()
+    {
+        var userId = Guid.NewGuid();
+        var time = new FixedTimeProvider(new DateTimeOffset(2024, 6, 15, 12, 0, 0, TimeSpan.Zero));
+        salaryRepository.GetByCompetenceAsync(userId, 2024, 6, Arg.Any<CancellationToken>())
+            .Returns(new Salary360.Domain.Entities.SalaryRecord(userId, 2024, 6, 1000m, null, [], DateTime.UtcNow));
+
+        var items = await provider.GetAsync(new AttentionContext
+        {
+            UserId = userId,
+            Year = 2024,
+            Month = 6,
+            TimeProvider = time
+        });
+
+        Assert.Empty(items);
+    }
+
+    [Fact]
+    public async Task GetAsync_MissingSalary_CurrentMonth_IsCritical()
+    {
+        var userId = Guid.NewGuid();
+        var time = new FixedTimeProvider(new DateTimeOffset(2024, 6, 15, 12, 0, 0, TimeSpan.Zero));
+        salaryRepository.GetByCompetenceAsync(userId, 2024, 6, Arg.Any<CancellationToken>()).Returns((Salary360.Domain.Entities.SalaryRecord?)null);
+
+        var items = await provider.GetAsync(new AttentionContext
+        {
+            UserId = userId,
+            Year = 2024,
+            Month = 6,
+            TimeProvider = time
+        });
+
+        var item = Assert.Single(items);
+        Assert.Equal("salary_missing_for_month", item.Code);
+        Assert.Equal(AttentionSeverity.Critical, item.Severity);
+    }
+
+    [Fact]
+    public async Task GetAsync_MissingSalary_OtherMonth_IsWarning()
+    {
+        var userId = Guid.NewGuid();
+        var time = new FixedTimeProvider(new DateTimeOffset(2024, 6, 15, 12, 0, 0, TimeSpan.Zero));
+        salaryRepository.GetByCompetenceAsync(userId, 2024, 5, Arg.Any<CancellationToken>()).Returns((Salary360.Domain.Entities.SalaryRecord?)null);
+
+        var items = await provider.GetAsync(new AttentionContext
+        {
+            UserId = userId,
+            Year = 2024,
+            Month = 5,
+            TimeProvider = time
+        });
+
+        Assert.Equal(AttentionSeverity.Warning, Assert.Single(items).Severity);
+    }
+
+    private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => utcNow;
+    }
+}

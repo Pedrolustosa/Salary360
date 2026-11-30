@@ -1,0 +1,33 @@
+<section class="card">
+  <div class="mb-2 flex items-center justify-between gap-2">
+    <h2 class="text-sm font-semibold">{{ 'dashboard.netWorth.title' | translate }}</h2>
+    <span class="text-xs text-slate-500">{{ 'dashboard.netWorth.estimated' | translate }}</span>
+  </div>
+  @if (loading()) {
+    <app-skeleton [lines]="2" />
+  } @else if (error()) {
+    <div class="space-y-2 py-4 text-center">
+      <p class="text-sm text-slate-500">{{ 'dashboard.states.error' | translate }}</p>
+      <button type="button" class="btn-secondary text-xs" (click)="retry.emit()">{{ 'dashboard.states.retry' | translate }}</button>
+    </div>
+  } @else {
+    <app-stat-card
+      [label]="'dashboard.netWorth.total' | translate"
+      [value]="money(netWorth())"
+      icon="chart-bar"
+      [tone]="StatTone.Brand"
+      [hint]="estimated() ? ('dashboard.netWorth.estimatedHint' | translate) : ''"
+    />
+    <dl class="mt-3 grid gap-2 text-xs sm:grid-cols-3">
+      @if (showInvestments()) {
+        <div><dt class="text-slate-500">{{ 'dashboard.netWorth.investments' | translate }}</dt><dd class="font-medium">{{ money(investments()?.totalCurrentValue ?? 0) }}</dd></div>
+      }
+      @if (showGoals()) {
+        <div><dt class="text-slate-500">{{ 'dashboard.netWorth.goals' | translate }}</dt><dd class="font-medium">{{ money(goalsOverview()?.totalSaved ?? 0) }}</dd></div>
+      }
+      @if (showFinancing()) {
+        <div><dt class="text-slate-500">{{ 'dashboard.netWorth.debt' | translate }}</dt><dd class="font-medium">−{{ money(financing()?.totalOutstandingBalance ?? 0) }}</dd></div>
+      }
+    </dl>
+  }
+</section>

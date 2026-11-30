@@ -48,6 +48,7 @@ public sealed class InvestmentsSampleDataSeeder(
         if (await dbContext.Investments.AnyAsync(investment => investment.UserId == user.Id, cancellationToken))
         {
             logger.LogInformation("Investment sample data: 0 created, existing investments skipped");
+            await EnsureDashboardInvestmentsAsync(user.Id, fullSet, current, now, cancellationToken);
             return;
         }
 
@@ -67,6 +68,49 @@ public sealed class InvestmentsSampleDataSeeder(
         }
 
         logger.LogInformation("Investment sample data: {Created} created", investments.Count);
+        await EnsureDashboardInvestmentsAsync(user.Id, fullSet, current, now, cancellationToken);
+    }
+
+    private async Task EnsureDashboardInvestmentsAsync(
+        Guid userId,
+        bool fullSet,
+        DateOnly current,
+        DateTime now,
+        CancellationToken cancellationToken)
+    {
+        var investments = await dbContext.Investments
+            .Include(item => item.Movements)
+            .Where(item => item.UserId == userId && !item.IsArchived)
+            .ToListAsync(cancellationToken);
+
+        if (investments.Count == 0)
+            return;
+
+        var changed = false;
+        foreach (var investment in investments)
+        {
+            if (!fullSet && investment.Name != ReitName)
+                continue;
+            if (fullSet && investment.Name == ReitName)
+                continue;
+
+            var movementIds = investment.Movements
+                .Where(movement =>
+                    movement.Kind == MovementKind.Contribution
+                    && movement.Year == current.Year
+                    && movement.Month == current.Month)
+                .Select(movement => movement.Id)
+                .ToList();
+
+            foreach (var movementId in movementIds)
+            {
+                investment.RemoveMovement(movementId, now);
+                changed = true;
+            }
+        }
+
+        if (changed)
+            await dbContext.SaveChangesAsync(cancellationToken);
     }
 
     private static List<Investment> BuildFullSet(Guid userId, DateOnly current, DateTime now)
@@ -117,10 +161,13 @@ public sealed class InvestmentsSampleDataSeeder(
         var reit = CreateInvestment(
             userId, ReitName, InvestmentType.RealEstateFunds, "XP Investimentos",
             CategoryColor.Teal, CategoryIcon.Home, now);
+        var reitEnd = current.AddMonths(-1);
+        if (reitEnd < SampleHistory.ClampStart(2016, 6, current))
+            reitEnd = SampleHistory.ClampStart(2016, 6, current);
         SeedSeries(
             reit,
             SampleHistory.ClampStart(2016, 6, current),
-            current,
+            reitEnd,
             baseAmount: 80m,
             annualStep: 10m,
             swing: 0.02m,
