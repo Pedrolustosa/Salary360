@@ -44,5 +44,10 @@ describe('investments i18n keys', () => {
       expect(locale.json.nav.investments).toBeTruthy();
       expect(locale.json.permissions.resources.Investments).toBeTruthy();
     });
+
+    it(`should include real return and inflation keys in ${locale.name}`, () => {
+      expect(locale.json.investments.stats.realReturn).toBeTruthy();
+      expect(locale.json.investments.inflation.unavailable).toBeTruthy();
+    });
   }
 });

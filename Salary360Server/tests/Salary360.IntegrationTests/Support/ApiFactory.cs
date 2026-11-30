@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Salary360.Application.Common.Interfaces;
 using Salary360.Application.Interfaces.Email;
 
 namespace Salary360.IntegrationTests.Support;
@@ -17,6 +18,8 @@ public class ApiFactory : WebApplicationFactory<Program>
     private readonly string databasePath = Path.Combine(Path.GetTempPath(), $"salary360-tests-{Guid.NewGuid():N}.db");
 
     public FakeEmailSender Emails { get; } = new();
+
+    public FakeInflationProvider Inflation { get; } = new() { Available = false };
 
     protected virtual IReadOnlyDictionary<string, string> Settings => new Dictionary<string, string>
     {
@@ -49,6 +52,8 @@ public class ApiFactory : WebApplicationFactory<Program>
         {
             services.RemoveAll<IEmailSender>();
             services.AddSingleton<IEmailSender>(Emails);
+            services.RemoveAll<IInflationProvider>();
+            services.AddSingleton<IInflationProvider>(Inflation);
         });
     }
 

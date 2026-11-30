@@ -89,6 +89,43 @@ public sealed class InvestmentsSampleDataSeederTests : IAsyncLifetime
         Assert.Contains(
             fixedIncome.Movements,
             movement => movement.Kind == MovementKind.Withdrawal && movement.Year == 2014);
+
+        var active = await context.Investments
+            .Include(investment => investment.Movements)
+            .Include(investment => investment.Valuations)
+            .Where(investment => investment.UserId == userId && !investment.IsArchived)
+            .ToListAsync();
+        var totalCurrent = active.Sum(investment => investment.CurrentValue);
+        Assert.True(totalCurrent > 0m);
+        var topShare = active.Max(investment => investment.CurrentValue) / totalCurrent;
+        Assert.True(topShare > 0.5m);
+
+        var current = new DateOnly(FixedUtc.Year, FixedUtc.Month, 1);
+        var allocation = await context.SalaryAllocations
+            .Include(item => item.Lines)
+            .SingleAsync(item =>
+                item.UserId == userId && item.Year == current.Year && item.Month == current.Month);
+        var investmentLines = allocation.Lines
+            .Where(line => line.Type == AllocationLineType.Investment && line.InvestmentId is not null)
+            .ToList();
+        Assert.Equal(3, investmentLines.Count);
+
+        decimal Contributed(Investment investment) => investment.Movements
+            .Where(movement =>
+                movement.Kind == MovementKind.Contribution
+                && movement.Year == current.Year
+                && movement.Month == current.Month)
+            .Sum(movement => movement.Amount);
+
+        var fixedLine = investmentLines.Single(line => line.InvestmentId == fixedIncome.Id);
+        var treasury = active.Single(investment => investment.Name == "Tesouro Selic");
+        var stocks = active.Single(investment => investment.Name == "Equity basket");
+        var treasuryLine = investmentLines.Single(line => line.InvestmentId == treasury.Id);
+        var stocksLine = investmentLines.Single(line => line.InvestmentId == stocks.Id);
+
+        Assert.True(fixedLine.Amount > Contributed(fixedIncome));
+        Assert.True(treasuryLine.Amount < Contributed(treasury));
+        Assert.Equal(Contributed(stocks), stocksLine.Amount);
     }
 
     [Fact]

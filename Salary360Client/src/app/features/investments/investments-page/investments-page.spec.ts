@@ -126,4 +126,24 @@ describe('InvestmentsPage', () => {
     await render();
     expect(fixture.nativeElement.textContent).toContain('investments.states.error');
   });
+
+  it('should show the inflation unavailable warning', async () => {
+    await render();
+    expect(fixture.nativeElement.textContent).toContain('investments.inflation.unavailable');
+  });
+
+  it('should show the real return hint when inflation is available', async () => {
+    investments.overview.mockReturnValue(
+      of({
+        ...overview,
+        inflationAvailable: true,
+        realReturnPercent: 12.5,
+      }),
+    );
+    await render();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).not.toContain('investments.inflation.unavailable');
+    expect(text).toMatch(/investments\.stats\.realReturn|nominal/);
+  });
 });
