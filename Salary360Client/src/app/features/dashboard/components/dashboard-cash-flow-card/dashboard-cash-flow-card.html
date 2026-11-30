@@ -1,0 +1,17 @@
+<section class="card flex h-full min-h-60 flex-col">
+  <h2 class="mb-2 text-sm font-semibold">{{ 'dashboard.cashFlow.title' | translate }}</h2>
+  @if (loading()) {
+    <app-skeleton [lines]="4" />
+  } @else if (error()) {
+    <div class="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
+      <p class="text-sm text-slate-500">{{ 'dashboard.states.error' | translate }}</p>
+      <button type="button" class="btn-secondary text-xs" (click)="retry.emit()">{{ 'dashboard.states.retry' | translate }}</button>
+    </div>
+  } @else if (empty()) {
+    <p class="py-8 text-center text-sm text-slate-500">{{ 'dashboard.cashFlow.empty' | translate }}</p>
+  } @else {
+    <div class="h-44">
+      <app-bar-chart [labels]="labels()" [datasets]="datasets()" [yTickFormatter]="yFormatter" [ariaLabel]="'dashboard.cashFlow.title' | translate" />
+    </div>
+  }
+</section>

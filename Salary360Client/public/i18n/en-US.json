@@ -188,6 +188,8 @@
       "too_many_scenario_points": "Too many down payment scenario points.",
       "invalid_page": "Invalid page.",
       "invalid_page_size": "Invalid page size.",
+      "invalid_limit": "Invalid limit.",
+      "invalid_range": "Invalid range.",
       "investment_archived": "The investment is archived.",
       "insufficient_balance": "The withdrawal exceeds the known balance.",
       "duplicate_investment_name": "An investment with this name already exists.",
@@ -1281,6 +1283,135 @@
         "base": "Base",
         "optimistic": "Optimistic"
       }
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "tabs": {
+      "label": "Dashboard tabs",
+      "month": "Month",
+      "patrimony": "Patrimony",
+      "admin": "Administration"
+    },
+    "competence": {
+      "prev": "Previous month",
+      "next": "Next month",
+      "current": "Current month"
+    },
+    "shortcuts": {
+      "newSalary": "Add salary",
+      "newExpense": "New expense",
+      "contribution": "Record contribution",
+      "simulateFinancing": "Simulate financing"
+    },
+    "states": {
+      "error": "Could not load this data.",
+      "retry": "Try again"
+    },
+    "kpis": {
+      "net": "Net salary",
+      "expenses": "Monthly expenses",
+      "free": "Free cash",
+      "installments": "Monthly installments"
+    },
+    "allocation": {
+      "title": "Salary allocation",
+      "reserve": "Reserve",
+      "investment": "Investment",
+      "free": "Free",
+      "legend": "Reserve, investment, and free split",
+      "empty": "No allocation for this month.",
+      "cta": "Set allocation",
+      "situation": {
+        "Balanced": "Balanced",
+        "Surplus": "Surplus",
+        "Deficit": "Deficit"
+      }
+    },
+    "cashFlow": {
+      "title": "Cash flow",
+      "net": "Net",
+      "expenses": "Expenses",
+      "free": "Free",
+      "empty": "No history to show."
+    },
+    "categories": {
+      "title": "Expenses by category",
+      "other": "Other",
+      "empty": "No expenses this month.",
+      "cta": "Add expense"
+    },
+    "upcoming": {
+      "title": "Upcoming due dates",
+      "empty": "Nothing in the next days.",
+      "viewAll": "View expenses",
+      "kind": {
+        "Expense": "Expense",
+        "FinancingInstallment": "Installment"
+      }
+    },
+    "attention": {
+      "title": "Attention",
+      "empty": "Nothing needs attention this month.",
+      "open": "Open",
+      "codes": {
+        "salary_missing_for_month": "No salary recorded for {{month}}.",
+        "allocation_missing": "Allocation not set for this month.",
+        "allocation_deficit": "Allocation exceeds available by {{amount}}.",
+        "allocation_surplus": "{{amount}} left after expenses and allocation.",
+        "expenses_overdue": "{{count}} overdue expense(s) ({{total}}).",
+        "expenses_above_net": "Expenses ({{total}}) above net pay ({{net}}).",
+        "goal_behind": "Goal {{name}} is behind pace.",
+        "goal_overdue": "Goal {{name}} is past its deadline.",
+        "goal_pending_contribution": "{{pending}} still due for {{name}}.",
+        "installment_this_month": "Financing installments total {{total}} this month.",
+        "installment_above_limit": "Installments at {{percent}} of net (limit {{limit}}%).",
+        "no_investment_contribution": "No contribution recorded. Planned: {{planned}}.",
+        "portfolio_concentration": "{{name}} is {{percent}}% of the portfolio."
+      }
+    },
+    "goals": {
+      "title": "Goals",
+      "empty": "No active goals.",
+      "cta": "Create goal",
+      "viewAll": "View goals",
+      "pending": "Pending this month: {{amount}}"
+    },
+    "financing": {
+      "title": "Financing",
+      "outstanding": "Outstanding balance",
+      "monthInstallments": "This month's installments",
+      "empty": "No contracted financing.",
+      "viewAll": "View financing"
+    },
+    "investments": {
+      "title": "Investments",
+      "current": "Current value",
+      "result": "Result",
+      "composition": "Composition by class",
+      "estimated": "Estimated values",
+      "empty": "No active investments.",
+      "cta": "Add investment",
+      "viewAll": "View investments"
+    },
+    "netWorth": {
+      "title": "Estimated net worth",
+      "estimated": "Estimated",
+      "estimatedHint": "Investments may use cost when market value is missing.",
+      "total": "Estimated total",
+      "investments": "Portfolio",
+      "goals": "Goals saved",
+      "debt": "Debt"
+    },
+    "gettingStarted": {
+      "title": "Start with your salary",
+      "text": "Record this month's salary to see expenses, allocation, and cash flow.",
+      "cta": "Add salary",
+      "noPermission": "You cannot add salaries. Ask an administrator for access."
+    },
+    "admin": {
+      "title": "Administration",
+      "subtitle": "Users and test notifications."
     }
   }
 }

@@ -1,0 +1,37 @@
+<section class="card flex h-full min-h-52 flex-col">
+  <h2 class="mb-2 text-sm font-semibold">{{ 'dashboard.goals.title' | translate }}</h2>
+  @if (loading()) {
+    <app-skeleton [lines]="4" />
+  } @else if (error()) {
+    <div class="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
+      <p class="text-sm text-slate-500">{{ 'dashboard.states.error' | translate }}</p>
+      <button type="button" class="btn-secondary text-xs" (click)="retry.emit()">{{ 'dashboard.states.retry' | translate }}</button>
+    </div>
+  } @else if ((data()?.items.length ?? 0) === 0) {
+    <div class="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
+      <p class="text-sm text-slate-500">{{ 'dashboard.goals.empty' | translate }}</p>
+      <a routerLink="/goals" class="btn-primary text-xs">{{ 'dashboard.goals.cta' | translate }}</a>
+    </div>
+  } @else {
+    <ul class="max-h-48 space-y-3 overflow-auto">
+      @for (goal of data()!.items; track goal.id) {
+        <li>
+          <div class="flex items-center justify-between gap-2 text-sm">
+            <a [routerLink]="['/goals', goal.id]" class="inline-flex min-w-0 items-center gap-2 font-medium hover:underline">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-white" [class]="categoryColorClasses(goal.colorKey).bg">
+                <app-icon [name]="categoryIconName(goal.iconKey)" class="h-4 w-4" />
+              </span>
+              <span class="truncate">{{ goal.name }}</span>
+            </a>
+            <span class="shrink-0 text-xs text-slate-500">{{ money(goal.savedAmount) }} / {{ money(goal.targetAmount) }}</span>
+          </div>
+          <app-progress-bar [percent]="progress(goal.progress)" [barClass]="categoryColorClasses(goal.colorKey).bg" [ariaLabel]="goal.name" />
+          @if (goal.pendingThisMonth > 0) {
+            <p class="mt-0.5 text-xs text-amber-600 dark:text-amber-400">{{ 'dashboard.goals.pending' | translate: { amount: money(goal.pendingThisMonth) } }}</p>
+          }
+        </li>
+      }
+    </ul>
+    <a routerLink="/goals" class="mt-auto pt-2 text-xs font-medium text-brand-600 hover:underline">{{ 'dashboard.goals.viewAll' | translate }}</a>
+  }
+</section>

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Salary360.Application.Interfaces.Persistence;
+using Salary360.Domain.Common;
 using Salary360.Domain.Entities;
 using Salary360.Domain.Enums;
 
@@ -111,6 +112,40 @@ public sealed class SalaryAllocationRepository(AppDbContext context, TimeProvide
             .ToListAsync(cancellationToken);
 
         return rows.ToDictionary(row => row.GoalId, row => row.Total);
+    }
+
+    public async Task<IReadOnlyList<(int Year, int Month, decimal TotalAllocated)>> SumAllocatedByMonthAsync(
+        Guid userId,
+        int fromYear,
+        int fromMonth,
+        int toYear,
+        int toMonth,
+        CancellationToken cancellationToken = default)
+    {
+        var fromKey = fromYear * 100 + fromMonth;
+        var toKey = toYear * 100 + toMonth;
+
+        var rows = await (
+                from allocation in context.SalaryAllocations.AsNoTracking()
+                join line in context.AllocationLines.AsNoTracking() on allocation.Id equals line.SalaryAllocationId
+                where allocation.UserId == userId
+                let key = allocation.Year * 100 + allocation.Month
+                where key >= fromKey && key <= toKey
+                group line by new { allocation.Year, allocation.Month }
+                into grouped
+                select new
+                {
+                    grouped.Key.Year,
+                    grouped.Key.Month,
+                    Total = grouped.Sum(line => line.Amount)
+                })
+            .OrderBy(row => row.Year)
+            .ThenBy(row => row.Month)
+            .ToListAsync(cancellationToken);
+
+        return rows
+            .Select(row => (row.Year, row.Month, Money.Round(row.Total)))
+            .ToList();
     }
 
     public void Add(SalaryAllocation allocation) => context.SalaryAllocations.Add(allocation);

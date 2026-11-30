@@ -124,8 +124,12 @@ public sealed class InvestmentsSampleDataSeederTests : IAsyncLifetime
         var stocksLine = investmentLines.Single(line => line.InvestmentId == stocks.Id);
 
         Assert.True(fixedLine.Amount > Contributed(fixedIncome));
-        Assert.True(treasuryLine.Amount < Contributed(treasury));
-        Assert.Equal(Contributed(stocks), stocksLine.Amount);
+        Assert.True(treasuryLine.Amount > Contributed(treasury));
+        Assert.True(stocksLine.Amount >= Contributed(stocks));
+        Assert.Contains(
+            active,
+            investment => investment.Name == "REIT Fund XI"
+                && Contributed(investment) == 0m);
     }
 
     [Fact]

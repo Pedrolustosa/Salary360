@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Salary360.Domain.Common;
 using Salary360.Domain.Entities;
 using Salary360.Domain.Enums;
 using Salary360.Infrastructure.Persistence;
@@ -14,6 +15,8 @@ public sealed class AllocationsSampleDataSeeder(
     TimeProvider timeProvider,
     ILogger<AllocationsSampleDataSeeder> logger) : ISampleDataSeeder
 {
+    internal const string DashboardDeficitLineName = "Dashboard deficit reserve";
+
     public int GetOrder() => 30;
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
@@ -87,9 +90,47 @@ public sealed class AllocationsSampleDataSeeder(
             created++;
         }
 
+        created += await EnsureDashboardAllocationScenarioAsync(
+            user.Id, current, isAdmin: email == seedOptions.Value.Admin.Email, cancellationToken);
+
         if (created > 0)
             await dbContext.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Allocation sample data: {Created} created for seed user", created);
+    }
+
+    internal async Task<int> EnsureDashboardAllocationScenarioAsync(
+        Guid userId,
+        DateOnly current,
+        bool isAdmin,
+        CancellationToken cancellationToken)
+    {
+        var allocation = await dbContext.SalaryAllocations
+            .Include(item => item.Lines)
+            .FirstOrDefaultAsync(
+                item => item.UserId == userId && item.Year == current.Year && item.Month == current.Month,
+                cancellationToken);
+
+        if (allocation is null)
+            return 0;
+
+        if (allocation.Lines.Any(line => line.Name == DashboardDeficitLineName))
+            return 0;
+
+        var deficitAmount = isAdmin ? Money.Round(1200m) : Money.Round(12_000m);
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var lines = allocation.Lines
+            .OrderBy(line => line.Order)
+            .Select(line => (line.Name, line.Type, line.Amount, line.GoalId, line.InvestmentId))
+            .ToList();
+
+        if (isAdmin)
+        {
+            lines = [("Emergency reserve", AllocationLineType.Reserve, Money.Round(350m), null, null)];
+        }
+
+        lines.Insert(0, (DashboardDeficitLineName, AllocationLineType.Reserve, deficitAmount, null, null));
+        allocation.Update(allocation.Year, allocation.Month, lines, now);
+        return 1;
     }
 }

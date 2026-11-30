@@ -1,0 +1,24 @@
+<section class="card flex h-full min-h-52 flex-col">
+  <h2 class="mb-2 text-sm font-semibold">{{ 'dashboard.attention.title' | translate }}</h2>
+  @if (loading()) {
+    <app-skeleton [lines]="4" />
+  } @else if (error()) {
+    <div class="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
+      <p class="text-sm text-slate-500">{{ 'dashboard.states.error' | translate }}</p>
+      <button type="button" class="btn-secondary text-xs" (click)="retry.emit()">{{ 'dashboard.states.retry' | translate }}</button>
+    </div>
+  } @else if (items().length === 0) {
+    <p class="py-8 text-center text-sm text-slate-500">{{ 'dashboard.attention.empty' | translate }}</p>
+  } @else {
+    <ul class="max-h-48 space-y-2 overflow-auto">
+      @for (item of items(); track item.code + item.order) {
+        <li class="rounded-lg border px-3 py-2 text-sm" [class]="severityClass(item.severity)">
+          <p>{{ message(item) }}</p>
+          @if (route(item); as link) {
+            <a [routerLink]="link" class="mt-1 inline-flex items-center gap-1 text-xs font-medium underline">{{ 'dashboard.attention.open' | translate }}<app-icon name="arrow-right" class="h-3 w-3" /></a>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

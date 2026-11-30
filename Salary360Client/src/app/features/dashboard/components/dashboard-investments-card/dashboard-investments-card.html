@@ -1,0 +1,38 @@
+<section class="card flex h-full min-h-60 flex-col">
+  <div class="mb-2 flex items-center justify-between gap-2">
+    <h2 class="text-sm font-semibold">{{ 'dashboard.investments.title' | translate }}</h2>
+    @if (data()?.isEstimatedFromCost) {
+      <span class="text-xs text-slate-500">{{ 'dashboard.investments.estimated' | translate }}</span>
+    }
+  </div>
+  @if (loading()) {
+    <app-skeleton [lines]="4" />
+  } @else if (error()) {
+    <div class="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
+      <p class="text-sm text-slate-500">{{ 'dashboard.states.error' | translate }}</p>
+      <button type="button" class="btn-secondary text-xs" (click)="retry.emit()">{{ 'dashboard.states.retry' | translate }}</button>
+    </div>
+  } @else if (!data()) {
+    <div class="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
+      <p class="text-sm text-slate-500">{{ 'dashboard.investments.empty' | translate }}</p>
+      <a routerLink="/investments" class="btn-primary text-xs">{{ 'dashboard.investments.cta' | translate }}</a>
+    </div>
+  } @else {
+    <div class="grid gap-2 sm:grid-cols-2">
+      <app-stat-card [label]="'dashboard.investments.current' | translate" [value]="money(data()!.totalCurrentValue)" icon="arrow-trending-up" [tone]="StatTone.Emerald" />
+      <app-stat-card
+        [label]="'dashboard.investments.result' | translate"
+        [value]="money(data()!.totalResult)"
+        icon="chart-bar"
+        [tone]="StatTone.Violet"
+        [hint]="percent(data()!.returnPercent, true)"
+      />
+    </div>
+  @if (values().length > 0) {
+    <div class="mt-2 h-36">
+      <app-doughnut-chart [labels]="labels()" [values]="values()" [colors]="colors()" [ariaLabel]="'dashboard.investments.composition' | translate" />
+    </div>
+  }
+    <a routerLink="/investments" class="mt-auto pt-2 text-xs font-medium text-brand-600 hover:underline">{{ 'dashboard.investments.viewAll' | translate }}</a>
+  }
+</section>

@@ -7,16 +7,20 @@ using Microsoft.Extensions.Options;
 using FluentValidation;
 using Salary360.Application.Common;
 using Salary360.Application.Common.Interfaces;
+using Salary360.Application.Allocations.Interfaces;
+using Salary360.Application.Allocations.Services;
+using Salary360.Application.Dashboard.Attention;
+using Salary360.Application.Dashboard.Attention.Providers;
 using Salary360.Application.Expenses.Interfaces;
 using Salary360.Application.Expenses.Services;
 using Salary360.Application.Financing.Interfaces;
 using Salary360.Application.Financing.Services;
+using Salary360.Application.Investments.Interfaces;
+using Salary360.Application.Investments.Services;
 using Salary360.Application.Goals;
 using Salary360.Application.Goals.Interfaces;
 using Salary360.Application.Goals.Services;
 using Salary360.Application.Investments;
-using Salary360.Application.Investments.Interfaces;
-using Salary360.Application.Investments.Services;
 using Salary360.Application.Interfaces.Email;
 using Salary360.Application.Interfaces.Identity;
 using Salary360.Application.Interfaces.Messaging;
@@ -97,6 +101,17 @@ public static class DependencyInjection
         services.AddScoped<GoalMetricsBuilder>();
         services.AddScoped<InvestmentMetricsBuilder>();
         services.AddScoped<IDefaultExpenseCategoryService, DefaultExpenseCategoryService>();
+        services.AddScoped<IExpenseMonthTotalsReader, ExpenseMonthTotalsReader>();
+        services.AddScoped<IAllocationCompetenceReader, AllocationCompetenceReader>();
+        services.AddScoped<IContractedFinancingSnapshotReader, ContractedFinancingSnapshotReader>();
+        services.AddScoped<IPortfolioOverviewReader, PortfolioOverviewReader>();
+        services.AddScoped<AttentionOrchestrator>();
+        services.AddScoped<IAttentionProvider, SalaryAttentionProvider>();
+        services.AddScoped<IAttentionProvider, AllocationAttentionProvider>();
+        services.AddScoped<IAttentionProvider, ExpensesAttentionProvider>();
+        services.AddScoped<IAttentionProvider, GoalsAttentionProvider>();
+        services.AddScoped<IAttentionProvider, FinancingAttentionProvider>();
+        services.AddScoped<IAttentionProvider, InvestmentsAttentionProvider>();
 
         return services;
     }
@@ -129,6 +144,7 @@ public static class DependencyInjection
 
         services.AddScoped<ISampleDataSeeder, SalarySampleDataSeeder>();
         services.AddScoped<ISampleDataSeeder, ExpensesSampleDataSeeder>();
+        services.AddScoped<AllocationsSampleDataSeeder>();
         services.AddScoped<ISampleDataSeeder, AllocationsSampleDataSeeder>();
         services.AddScoped<ISampleDataSeeder, GoalsSampleDataSeeder>();
         services.AddScoped<ISampleDataSeeder, InvestmentsSampleDataSeeder>();
