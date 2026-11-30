@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Salary360.IntegrationTests.Support;
 
 namespace Salary360.IntegrationTests;
@@ -77,8 +78,20 @@ public sealed class InvestmentFlowTests : IClassFixture<ApiFactory>
         var overview = await user.GetAsync("/api/investments/overview");
         Assert.Equal(HttpStatusCode.OK, overview.StatusCode);
         var overviewBody = await overview.ReadJsonAsync();
-        Assert.True(overviewBody.TryGetProperty("inflationAvailable", out var inflationAvailable));
-        _ = inflationAvailable.GetBoolean();
+        Assert.False(overviewBody.GetProperty("inflationAvailable").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, overviewBody.GetProperty("realReturnPercent").ValueKind);
+
+        var projection = await user.GetAsync(
+            $"/api/investments/projection?investmentId={investmentId}&monthlyContribution=100&annualRatePercent=12&horizonMonths=12");
+        Assert.Equal(HttpStatusCode.OK, projection.StatusCode);
+        var projectionBody = await projection.ReadJsonAsync();
+        Assert.Equal(3, projectionBody.GetProperty("scenarios").GetArrayLength());
+        var rates = projectionBody.GetProperty("scenarios").EnumerateArray()
+            .Select(scenario => scenario.GetProperty("annualRatePercent").GetDecimal())
+            .OrderBy(rate => rate)
+            .ToArray();
+        Assert.Equal([10m, 12m, 14m], rates);
+        Assert.True(projectionBody.GetProperty("series").GetArrayLength() >= 1);
 
         var saveAllocation = await user.PutAsJsonAsync("/api/allocations", new
         {

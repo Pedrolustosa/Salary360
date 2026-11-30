@@ -178,14 +178,34 @@ export class InvestmentsPage {
 
   protected readonly showEstimatedWarning = computed(() => this.overview()?.isEstimatedFromCost === true);
 
+  protected readonly showInflationUnavailable = computed(() => {
+    const overview = this.overview();
+    return overview !== null && overview.inflationAvailable === false;
+  });
+
   protected readonly insights = computed(() => (this.overview()?.insights ?? []).slice(0, 6));
 
   protected readonly investedDisplay = computed(() => this.moneyOrDash(this.overview()?.totalNetInvested));
   protected readonly currentDisplay = computed(() => this.moneyOrDash(this.overview()?.totalCurrentValue));
   protected readonly resultDisplay = computed(() => this.moneyOrDash(this.overview()?.totalResult));
-  protected readonly resultHint = computed(() => formatPercent(this.overview()?.returnPercent, this.language.current(), true));
+  protected readonly resultHint = computed(() => {
+    const overview = this.overview();
+    const nominal = formatPercent(overview?.returnPercent, this.language.current(), true);
+    if (!overview?.inflationAvailable || overview.realReturnPercent === null || overview.realReturnPercent === undefined) {
+      return nominal;
+    }
+    const real = formatPercent(overview.realReturnPercent, this.language.current(), true);
+    return this.translate.instant('investments.stats.realReturn', { nominal, real });
+  });
   protected readonly resultCardTone = computed(() => resultTone(this.overview()?.totalResult));
   protected readonly contributedDisplay = computed(() => this.moneyOrDash(this.overview()?.contributedThisMonth));
+  protected readonly contributionProgress = computed(() => {
+    const overview = this.overview();
+    if (!overview) return null;
+    const planned = overview.plannedThisMonth;
+    if (planned <= 0) return overview.contributedThisMonth > 0 ? 100 : 0;
+    return Math.min(100, (overview.contributedThisMonth / planned) * 100);
+  });
   protected readonly contributedHint = computed(() => {
     const planned = this.overview()?.plannedThisMonth;
     if (planned === null || planned === undefined) return '';

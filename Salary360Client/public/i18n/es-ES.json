@@ -85,7 +85,7 @@
     "contributionDeleted": "Movimiento eliminado correctamente.",
     "allocationSaved": "Destinación guardada correctamente.",
     "allocationCopied": "{{count}} líneas copiadas del mes anterior.",
-    "allocationLinksDropped": "{{count}} vínculo(s) con objetivos se eliminaron por no ser válidos.",
+    "allocationLinksDropped": "{{count}} vínculo(s) con objetivos o inversiones se eliminaron por no ser válidos.",
     "financingPlanCreated": "Plan de financiamiento creado con éxito.",
     "financingPlanUpdated": "Plan de financiamiento actualizado con éxito.",
     "financingPlanDeleted": "Plan de financiamiento eliminado con éxito.",
@@ -1175,10 +1175,14 @@
       "result": "Resultado",
       "contributed": "Este mes",
       "plannedHint": "Planificado: {{amount}}",
+      "realReturn": "{{nominal}} nominal · {{real}} real",
       "investedShort": "Invertido",
       "currentShort": "Actual",
       "return": "Retorno",
       "share": "Participación"
+    },
+    "inflation": {
+      "unavailable": "IPCA no disponible — no se pudo calcular la rentabilidad real."
     },
     "composition": {
       "title": "Composición",

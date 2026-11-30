@@ -73,7 +73,7 @@
       <div class="grid items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <app-stat-card [label]="'investments.stats.investedShort' | translate" [value]="money(item.netInvested)" icon="banknotes" [tone]="StatTone.Slate" />
         <app-stat-card [label]="'investments.stats.currentShort' | translate" [value]="money(item.currentValue)" icon="chart-bar" [tone]="StatTone.Brand" />
-        <app-stat-card [label]="'investments.stats.result' | translate" [value]="money(item.result)" icon="arrow-trending-up" [tone]="resultCardTone()" [hint]="resultHint()" />
+        <app-stat-card [label]="'investments.stats.result' | translate" [value]="money(item.result)" icon="arrow-trending-up" [tone]="resultCardTone()" [percent]="item.returnPercent" [hint]="resultHint()" />
         <app-stat-card [label]="'investments.stats.share' | translate" [value]="percent(item.shareOfPortfolioPercent)" icon="squares-2x2" [tone]="StatTone.Violet" />
       </div>
 
