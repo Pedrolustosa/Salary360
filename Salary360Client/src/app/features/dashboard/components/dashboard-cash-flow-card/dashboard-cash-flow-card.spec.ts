@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../../core/i18n/language.service';
+import { PrivacyModeService } from '../../../../core/privacy/privacy-mode.service';
 import { BarChartDataset } from '../../../../shared/bar-chart/interfaces/bar-chart-dataset.interface';
 import { DashboardCashFlow } from '../../interfaces/dashboard-cash-flow.interface';
 import { DashboardCashFlowCard } from './dashboard-cash-flow-card';
@@ -9,9 +10,10 @@ describe('DashboardCashFlowCard', () => {
   let fixture: ComponentFixture<DashboardCashFlowCard>;
 
   interface Internals {
-    labels(): string[];
-    datasets(): BarChartDataset[];
-    empty(): boolean;
+    labels: () => string[];
+    datasets: () => BarChartDataset[];
+    empty: () => boolean;
+    yFormatter: (value: number) => string;
   }
 
   function internals(): Internals {
@@ -65,5 +67,22 @@ describe('DashboardCashFlowCard', () => {
     expect(net[0]).toBe(1000);
     expect(net[1]).toBeNull();
     expect(net[2]).toBe(1200);
+    expect(internals().datasets()[1].data[0]).toBe(200);
+    expect(internals().datasets()[2].data[2]).toBe(750);
+  });
+
+  it('emits retry from the error state', () => {
+    const retry = vi.fn();
+    fixture.componentInstance.retry.subscribe(retry);
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+    (root().querySelector('button') as HTMLButtonElement).click();
+    expect(retry).toHaveBeenCalled();
+  });
+
+  it('masks y-axis values when privacy mode is enabled', () => {
+    fixture.detectChanges();
+    TestBed.inject(PrivacyModeService).setEnabled(true);
+    expect(internals().yFormatter(1000)).toBe('••••');
   });
 });

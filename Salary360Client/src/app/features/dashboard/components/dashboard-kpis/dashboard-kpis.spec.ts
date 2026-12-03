@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../../core/i18n/language.service';
+import { PrivacyModeService } from '../../../../core/privacy/privacy-mode.service';
 import { AllocationSituation } from '../../enums/allocation-situation.enum';
 import { DashboardSummary } from '../../interfaces/dashboard-summary.interface';
 import { DashboardKpis } from './dashboard-kpis';
@@ -67,5 +68,37 @@ describe('DashboardKpis', () => {
     const text = root().textContent as string;
     expect(text).not.toContain('dashboard.kpis.expenses');
     expect(text).not.toContain('dashboard.kpis.installments');
+  });
+
+  it('emits retry from the error state', () => {
+    const retry = vi.fn();
+    fixture.componentInstance.retry.subscribe(retry);
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+    (root().querySelector('button') as HTMLButtonElement).click();
+    expect(retry).toHaveBeenCalled();
+  });
+
+  it('shows em dashes when summary amounts are missing', async () => {
+    fixture.componentRef.setInput('summary', {
+      ...summary,
+      netAmount: null,
+      expensesTotal: null,
+      freeAmount: null,
+      monthInstallmentsTotal: null,
+      committedPercent: null,
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(root().textContent).toContain('—');
+  });
+
+  it('masks money when privacy mode is enabled', async () => {
+    fixture.componentRef.setInput('summary', summary);
+    TestBed.inject(PrivacyModeService).setEnabled(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(root().textContent).toContain('••••');
+    expect(root().textContent).not.toContain('8.000');
   });
 });

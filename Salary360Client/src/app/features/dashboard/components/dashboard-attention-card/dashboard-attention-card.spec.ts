@@ -10,8 +10,8 @@ describe('DashboardAttentionCard', () => {
   let fixture: ComponentFixture<DashboardAttentionCard>;
 
   interface Internals {
-    severityClass(severity: AttentionSeverity): string;
-    message(item: DashboardAttention['items'][number]): string;
+    severityClass: (severity: AttentionSeverity) => string;
+    message: (item: DashboardAttention['items'][number]) => string;
   }
 
   function internals(): Internals {
@@ -96,5 +96,49 @@ describe('DashboardAttentionCard', () => {
     expect(items[1].className).toContain('amber');
     expect(internals().message(data.items[1])).toContain('250');
     expect(root().textContent).toContain('dashboard.attention.open');
+    expect(root().querySelector('a[href="/salaries"]')).not.toBeNull();
+  });
+
+  it('emits retry from the error state', () => {
+    const retry = vi.fn();
+    fixture.componentInstance.retry.subscribe(retry);
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+    (root().querySelector('button') as HTMLButtonElement).click();
+    expect(retry).toHaveBeenCalled();
+  });
+
+  it('sorts items by order and styles info severity with sky classes', () => {
+    const data: DashboardAttention = {
+      items: [
+        {
+          code: 'allocation_deficit',
+          severity: AttentionSeverity.Warning,
+          order: 2,
+          params: { amount: 10 },
+          referenceKey: 'allocation_deficit:2026-11',
+          category: 'Allocation',
+          module: null,
+          linkHint: null,
+        },
+        {
+          code: 'salary_missing_for_month',
+          severity: AttentionSeverity.Info,
+          order: 1,
+          params: { year: 2026, month: 11 },
+          referenceKey: 'salary_missing_for_month:2026-11',
+          category: 'Salary',
+          module: 'expenses',
+          linkHint: null,
+        },
+      ],
+    };
+    fixture.componentRef.setInput('data', data);
+    fixture.detectChanges();
+    const items = root().querySelectorAll('li');
+    expect(items[0].className).toContain('sky');
+    expect(items[1].className).toContain('amber');
+    expect(root().querySelector('a[href="/expenses"]')).not.toBeNull();
+    expect(internals().severityClass(AttentionSeverity.Info)).toContain('sky');
   });
 });

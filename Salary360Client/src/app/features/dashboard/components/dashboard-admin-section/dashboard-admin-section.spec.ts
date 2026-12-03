@@ -77,4 +77,23 @@ describe('DashboardAdminSection', () => {
     await fixture.whenStable();
     expect(notifications.sendTest).toHaveBeenCalled();
   });
+
+  it('skips the user list when Users.View is denied', async () => {
+    vi.clearAllMocks();
+    auth.hasPermission.mockReturnValue(false);
+    fixture = TestBed.createComponent(DashboardAdminSection);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(auth.listUsers).not.toHaveBeenCalled();
+  });
+
+  it('returns zero percent when there are no users', () => {
+    const internals = fixture.componentInstance as unknown as {
+      percentOfTotal: (count: number) => number;
+      users: { set: (value: unknown[]) => void };
+    };
+    internals.users.set([]);
+    fixture.detectChanges();
+    expect(internals.percentOfTotal(1)).toBe(0);
+  });
 });
