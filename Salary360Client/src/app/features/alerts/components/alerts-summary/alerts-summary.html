@@ -1,0 +1,15 @@
+@if (loading()) {
+  <app-skeleton [lines]="2" />
+} @else if (error()) {
+  <div class="space-y-2 py-4 text-center">
+    <p class="text-sm text-slate-500 dark:text-slate-400">{{ 'alerts.states.error' | translate }}</p>
+    <button type="button" class="btn-secondary text-xs" (click)="retry.emit()">{{ 'alerts.states.retry' | translate }}</button>
+  </div>
+} @else {
+  <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <app-stat-card [label]="'alerts.stats.active' | translate" [value]="summary()?.activeCount ?? 0" icon="bell-alert" [tone]="StatTone.Brand" />
+    <app-stat-card [label]="'alerts.stats.unread' | translate" [value]="summary()?.unreadCount ?? 0" icon="bell" [tone]="StatTone.Violet" />
+    <app-stat-card [label]="'alerts.stats.critical' | translate" [value]="summary()?.criticalCount ?? 0" icon="exclamation-triangle" [tone]="StatTone.Rose" />
+    <app-stat-card [label]="'alerts.stats.snoozed' | translate" [value]="summary()?.snoozedCount ?? 0" icon="moon" [tone]="StatTone.Slate" />
+  </div>
+}

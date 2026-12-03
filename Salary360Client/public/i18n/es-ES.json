@@ -16,7 +16,8 @@
     "allocations": "Destinación",
     "goals": "Objetivos",
     "financing": "Financiamientos",
-    "investments": "Inversiones"
+    "investments": "Inversiones",
+    "alerts": "Alertas"
   },
   "auth": {
     "loginSubtitle": "Cada salario con un propósito.",
@@ -201,7 +202,14 @@
       "link_requires_investment": "Solo las líneas de inversión pueden vincularse a una inversión.",
       "invalid_investment_type": "Tipo de inversión no válido.",
       "invalid_rate": "Tasa no válida.",
-      "invalid_horizon": "Horizonte de proyección no válido."
+      "invalid_horizon": "Horizonte de proyección no válido.",
+      "invalid_snooze_days": "Días de posposición inválidos.",
+      "invalid_lead_days": "Días de anticipación inválidos.",
+      "invalid_language": "Idioma inválido.",
+      "invalid_severity": "Gravedad inválida.",
+      "invalid_category": "Categoría inválida.",
+      "alert_not_found": "Alerta no encontrada.",
+      "evaluate_too_soon": "Espere antes de evaluar de nuevo."
     },
     "fields": {
       "required": "Campo obligatorio.",
@@ -225,6 +233,11 @@
       "period_too_long": "El período máximo es de 120 meses.",
       "invalid_basis": "Base salarial no válida.",
       "invalid_horizon": "Horizonte de proyección no válido.",
+      "invalid_snooze_days": "Días de posposición inválidos.",
+      "invalid_lead_days": "Días de anticipación inválidos.",
+      "invalid_language": "Idioma inválido.",
+      "invalid_severity": "Gravedad inválida.",
+      "invalid_category": "Categoría inválida.",
       "future_competence_limit": "La competencia futura supera el límite permitido.",
       "invalid_due_day": "Día de vencimiento no válido.",
       "invalid_recurrence_count": "Cantidad de recurrencia no válida.",
@@ -516,7 +529,9 @@
       "Expenses": "Gastos",
       "Allocations": "Destinación",
       "Goals": "Objetivos",
-      "Investments": "Inversiones"
+      "Investments": "Inversiones",
+      "Financing": "Financiamientos",
+      "Alerts": "Alertas"
     },
     "actions": {
       "View": "Ver",
@@ -1354,6 +1369,7 @@
       "title": "Atención",
       "empty": "Nada pendiente este mes.",
       "open": "Abrir",
+      "viewAll": "Ver todas las alertas",
       "codes": {
         "salary_missing_for_month": "No hay salario registrado para {{month}}.",
         "allocation_missing": "Asignación no definida este mes.",
@@ -1412,6 +1428,111 @@
     "admin": {
       "title": "Administración",
       "subtitle": "Usuarios y notificaciones de prueba."
+    }
+  },
+  "alerts": {
+    "title": "Alertas",
+    "subtitle": "Siga lo pendiente y elija cómo quiere ser avisado.",
+    "unread": "No leído",
+    "tabs": {
+      "alerts": "Alertas",
+      "preferences": "Preferencias"
+    },
+    "stats": {
+      "active": "Activas",
+      "unread": "No leídas",
+      "critical": "Críticas",
+      "snoozed": "Pospuestas"
+    },
+    "status": {
+      "Active": "Activas",
+      "Snoozed": "Pospuestas",
+      "Dismissed": "Descartadas",
+      "Resolved": "Resueltas"
+    },
+    "severity": {
+      "Info": "Información",
+      "Warning": "Atención",
+      "Critical": "Crítico"
+    },
+    "category": {
+      "Salary": "Salario",
+      "Allocation": "Destinación",
+      "Expenses": "Gastos",
+      "Goals": "Objetivos",
+      "Financing": "Financiamientos",
+      "Investments": "Inversiones"
+    },
+    "filters": {
+      "status": "Estado",
+      "category": "Categoría",
+      "severity": "Gravedad",
+      "unreadOnly": "Solo no leídas",
+      "allCategories": "Todas las categorías",
+      "allSeverities": "Todas las gravedades"
+    },
+    "actions": {
+      "go": "Ir",
+      "snooze": "Posponer",
+      "dismiss": "Descartar",
+      "restore": "Restaurar",
+      "markAllRead": "Marcar todas como leídas"
+    },
+    "snooze": {
+      "days": "{{days}} día(s)"
+    },
+    "evaluate": {
+      "now": "Evaluar ahora",
+      "wait": "Espere {{time}}"
+    },
+    "states": {
+      "error": "No se pudieron cargar las alertas.",
+      "retry": "Reintentar",
+      "empty": "Ninguna alerta con este filtro.",
+      "allClear": "Todo en orden por aquí."
+    },
+    "pageOf": "Página {{page}} de {{total}}",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "toast": {
+      "allRead": "Todas las alertas marcadas como leídas.",
+      "evaluated": "Evaluación: {{created}} creadas, {{updated}} actualizadas, {{resolved}} resueltas.",
+      "dismissedTap": "Toque para deshacer",
+      "restored": "Alerta restaurada.",
+      "snoozed": "Alerta pospuesta {{days}} día(s).",
+      "summary": "{{count}} alertas nuevas"
+    },
+    "preferences": {
+      "channels": "Canales",
+      "inApp": "Notificaciones en la app",
+      "email": "Resumen por correo",
+      "minEmailSeverity": "Gravedad mínima en el correo",
+      "categories": "Categorías monitoreadas",
+      "leadDays": "Anticipación de vencimiento",
+      "leadDaysHint": "Avisa gastos que vencen pronto (1 a 15 días).",
+      "emailNotice": "El correo es un resumen diario, sin montos ni nombres de instituciones.",
+      "save": "Guardar preferencias",
+      "saved": "Preferencias guardadas.",
+      "discardTitle": "¿Descartar cambios?",
+      "discardMessage": "Se perderán los cambios en las preferencias.",
+      "discardConfirm": "Descartar"
+    },
+    "codes": {
+      "salary_missing_for_month": "No hay salario registrado para {{month}}.",
+      "allocation_missing": "Destinación no definida para este mes.",
+      "allocation_deficit": "La destinación excede lo disponible en {{amount}}.",
+      "allocation_surplus": "Sobra de {{amount}} tras gastos y destinación.",
+      "expenses_overdue": "{{count}} gasto(s) atrasado(s) ({{total}}).",
+      "expenses_above_net": "Gastos ({{total}}) por encima del neto ({{net}}).",
+      "expense_due_soon": "El gasto {{name}} vence el día {{dueDay}} ({{amount}}).",
+      "goal_behind": "El objetivo {{name}} va retrasado.",
+      "goal_overdue": "El objetivo {{name}} pasó su plazo.",
+      "goal_pending_contribution": "Falta aportar {{pending}} en {{name}}.",
+      "installment_this_month": "Las cuotas de financiamiento suman {{total}} este mes.",
+      "installment_above_limit": "Cuotas al {{percent}} del neto (límite {{limit}}%).",
+      "no_investment_contribution": "Sin aporte registrado. Planificado: {{planned}}.",
+      "portfolio_concentration": "{{name}} concentra el {{percent}}% de la cartera.",
+      "investment_valuation_pending": "Falta valorar {{name}} este mes."
     }
   }
 }

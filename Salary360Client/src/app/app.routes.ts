@@ -142,6 +142,12 @@ export const routes: Routes = [
             (m) => m.FinancingPlanPage,
           ),
       },
+      {
+        path: 'alerts',
+        canActivate: [permissionGuard(Permission.AlertsView)],
+        canDeactivate: [canDeactivateGuard],
+        loadComponent: () => import('./features/alerts/alerts-page/alerts-page').then((m) => m.AlertsPage),
+      },
     ],
   },
   {

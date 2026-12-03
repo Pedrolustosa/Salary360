@@ -9,6 +9,7 @@ builder.Logging.AddJsonConsole();
 
 builder.Services
     .AddSalary360()
+    .AddAlertBackgroundServices(builder.Configuration, builder.Environment)
     .AddApi(builder.Configuration);
 
 var app = builder.Build();

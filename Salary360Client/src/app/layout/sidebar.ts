@@ -4,11 +4,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { environment } from '../../environments/environment';
 import { Permission } from '../core/auth/enums/permission.enum';
 import { AuthService } from '../core/auth/auth.service';
+import { AlertService } from '../features/alerts/services/alert.service';
 import { NavItem } from './interfaces/nav-item.interface';
 import { Icon } from '../shared/icon';
 
 const NAV_ITEMS: readonly NavItem[] = [
   { labelKey: 'nav.home', route: '/', icon: 'home', exact: true },
+  { labelKey: 'nav.alerts', route: '/alerts', icon: 'bell-alert', exact: false, permission: Permission.AlertsView },
   { labelKey: 'nav.salaries', route: '/salaries', icon: 'banknotes', exact: false, permission: Permission.SalariesView },
   { labelKey: 'nav.expenses', route: '/expenses', icon: 'receipt-percent', exact: false, permission: Permission.ExpensesView },
   { labelKey: 'nav.allocations', route: '/allocations', icon: 'squares-2x2', exact: false, permission: Permission.AllocationsView },
@@ -47,6 +49,7 @@ const NAV_ITEMS: readonly NavItem[] = [
 })
 export class Sidebar {
   private readonly auth = inject(AuthService);
+  private readonly alerts = inject(AlertService);
 
   readonly open = input(false);
   readonly collapsed = input(false);
@@ -57,4 +60,12 @@ export class Sidebar {
   protected readonly items = computed(() =>
     NAV_ITEMS.filter((item) => !item.permission || this.auth.hasPermission(item.permission)),
   );
+
+  protected unreadAlerts(): number {
+    return this.alerts.summary()?.unreadCount ?? 0;
+  }
+
+  protected isAlertsRoute(route: string): boolean {
+    return route === '/alerts';
+  }
 }

@@ -1,0 +1,70 @@
+@if (loading()) {
+  <app-skeleton [lines]="8" />
+} @else if (error()) {
+  <div class="space-y-2 py-8 text-center">
+    <p class="text-sm text-slate-500 dark:text-slate-400">{{ 'alerts.states.error' | translate }}</p>
+    <button type="button" class="btn-secondary text-xs" (click)="retry.emit()">{{ 'alerts.states.retry' | translate }}</button>
+  </div>
+} @else {
+  <form class="space-y-6" [formGroup]="form" (ngSubmit)="save()">
+    <section class="space-y-3">
+      <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">{{ 'alerts.preferences.channels' | translate }}</h2>
+      <label class="flex items-center justify-between gap-3 text-sm">
+        <span>{{ 'alerts.preferences.inApp' | translate }}</span>
+        <app-toggle-switch formControlName="inAppEnabled" inputId="alertsInApp" />
+      </label>
+      <label class="flex items-center justify-between gap-3 text-sm">
+        <span>{{ 'alerts.preferences.email' | translate }}</span>
+        <app-toggle-switch formControlName="emailEnabled" inputId="alertsEmail" />
+      </label>
+      <div>
+        <label class="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">{{ 'alerts.preferences.minEmailSeverity' | translate }}</label>
+        <app-select inputId="alertsMinEmailSeverity" [options]="severityOptions()" formControlName="minimumEmailSeverity" />
+        <app-field-error [control]="form.controls.minimumEmailSeverity" />
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">{{ 'alerts.preferences.emailNotice' | translate }}</p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">{{ 'alerts.preferences.categories' | translate }}</h2>
+      <div class="grid gap-2 sm:grid-cols-2">
+        @for (category of categories; track category) {
+          <label class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+            <span>{{ 'alerts.category.' + category | translate }}</span>
+            <app-toggle-switch
+              [inputId]="'alertCat' + category"
+              [ngModel]="categoryEnabled(category)"
+              (ngModelChange)="toggleCategory(category, $event)"
+              [ngModelOptions]="{ standalone: true }"
+            />
+          </label>
+        }
+      </div>
+    </section>
+
+    <section class="space-y-2">
+      <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">{{ 'alerts.preferences.leadDays' | translate }}</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400">{{ 'alerts.preferences.leadDaysHint' | translate }}</p>
+      <app-lead-days-control formControlName="dueReminderLeadDays" />
+      <app-field-error [control]="form.controls.dueReminderLeadDays" />
+    </section>
+
+    @if (canUpdate()) {
+      <button type="submit" class="btn-primary gap-2" [disabled]="saving() || !canSave()">
+        @if (saving()) {
+          <app-spinner />
+        }
+        {{ 'alerts.preferences.save' | translate }}
+      </button>
+    }
+  </form>
+}
+
+<app-confirm-dialog
+  [open]="discardOpen()"
+  [title]="'alerts.preferences.discardTitle' | translate"
+  [message]="'alerts.preferences.discardMessage' | translate"
+  [confirmLabel]="'alerts.preferences.discardConfirm' | translate"
+  (confirmed)="discardConfirmed()"
+  (cancelled)="discardCancelled()"
+/>

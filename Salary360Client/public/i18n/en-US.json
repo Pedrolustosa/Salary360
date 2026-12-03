@@ -16,7 +16,8 @@
     "allocations": "Allocation",
     "goals": "Goals",
     "financing": "Financing",
-    "investments": "Investments"
+    "investments": "Investments",
+    "alerts": "Alerts"
   },
   "auth": {
     "loginSubtitle": "Every paycheck with a purpose.",
@@ -201,7 +202,14 @@
       "link_requires_investment": "Only investment lines can be linked to an investment.",
       "invalid_investment_type": "Invalid investment type.",
       "invalid_rate": "Invalid rate.",
-      "invalid_horizon": "Invalid projection horizon."
+      "invalid_horizon": "Invalid projection horizon.",
+      "invalid_snooze_days": "Invalid snooze days.",
+      "invalid_lead_days": "Invalid lead days.",
+      "invalid_language": "Invalid language.",
+      "invalid_severity": "Invalid severity.",
+      "invalid_category": "Invalid category.",
+      "alert_not_found": "Alert not found.",
+      "evaluate_too_soon": "Wait before evaluating again."
     },
     "fields": {
       "required": "This field is required.",
@@ -225,6 +233,11 @@
       "period_too_long": "The maximum period is 120 months.",
       "invalid_basis": "Invalid salary basis.",
       "invalid_horizon": "Invalid projection horizon.",
+      "invalid_snooze_days": "Invalid snooze days.",
+      "invalid_lead_days": "Invalid lead days.",
+      "invalid_language": "Invalid language.",
+      "invalid_severity": "Invalid severity.",
+      "invalid_category": "Invalid category.",
       "future_competence_limit": "Future competence exceeds the allowed limit.",
       "invalid_due_day": "Invalid due day.",
       "invalid_recurrence_count": "Invalid recurrence count.",
@@ -516,7 +529,9 @@
       "Expenses": "Expenses",
       "Allocations": "Allocation",
       "Goals": "Goals",
-      "Investments": "Investments"
+      "Investments": "Investments",
+      "Financing": "Financing",
+      "Alerts": "Alerts"
     },
     "actions": {
       "View": "View",
@@ -1354,6 +1369,7 @@
       "title": "Attention",
       "empty": "Nothing needs attention this month.",
       "open": "Open",
+      "viewAll": "View all alerts",
       "codes": {
         "salary_missing_for_month": "No salary recorded for {{month}}.",
         "allocation_missing": "Allocation not set for this month.",
@@ -1412,6 +1428,111 @@
     "admin": {
       "title": "Administration",
       "subtitle": "Users and test notifications."
+    }
+  },
+  "alerts": {
+    "title": "Alerts",
+    "subtitle": "Track what needs attention and how you want to be notified.",
+    "unread": "Unread",
+    "tabs": {
+      "alerts": "Alerts",
+      "preferences": "Preferences"
+    },
+    "stats": {
+      "active": "Active",
+      "unread": "Unread",
+      "critical": "Critical",
+      "snoozed": "Snoozed"
+    },
+    "status": {
+      "Active": "Active",
+      "Snoozed": "Snoozed",
+      "Dismissed": "Dismissed",
+      "Resolved": "Resolved"
+    },
+    "severity": {
+      "Info": "Info",
+      "Warning": "Warning",
+      "Critical": "Critical"
+    },
+    "category": {
+      "Salary": "Salary",
+      "Allocation": "Allocation",
+      "Expenses": "Expenses",
+      "Goals": "Goals",
+      "Financing": "Financing",
+      "Investments": "Investments"
+    },
+    "filters": {
+      "status": "Status",
+      "category": "Category",
+      "severity": "Severity",
+      "unreadOnly": "Unread only",
+      "allCategories": "All categories",
+      "allSeverities": "All severities"
+    },
+    "actions": {
+      "go": "Go",
+      "snooze": "Snooze",
+      "dismiss": "Dismiss",
+      "restore": "Restore",
+      "markAllRead": "Mark all as read"
+    },
+    "snooze": {
+      "days": "{{days}} day(s)"
+    },
+    "evaluate": {
+      "now": "Evaluate now",
+      "wait": "Wait {{time}}"
+    },
+    "states": {
+      "error": "Could not load alerts.",
+      "retry": "Try again",
+      "empty": "No alerts for this filter.",
+      "allClear": "You're all caught up."
+    },
+    "pageOf": "Page {{page}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "toast": {
+      "allRead": "All alerts marked as read.",
+      "evaluated": "Evaluation done: {{created}} created, {{updated}} updated, {{resolved}} resolved.",
+      "dismissedTap": "Tap to undo",
+      "restored": "Alert restored.",
+      "snoozed": "Alert snoozed for {{days}} day(s).",
+      "summary": "{{count}} new alerts"
+    },
+    "preferences": {
+      "channels": "Channels",
+      "inApp": "In-app notifications",
+      "email": "Email digest",
+      "minEmailSeverity": "Minimum email severity",
+      "categories": "Monitored categories",
+      "leadDays": "Due reminder lead time",
+      "leadDaysHint": "Warn about expenses due soon (1 to 15 days).",
+      "emailNotice": "E-mail is a once-a-day summary, with no amounts or institution names.",
+      "save": "Save preferences",
+      "saved": "Preferences saved.",
+      "discardTitle": "Discard changes?",
+      "discardMessage": "Your preference changes will be lost.",
+      "discardConfirm": "Discard"
+    },
+    "codes": {
+      "salary_missing_for_month": "No salary recorded for {{month}}.",
+      "allocation_missing": "Allocation not set for this month.",
+      "allocation_deficit": "Allocation exceeds available by {{amount}}.",
+      "allocation_surplus": "{{amount}} left after expenses and allocation.",
+      "expenses_overdue": "{{count}} overdue expense(s) ({{total}}).",
+      "expenses_above_net": "Expenses ({{total}}) above net pay ({{net}}).",
+      "expense_due_soon": "Expense {{name}} is due on day {{dueDay}} ({{amount}}).",
+      "goal_behind": "Goal {{name}} is behind pace.",
+      "goal_overdue": "Goal {{name}} is past its deadline.",
+      "goal_pending_contribution": "{{pending}} still due for {{name}}.",
+      "installment_this_month": "Financing installments total {{total}} this month.",
+      "installment_above_limit": "Installments at {{percent}} of net (limit {{limit}}%).",
+      "no_investment_contribution": "No contribution recorded. Planned: {{planned}}.",
+      "portfolio_concentration": "{{name}} is {{percent}}% of the portfolio.",
+      "investment_valuation_pending": "Valuation missing for {{name}} this month."
     }
   }
 }

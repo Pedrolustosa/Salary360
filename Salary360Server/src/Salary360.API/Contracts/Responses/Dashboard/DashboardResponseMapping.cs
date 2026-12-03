@@ -121,5 +121,5 @@ public static class DashboardResponseMapping
         => new(dto.Items.Select(item => item.ToResponse()).ToList());
 
     public static AttentionItemResponse ToResponse(this AttentionItemDto dto)
-        => new(dto.Code, dto.Severity, dto.Order, dto.Params, dto.Module, dto.LinkHint);
+        => new(dto.Code, dto.Severity, dto.Order, dto.Params, dto.ReferenceKey, dto.Category, dto.Module, dto.LinkHint);
 }

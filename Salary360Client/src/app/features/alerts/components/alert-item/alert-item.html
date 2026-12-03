@@ -1,0 +1,37 @@
+<article class="rounded-xl border px-3 py-3" [class]="borderClass()" [class.ring-2]="alert().isUnread" [class.ring-brand-400/60]="alert().isUnread">
+  <div class="flex gap-3">
+    <app-icon [name]="iconName()" class="mt-0.5 h-5 w-5 shrink-0" [class]="iconClass()" />
+    <div class="min-w-0 flex-1 space-y-2">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <p class="text-sm font-medium text-slate-900 dark:text-slate-100">{{ message() }}</p>
+        @if (alert().isUnread) {
+          <span class="rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">{{ 'alerts.unread' | translate }}</span>
+        }
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <span>{{ 'alerts.category.' + alert().category | translate }}</span>
+        <span aria-hidden="true">·</span>
+        <span>{{ relativeDate() }}</span>
+      </div>
+      @if (canUpdate() && (showGo() || showSnooze() || showDismiss() || showRestore())) {
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          @if (showGo()) {
+            <button type="button" class="btn-secondary gap-1 text-xs" (click)="onGo()">
+              {{ 'alerts.actions.go' | translate }}
+              <app-icon name="arrow-right" class="h-3 w-3" />
+            </button>
+          }
+          @if (showSnooze()) {
+            <app-snooze-menu (snooze)="snooze.emit($event)" />
+          }
+          @if (showDismiss()) {
+            <button type="button" class="btn-secondary text-xs" (click)="dismiss.emit()">{{ 'alerts.actions.dismiss' | translate }}</button>
+          }
+          @if (showRestore()) {
+            <button type="button" class="btn-secondary text-xs" (click)="restore.emit()">{{ 'alerts.actions.restore' | translate }}</button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</article>

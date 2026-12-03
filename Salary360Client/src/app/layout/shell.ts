@@ -2,6 +2,9 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, signal }
 import { RouterOutlet } from '@angular/router';
 import { BirthdayService } from '../core/birthday/birthday.service';
 import { NotificationService } from '../core/notifications/notification.service';
+import { AuthService } from '../core/auth/auth.service';
+import { Permission } from '../core/auth/enums/permission.enum';
+import { AlertService } from '../features/alerts/services/alert.service';
 import { BirthdayCelebration } from './birthday-celebration';
 import { Navbar } from './navbar';
 import { Sidebar } from './sidebar';
@@ -18,6 +21,8 @@ const DESKTOP_QUERY = '(min-width: 1024px)';
 })
 export class Shell implements OnInit, OnDestroy {
   private readonly notifications = inject(NotificationService);
+  private readonly alerts = inject(AlertService);
+  private readonly auth = inject(AuthService);
 
   protected readonly birthday = inject(BirthdayService);
 
@@ -27,10 +32,14 @@ export class Shell implements OnInit, OnDestroy {
   ngOnInit(): void {
     void this.notifications.connect();
     this.birthday.celebrateOncePerDay();
+    if (this.auth.hasPermission(Permission.AlertsView)) {
+      this.alerts.refreshSummary().subscribe();
+    }
   }
 
   ngOnDestroy(): void {
     void this.notifications.disconnect();
+    this.alerts.clearSummary();
   }
 
   protected toggleSidebar(): void {

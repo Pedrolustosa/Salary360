@@ -6,6 +6,7 @@ using Salary360.Application.Dashboard.Enums;
 using Salary360.Application.Goals;
 using Salary360.Application.Goals.Enums;
 using Salary360.Application.Interfaces.Persistence;
+using Salary360.Domain.Enums;
 
 namespace Salary360.Application.Dashboard.Attention.Providers;
 
@@ -25,7 +26,6 @@ public sealed class GoalsAttentionProvider(
         if (goals.Count == 0)
             return [];
 
-        var goalIds = goals.Select(goal => goal.Id);
         var planned = await allocationReader.GetByCompetenceAsync(
             context.UserId, context.Year, context.Month, cancellationToken);
         var plannedByGoal = planned is null
@@ -46,11 +46,14 @@ public sealed class GoalsAttentionProvider(
 
             if (metrics.Pace == GoalPace.Overdue)
             {
+                const string code = "goal_overdue";
                 items.Add(new AttentionItemDto(
-                    "goal_overdue",
+                    code,
                     AttentionSeverity.Critical,
                     GetOrder(),
                     new Dictionary<string, object> { ["name"] = goal.Name, ["id"] = goal.Id },
+                    $"{code}:{goal.Id}",
+                    AlertCategory.Goals,
                     "goals",
                     null));
                 continue;
@@ -58,19 +61,26 @@ public sealed class GoalsAttentionProvider(
 
             if (metrics.Pace == GoalPace.Behind)
             {
+                const string code = "goal_behind";
                 items.Add(new AttentionItemDto(
-                    "goal_behind",
+                    code,
                     AttentionSeverity.Warning,
                     GetOrder(),
                     new Dictionary<string, object> { ["name"] = goal.Name, ["id"] = goal.Id },
+                    $"{code}:{goal.Id}",
+                    AlertCategory.Goals,
                     "goals",
                     null));
             }
 
             if (metrics.PendingThisMonth > 0m)
             {
+                const string code = "goal_pending_contribution";
+                if (AttentionAlertsWait.ShouldDefer(context, code))
+                    continue;
+
                 items.Add(new AttentionItemDto(
-                    "goal_pending_contribution",
+                    code,
                     AttentionSeverity.Info,
                     GetOrder(),
                     new Dictionary<string, object>
@@ -79,6 +89,8 @@ public sealed class GoalsAttentionProvider(
                         ["id"] = goal.Id,
                         ["pending"] = metrics.PendingThisMonth
                     },
+                    $"{code}:{goal.Id}:{context.Year}-{context.Month:D2}",
+                    AlertCategory.Goals,
                     "goals",
                     null));
             }

@@ -42,6 +42,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IDomain
 
     public DbSet<FinancingExtraPayment> FinancingExtraPayments => Set<FinancingExtraPayment>();
 
+    public DbSet<UserAlert> UserAlerts => Set<UserAlert>();
+
+    public DbSet<AlertPreference> AlertPreferences => Set<AlertPreference>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

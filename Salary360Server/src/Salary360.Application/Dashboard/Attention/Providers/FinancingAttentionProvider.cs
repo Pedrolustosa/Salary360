@@ -5,6 +5,7 @@ using Salary360.Application.Dashboard.Dtos;
 using Salary360.Application.Dashboard.Enums;
 using Salary360.Application.Financing.Interfaces;
 using Salary360.Application.Settings;
+using Salary360.Domain.Enums;
 
 namespace Salary360.Application.Dashboard.Attention.Providers;
 
@@ -27,11 +28,14 @@ public sealed class FinancingAttentionProvider(
         var items = new List<AttentionItemDto>();
         if (snapshot.NextInstallmentsTotal > 0m)
         {
+            const string code = "installment_this_month";
             items.Add(new AttentionItemDto(
-                "installment_this_month",
+                code,
                 AttentionSeverity.Info,
                 GetOrder(),
                 new Dictionary<string, object> { ["total"] = snapshot.NextInstallmentsTotal },
+                $"{code}:{context.Year}-{context.Month:D2}",
+                AlertCategory.Financing,
                 "financing",
                 null));
         }
@@ -39,8 +43,9 @@ public sealed class FinancingAttentionProvider(
         var limit = financingOptions.Value.RecommendedIncomeCommitmentPercent;
         if (snapshot.PercentOfNetSalary is > 0m && snapshot.PercentOfNetSalary > limit)
         {
+            const string code = "installment_above_limit";
             items.Add(new AttentionItemDto(
-                "installment_above_limit",
+                code,
                 AttentionSeverity.Warning,
                 GetOrder(),
                 new Dictionary<string, object>
@@ -48,6 +53,8 @@ public sealed class FinancingAttentionProvider(
                     ["percent"] = snapshot.PercentOfNetSalary.Value,
                     ["limit"] = limit
                 },
+                $"{code}:{context.Year}-{context.Month:D2}",
+                AlertCategory.Financing,
                 "financing",
                 null));
         }

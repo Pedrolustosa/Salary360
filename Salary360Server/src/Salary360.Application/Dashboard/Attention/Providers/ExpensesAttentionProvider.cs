@@ -6,6 +6,7 @@ using Salary360.Application.Expenses.Interfaces;
 using Salary360.Application.Interfaces.Persistence;
 using Salary360.Domain.Common;
 using Salary360.Domain.Entities;
+using Salary360.Domain.Enums;
 
 namespace Salary360.Application.Dashboard.Attention.Providers;
 
@@ -43,12 +44,15 @@ public sealed class ExpensesAttentionProvider(
 
         if (overdue.Count > 0)
         {
+            const string code = "expenses_overdue";
             var total = Money.Round(overdue.Sum(expense => expense.Amount));
             items.Add(new AttentionItemDto(
-                "expenses_overdue",
+                code,
                 AttentionSeverity.Warning,
                 GetOrder(),
                 new Dictionary<string, object> { ["count"] = overdue.Count, ["total"] = total },
+                $"{code}:{context.Year}-{context.Month:D2}",
+                AlertCategory.Expenses,
                 "expenses",
                 null));
         }
@@ -57,8 +61,9 @@ public sealed class ExpensesAttentionProvider(
             context.UserId, context.Year, context.Month, cancellationToken);
         if (summary.HasSalary && summary.NetAmount is > 0m && summary.Total > summary.NetAmount)
         {
+            const string code = "expenses_above_net";
             items.Add(new AttentionItemDto(
-                "expenses_above_net",
+                code,
                 AttentionSeverity.Critical,
                 GetOrder(),
                 new Dictionary<string, object>
@@ -66,6 +71,8 @@ public sealed class ExpensesAttentionProvider(
                     ["total"] = summary.Total,
                     ["net"] = summary.NetAmount!.Value
                 },
+                $"{code}:{context.Year}-{context.Month:D2}",
+                AlertCategory.Expenses,
                 "expenses",
                 null));
         }
