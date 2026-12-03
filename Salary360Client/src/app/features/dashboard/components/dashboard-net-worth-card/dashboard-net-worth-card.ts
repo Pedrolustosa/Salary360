@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { formatMoney } from '../../../../core/format/money';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { Skeleton } from '../../../../shared/skeleton/skeleton';
 import { StatCard } from '../../../../shared/stat-card/stat-card';
@@ -8,6 +7,7 @@ import { StatTone } from '../../../../shared/stat-card/enums/stat-tone.enum';
 import { DashboardFinancing } from '../../interfaces/dashboard-financing.interface';
 import { DashboardGoalsOverview } from '../../interfaces/dashboard-goals-overview.interface';
 import { DashboardInvestments } from '../../interfaces/dashboard-investments.interface';
+import { PrivacyModeService } from '../../../../core/privacy/privacy-mode.service';
 
 @Component({
   selector: 'app-dashboard-net-worth-card',
@@ -18,6 +18,7 @@ import { DashboardInvestments } from '../../interfaces/dashboard-investments.int
 })
 export class DashboardNetWorthCard {
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
 
   readonly investmentsLoading = input(false);
   readonly goalsLoading = input(false);
@@ -67,6 +68,6 @@ export class DashboardNetWorthCard {
   protected readonly estimated = computed(() => this.investments()?.isEstimatedFromCost ?? false);
 
   protected money(value: number): string {
-    return formatMoney(value, this.language.current()) || '—';
+    return this.privacy.mask(value) || '—';
   }
 }

@@ -1,0 +1,34 @@
+<form class="grid gap-4 md:grid-cols-2" [formGroup]="form()">
+  <label class="block space-y-1">
+    <span class="text-sm font-medium">{{ 'financialProfile.goals.reserve' | translate }} <span class="text-rose-600">*</span></span>
+    <app-duration-input inputId="emergencyReserveMonths" formControlName="emergencyReserveMonths" [ariaLabel]="'financialProfile.goals.reserve' | translate" />
+    <app-field-error [control]="form().controls['emergencyReserveMonths']" />
+  </label>
+  <label class="block space-y-1">
+    <span class="text-sm font-medium">{{ 'financialProfile.goals.goal' | translate }} <span class="text-slate-400">({{ 'financialProfile.optional' | translate }})</span></span>
+    <app-select
+      inputId="emergencyGoalId"
+      formControlName="emergencyGoalId"
+      [options]="goalOptions()"
+      [searchable]="true"
+      [placeholder]="'financialProfile.goals.goalPlaceholder' | translate"
+      [searchPlaceholder]="'financialProfile.goals.search' | translate"
+      [emptyLabel]="'financialProfile.goals.noGoals' | translate"
+      [ariaLabel]="'financialProfile.goals.goal' | translate"
+    />
+  </label>
+  <label class="block space-y-1">
+    <span class="text-sm font-medium">{{ 'financialProfile.goals.savingsRate' | translate }} <span class="text-rose-600">*</span></span>
+    <input
+      id="targetSavingsRatePercent"
+      class="field"
+      type="text"
+      inputmode="decimal"
+      maxlength="6"
+      formControlName="targetSavingsRatePercent"
+      [placeholder]="'financialProfile.goals.savingsPlaceholder' | translate"
+      [attr.aria-label]="'financialProfile.goals.savingsRate' | translate"
+    />
+    <app-field-error [control]="form().controls['targetSavingsRatePercent']" />
+  </label>
+</form>

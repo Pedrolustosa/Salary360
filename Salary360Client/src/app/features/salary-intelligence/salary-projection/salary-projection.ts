@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { formatMoney } from '../../../core/format/money';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { LineChart } from '../../../shared/line-chart/line-chart';
 import { LineChartDataset } from '../../../shared/line-chart/interfaces/line-chart-dataset.interface';
@@ -11,6 +10,7 @@ import { StatTone } from '../../../shared/stat-card/enums/stat-tone.enum';
 import { ProjectionScenario } from '../interfaces/projection-scenario.interface';
 import { SalaryProjection } from '../interfaces/salary-projection.interface';
 import { toProjectionChartData } from '../utils/salary-intelligence-charts';
+import { PrivacyModeService } from '../../../core/privacy/privacy-mode.service';
 
 const HORIZONS = [3, 6, 12] as const;
 
@@ -23,6 +23,7 @@ const HORIZONS = [3, 6, 12] as const;
 })
 export class SalaryProjectionComponent {
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly translate = inject(TranslateService);
 
   readonly data = input<SalaryProjection | null>(null);
@@ -65,7 +66,7 @@ export class SalaryProjectionComponent {
 
   protected readonly scenarios = computed(() => this.data()?.scenarios ?? []);
 
-  protected readonly yFormatter = (value: number): string => formatMoney(value, this.language.current());
+  protected readonly yFormatter = (value: number): string => this.privacy.mask(value);
 
   protected readonly isEmpty = computed(() => {
     const projection = this.data();
@@ -80,7 +81,7 @@ export class SalaryProjectionComponent {
   protected readonly hasData = computed(() => !!this.data()?.hasEnoughData);
 
   protected money(value: number | null | undefined): string {
-    return value === null || value === undefined ? '—' : formatMoney(value, this.language.current());
+    return value === null || value === undefined ? '—' : this.privacy.mask(value);
   }
 
   protected scenarioLabel(scenario: ProjectionScenario): string {

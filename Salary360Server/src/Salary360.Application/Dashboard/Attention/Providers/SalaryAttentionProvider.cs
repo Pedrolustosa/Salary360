@@ -1,13 +1,17 @@
+using Salary360.Application.Alerts;
 using Salary360.Application.Common;
 using Salary360.Application.Dashboard.Attention;
 using Salary360.Application.Dashboard.Dtos;
 using Salary360.Application.Dashboard.Enums;
 using Salary360.Application.Interfaces.Persistence;
+using Salary360.Domain.Entities;
 using Salary360.Domain.Enums;
 
 namespace Salary360.Application.Dashboard.Attention.Providers;
 
-public sealed class SalaryAttentionProvider(ISalaryRecordRepository salaryRepository) : IAttentionProvider
+public sealed class SalaryAttentionProvider(
+    ISalaryRecordRepository salaryRepository,
+    IFinancialProfileRepository profiles) : IAttentionProvider
 {
     public int GetOrder() => 10;
 
@@ -22,7 +26,7 @@ public sealed class SalaryAttentionProvider(ISalaryRecordRepository salaryReposi
             return [];
 
         const string code = "salary_missing_for_month";
-        if (AttentionAlertsWait.ShouldDefer(context, code))
+        if (await ShouldWaitForPaydayAsync(context, code, cancellationToken))
             return [];
 
         var (currentYear, currentMonth) = Competence.Current(context.TimeProvider);
@@ -43,5 +47,20 @@ public sealed class SalaryAttentionProvider(ISalaryRecordRepository salaryReposi
                 "salaries",
                 null)
         ];
+    }
+
+    private async Task<bool> ShouldWaitForPaydayAsync(
+        AttentionContext context, string code, CancellationToken cancellationToken)
+    {
+        if (context.Purpose != AttentionPurpose.Alerts)
+            return false;
+
+        var profile = await profiles.GetByUserIdAsync(context.UserId, cancellationToken);
+        if (profile is null)
+            return AttentionAlertsWait.ShouldDefer(context, code);
+
+        var today = context.TimeProvider.GetUtcNow().UtcDateTime;
+        var effective = FinancialProfile.EffectivePayday(profile.SalaryPayday, today.Year, today.Month);
+        return today.Day < effective;
     }
 }

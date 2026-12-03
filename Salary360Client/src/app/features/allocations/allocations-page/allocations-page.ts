@@ -6,7 +6,6 @@ import { ToastrService } from 'ngx-toastr';
 import { Subject, Subscription, catchError, debounceTime, map, merge, of, startWith, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Permission } from '../../../core/auth/enums/permission.enum';
-import { formatMoney } from '../../../core/format/money';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { FieldError } from '../../../shared/field-error/field-error';
@@ -30,8 +29,10 @@ import { AllocationLineType } from '../enums/allocation-line-type.enum';
 import { AllocationLine } from '../interfaces/allocation-line.interface';
 import { SalaryAllocation } from '../interfaces/salary-allocation.interface';
 import { AllocationService } from '../services/allocation.service';
+import { FinancialProfileService } from '../../financial-profile/services/financial-profile.service';
 import { AllocationLineGroup } from '../types/allocation-line-group.type';
 import { applyAllocationLineErrors } from '../utils/allocation-line-errors';
+import { PrivacyModeService } from '../../../core/privacy/privacy-mode.service';
 
 const MAX_NAME = 100;
 const MAX_LINES = 50;
@@ -63,7 +64,9 @@ export class AllocationsPage {
   private readonly goals = inject(GoalService);
   private readonly investments = inject(InvestmentService);
   private readonly auth = inject(AuthService);
+  protected readonly profiles = inject(FinancialProfileService);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly translate = inject(TranslateService);
   private readonly toastr = inject(ToastrService);
   private readonly destroyRef = inject(DestroyRef);
@@ -211,7 +214,7 @@ export class AllocationsPage {
   }
 
   protected money(value: number): string {
-    return formatMoney(value, this.language.current());
+    return this.privacy.mask(value);
   }
 
   protected rows(type: AllocationLineType): AllocationLineGroup[] {

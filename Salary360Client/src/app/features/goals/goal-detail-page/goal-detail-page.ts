@@ -8,7 +8,6 @@ import { ToastrService } from 'ngx-toastr';
 import { Subject, catchError, debounceTime, map, merge, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Permission } from '../../../core/auth/enums/permission.enum';
-import { formatMoney } from '../../../core/format/money';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { ConfettiPiece } from '../../../layout/interfaces/confetti-piece.interface';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
@@ -33,6 +32,7 @@ import { competenceLabel } from '../../../shared/utils/competence-label';
 import { createGoalConfetti } from '../utils/goal-confetti';
 import { goalPaceClasses } from '../utils/goal-pace-classes';
 import { progressPercent } from '../utils/goal-progress';
+import { PrivacyModeService } from '../../../core/privacy/privacy-mode.service';
 
 const CONFETTI_MS = 6000;
 const EXPECTED_COLOR = '#94a3b8';
@@ -63,6 +63,7 @@ export class GoalDetailPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly translate = inject(TranslateService);
   private readonly toastr = inject(ToastrService);
   private readonly destroyRef = inject(DestroyRef);
@@ -160,7 +161,7 @@ export class GoalDetailPage {
     ];
   });
 
-  protected readonly yFormatter = (value: number): string => formatMoney(value, this.language.current());
+  protected readonly yFormatter = (value: number): string => this.privacy.mask(value);
 
   private readonly contributionsQuery = computed(() => ({
     kind: (this.kindFilter() || null) as ContributionKind | null,
@@ -224,7 +225,7 @@ export class GoalDetailPage {
   }
 
   protected money(value: number): string {
-    return formatMoney(value, this.language.current());
+    return this.privacy.mask(value);
   }
 
   protected competence(year: number, month: number): string {

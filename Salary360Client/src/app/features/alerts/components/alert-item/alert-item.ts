@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../../core/i18n/language.service';
+import { PrivacyModeService } from '../../../../core/privacy/privacy-mode.service';
 import { Icon } from '../../../../shared/icon';
 import { alertRoute } from '../../constants/alert-routes';
 import { AlertStatus } from '../../enums/alert-status.enum';
@@ -24,6 +25,7 @@ import { SnoozeMenu } from '../snooze-menu/snooze-menu';
 export class AlertItem {
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
 
   readonly alert = input.required<Alert>();
   readonly canUpdate = input(false);
@@ -39,7 +41,7 @@ export class AlertItem {
 
   protected readonly message = computed(() => {
     this.language.current();
-    return alertMessage(this.translate, this.alert().code, this.alert().params, this.language.current());
+    return alertMessage(this.translate, this.alert().code, this.alert().params, this.language.current(), (value) => this.privacy.mask(value));
   });
 
   protected readonly route = computed(() => alertRoute(this.alert()));

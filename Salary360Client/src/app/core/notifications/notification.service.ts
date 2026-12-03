@@ -11,6 +11,7 @@ import { alertMessage } from '../../features/alerts/utils/format-alert-message';
 import { AuthService } from '../auth/auth.service';
 import { Permission } from '../auth/enums/permission.enum';
 import { LanguageService } from '../i18n/language.service';
+import { PrivacyModeService } from '../privacy/privacy-mode.service';
 import { HubStatus } from './enums/hub-status.enum';
 import { AppNotification } from './interfaces/app-notification.interface';
 import { IncomingNotification } from './types/incoming-notification.type';
@@ -25,6 +26,7 @@ export class NotificationService {
   private readonly toastr = inject(ToastrService);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly router = inject(Router);
   private readonly alerts = inject(AlertService);
   private connection?: HubConnection;
@@ -107,6 +109,7 @@ export class NotificationService {
         notification.code,
         notification.params ?? {},
         this.language.current(),
+        (value) => this.privacy.mask(value),
       );
     }
 

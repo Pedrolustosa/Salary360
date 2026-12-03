@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -6,6 +7,7 @@ import { ToastrService } from 'ngx-toastr';
 import { Subject, of, throwError } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { LanguageService } from '../../../core/i18n/language.service';
+import { FinancialProfileService } from '../../financial-profile/services/financial-profile.service';
 import { InvestmentService } from '../../../core/investments/investment.service';
 import { InvestmentDetailPage } from './investment-detail-page';
 
@@ -51,6 +53,9 @@ describe('InvestmentDetailPage', () => {
     deleteMovement: vi.fn(),
     deleteValuation: vi.fn(),
   };
+  const profileLoaded = signal(false);
+  const profileHorizon = signal(12);
+  const profileRate = signal<number | null>(null);
   const auth = { hasPermission: vi.fn(() => true) };
   const toastr = { success: vi.fn(), warning: vi.fn(), info: vi.fn() };
 
@@ -64,6 +69,9 @@ describe('InvestmentDetailPage', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     vi.useFakeTimers();
+    profileLoaded.set(false);
+    profileHorizon.set(12);
+    profileRate.set(null);
     investments.get.mockReturnValue(of(detail));
     investments.listMovements.mockReturnValue(of({ items: [], page: 1, pageSize: 10, totalCount: 0 }));
     investments.listValuations.mockReturnValue(of({ items: [], page: 1, pageSize: 10, totalCount: 0 }));
@@ -86,6 +94,14 @@ describe('InvestmentDetailPage', () => {
         { provide: InvestmentService, useValue: investments },
         { provide: AuthService, useValue: auth },
         { provide: ToastrService, useValue: toastr },
+        {
+          provide: FinancialProfileService,
+          useValue: {
+            loaded: profileLoaded,
+            horizonMonths: profileHorizon,
+            annualRate: profileRate,
+          },
+        },
         {
           provide: ActivatedRoute,
           useValue: { paramMap: of(convertToParamMap({ id: 'i1' })) },
@@ -130,12 +146,16 @@ describe('InvestmentDetailPage', () => {
     expect(fixture.nativeElement.textContent).toContain('investments.projection.disclaimer');
   });
 
-  it('should expose the four detail tabs', async () => {
+  it('should seed the projection horizon and rate from the profile', async () => {
+    profileLoaded.set(true);
+    profileHorizon.set(18);
+    profileRate.set(7.5);
     await render();
-    const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('investments.tabs.overview');
-    expect(text).toContain('investments.tabs.movements');
-    expect(text).toContain('investments.tabs.valuations');
-    expect(text).toContain('investments.tabs.projection');
+    const page = fixture.componentInstance as unknown as {
+      projectionHorizon(): number | null;
+      projectionRate(): number | null;
+    };
+    expect(page.projectionHorizon()).toBe(18);
+    expect(page.projectionRate()).toBe(7.5);
   });
 });

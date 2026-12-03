@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { formatMoney } from '../../../../core/format/money';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { AllocationBar } from '../../../../shared/allocation-bar/allocation-bar';
 import { Icon } from '../../../../shared/icon';
@@ -9,6 +8,7 @@ import { Skeleton } from '../../../../shared/skeleton/skeleton';
 import { AllocationSituation } from '../../enums/allocation-situation.enum';
 import { DashboardAllocationTotals } from '../../interfaces/dashboard-allocation-totals.interface';
 import { DashboardSummary } from '../../interfaces/dashboard-summary.interface';
+import { PrivacyModeService } from '../../../../core/privacy/privacy-mode.service';
 
 @Component({
   selector: 'app-dashboard-allocation-card',
@@ -19,6 +19,7 @@ import { DashboardSummary } from '../../interfaces/dashboard-summary.interface';
 })
 export class DashboardAllocationCard {
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
 
   readonly loading = input(false);
   readonly error = input(false);
@@ -38,6 +39,6 @@ export class DashboardAllocationCard {
   protected readonly empty = computed(() => !this.totals() && !this.loading() && !this.error());
 
   protected money(value: number | null | undefined): string {
-    return formatMoney(value ?? null, this.language.current()) || '—';
+    return this.privacy.mask(value ?? null) || '—';
   }
 }

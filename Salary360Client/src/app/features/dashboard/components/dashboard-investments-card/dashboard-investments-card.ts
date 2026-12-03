@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { formatMoney } from '../../../../core/format/money';
 import { formatPercent } from '../../../../core/format/percent';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { DoughnutChart } from '../../../../shared/doughnut-chart';
@@ -10,6 +9,7 @@ import { StatCard } from '../../../../shared/stat-card/stat-card';
 import { StatTone } from '../../../../shared/stat-card/enums/stat-tone.enum';
 import { DashboardInvestments } from '../../interfaces/dashboard-investments.interface';
 import { investmentSliceColor } from '../../utils/investment-slice-color';
+import { PrivacyModeService } from '../../../../core/privacy/privacy-mode.service';
 
 @Component({
   selector: 'app-dashboard-investments-card',
@@ -20,6 +20,7 @@ import { investmentSliceColor } from '../../utils/investment-slice-color';
 })
 export class DashboardInvestmentsCard {
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly translate = inject(TranslateService);
 
   readonly loading = input(false);
@@ -37,7 +38,7 @@ export class DashboardInvestmentsCard {
   protected readonly colors = computed(() => (this.data()?.byClass ?? []).map((s) => investmentSliceColor(s.key)));
 
   protected money(value: number | null | undefined): string {
-    return formatMoney(value ?? null, this.language.current()) || '—';
+    return this.privacy.mask(value ?? null) || '—';
   }
 
   protected percent(value: number | null | undefined, signed = false): string {

@@ -1,0 +1,26 @@
+<div class="space-y-3" [formGroup]="form()">
+  <app-segmented-control formControlName="allocationModel" [options]="models" [ariaLabel]="'financialProfile.model.label' | translate" />
+  <div class="grid gap-3 md:grid-cols-3">
+    @for (field of ['needsPercent', 'wantsPercent', 'futurePercent']; track field) {
+      <label class="block space-y-1">
+        <span class="text-sm font-medium">{{ 'financialProfile.model.' + field | translate }}</span>
+        <input
+          class="field"
+          type="text"
+          inputmode="decimal"
+          maxlength="6"
+          [id]="field"
+          [formControlName]="field"
+          [class.ring-2]="custom() && !sumValid()"
+          [class.ring-rose-500]="custom() && !sumValid()"
+          [placeholder]="'0'"
+          [attr.aria-label]="'financialProfile.model.' + field | translate"
+        />
+      </label>
+    }
+  </div>
+  <p class="text-sm" [class.text-rose-600]="custom() && !sumValid()" [class.text-slate-500]="!(custom() && !sumValid())">
+    {{ 'financialProfile.model.sum' | translate: { sum: sum() } }}
+  </p>
+  <app-field-error [control]="form().controls['needsPercent']" />
+</div>

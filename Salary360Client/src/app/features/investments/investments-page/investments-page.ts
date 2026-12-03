@@ -7,7 +7,6 @@ import { ToastrService } from 'ngx-toastr';
 import { Subject, catchError, debounceTime, merge, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Permission } from '../../../core/auth/enums/permission.enum';
-import { formatMoney } from '../../../core/format/money';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { DoughnutChart } from '../../../shared/doughnut-chart';
@@ -39,6 +38,7 @@ import { formatPercent } from '../utils/percent-format';
 import { resultTextClass, resultTone } from '../utils/result-tone';
 import { trailingSeriesRange } from '../utils/series-range';
 import { ValuationDialog } from '../valuation-dialog/valuation-dialog';
+import { PrivacyModeService } from '../../../core/privacy/privacy-mode.service';
 
 type CompositionMode = 'class' | 'type';
 
@@ -70,6 +70,7 @@ export class InvestmentsPage {
   private readonly investments = inject(InvestmentService);
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly translate = inject(TranslateService);
   private readonly toastr = inject(ToastrService);
   private readonly destroyRef = inject(DestroyRef);
@@ -174,7 +175,7 @@ export class InvestmentsPage {
     },
   ]);
 
-  protected readonly yFormatter = (value: number): string => formatMoney(value, this.language.current());
+  protected readonly yFormatter = (value: number): string => this.privacy.mask(value);
 
   protected readonly showEstimatedWarning = computed(() => this.overview()?.isEstimatedFromCost === true);
 
@@ -300,7 +301,7 @@ export class InvestmentsPage {
   }
 
   protected money(value: number): string {
-    return formatMoney(value, this.language.current());
+    return this.privacy.mask(value);
   }
 
   protected percent(value: number | null | undefined): string {
@@ -311,7 +312,7 @@ export class InvestmentsPage {
     const mapped: Record<string, unknown> = { ...insight.params };
     for (const [key, value] of Object.entries(insight.params)) {
       if (typeof value === 'number' && (key === 'planned' || key === 'contributed' || key === 'difference')) {
-        mapped[key] = formatMoney(value, this.language.current());
+        mapped[key] = this.privacy.mask(value);
       }
       if (typeof value === 'number' && (key === 'percent' || key === 'sharePercent')) {
         mapped[key] = Number(value).toFixed(1);

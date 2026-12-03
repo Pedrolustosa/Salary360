@@ -9,10 +9,15 @@ namespace Salary360.UnitTests.Application.Dashboard;
 public sealed class SalaryAttentionProviderTests
 {
     private readonly ISalaryRecordRepository salaryRepository = Substitute.For<ISalaryRecordRepository>();
+    private readonly IFinancialProfileRepository profiles = Substitute.For<IFinancialProfileRepository>();
     private readonly SalaryAttentionProvider provider = null!;
 
     public SalaryAttentionProviderTests()
-        => provider = new SalaryAttentionProvider(salaryRepository);
+    {
+        profiles.GetByUserIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
+            .Returns((Salary360.Domain.Entities.FinancialProfile?)null);
+        provider = new SalaryAttentionProvider(salaryRepository, profiles);
+    }
 
     [Fact]
     public async Task GetAsync_WhenSalaryExists_ReturnsEmpty()

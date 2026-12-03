@@ -1,0 +1,33 @@
+<div class="flex h-full min-h-0 flex-col gap-3">
+  <label class="block">
+    <span class="sr-only">{{ 'financialProfile.groups.search' | translate }}</span>
+    <input
+      class="field"
+      type="search"
+      maxlength="60"
+      [value]="query()"
+      [placeholder]="'financialProfile.groups.search' | translate"
+      [attr.aria-label]="'financialProfile.groups.search' | translate"
+      (input)="query.set($any($event.target).value)"
+    />
+  </label>
+  @if (unclassified() > 0) {
+    <p class="text-sm text-amber-700 dark:text-amber-300">{{ 'financialProfile.groups.unclassified' | translate: { count: unclassified() } }}</p>
+  }
+  <div class="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
+    @for (category of visible(); track category.id) {
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700">
+        <span class="text-sm font-medium">{{ label(category) }}</span>
+        <app-segmented-control
+          [options]="options"
+          [ngModel]="groups()[category.id] ?? ''"
+          (ngModelChange)="onGroup(category.id, $event)"
+          [class.pointer-events-none]="readonly()"
+          [class.opacity-60]="readonly()"
+        />
+      </div>
+    } @empty {
+      <p class="text-sm text-slate-500">{{ 'financialProfile.groups.empty' | translate }}</p>
+    }
+  </div>
+</div>

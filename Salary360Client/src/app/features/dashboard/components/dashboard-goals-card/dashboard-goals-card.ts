@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { formatMoney } from '../../../../core/format/money';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { Icon } from '../../../../shared/icon';
 import { ProgressBar } from '../../../../shared/progress-bar/progress-bar';
@@ -9,6 +8,7 @@ import { Skeleton } from '../../../../shared/skeleton/skeleton';
 import { categoryColorClasses } from '../../../../shared/utils/category-color-classes';
 import { categoryIconName } from '../../../../shared/utils/category-icon-name';
 import { DashboardGoals } from '../../interfaces/dashboard-goals.interface';
+import { PrivacyModeService } from '../../../../core/privacy/privacy-mode.service';
 
 @Component({
   selector: 'app-dashboard-goals-card',
@@ -19,6 +19,7 @@ import { DashboardGoals } from '../../interfaces/dashboard-goals.interface';
 })
 export class DashboardGoalsCard {
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
 
   readonly loading = input(false);
   readonly error = input(false);
@@ -30,7 +31,7 @@ export class DashboardGoalsCard {
   protected readonly categoryColorClasses = categoryColorClasses;
 
   protected money(value: number): string {
-    return formatMoney(value, this.language.current()) || '—';
+    return this.privacy.mask(value) || '—';
   }
 
   protected progress(value: number): number {

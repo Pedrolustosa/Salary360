@@ -14,7 +14,6 @@ import { ToastrService } from 'ngx-toastr';
 import { Subject, catchError, debounceTime, map, merge, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Permission } from '../../../core/auth/enums/permission.enum';
-import { formatMoney } from '../../../core/format/money';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { Icon } from '../../../shared/icon';
@@ -27,6 +26,7 @@ import { FinancingOverview } from '../interfaces/financing-overview.interface';
 import { FinancingPlanListItem } from '../interfaces/financing-plan-list-item.interface';
 import { SimulateFinancingRequest } from '../interfaces/simulate-financing-request.interface';
 import { FinancingService } from '../services/financing.service';
+import { PrivacyModeService } from '../../../core/privacy/privacy-mode.service';
 
 @Component({
   selector: 'app-financing-page',
@@ -47,6 +47,7 @@ export class FinancingPage {
   private readonly financing = inject(FinancingService);
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly translate = inject(TranslateService);
   private readonly toastr = inject(ToastrService);
   private readonly router = inject(Router);
@@ -143,7 +144,7 @@ export class FinancingPage {
 
   protected money(value: number | null | undefined): string {
     if (value === null || value === undefined) return '—';
-    return formatMoney(value, this.language.current());
+    return this.privacy.mask(value);
   }
 
   protected outstandingDisplay = computed(() => this.money(this.overview()?.totalOutstandingBalance));

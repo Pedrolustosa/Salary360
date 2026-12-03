@@ -44,6 +44,15 @@ export const routes: Routes = [
         loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),
       },
       {
+        path: 'financial-profile',
+        canActivate: [permissionGuard(Permission.FinancialProfileView)],
+        canDeactivate: [canDeactivateGuard],
+        loadComponent: () =>
+          import('./features/financial-profile/financial-profile-page/financial-profile-page').then(
+            (m) => m.FinancialProfilePage,
+          ),
+      },
+      {
         path: 'admin',
         canActivate: [permissionGuard(Permission.RolesView)],
         loadComponent: () => import('./features/admin/admin-page').then((m) => m.AdminPage),

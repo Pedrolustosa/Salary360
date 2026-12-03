@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { formatMoney } from '../../../../core/format/money';
 import { formatPercent } from '../../../../core/format/percent';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { Skeleton } from '../../../../shared/skeleton/skeleton';
 import { StatCard } from '../../../../shared/stat-card/stat-card';
 import { StatTone } from '../../../../shared/stat-card/enums/stat-tone.enum';
 import { DashboardSummary } from '../../interfaces/dashboard-summary.interface';
+import { PrivacyModeService } from '../../../../core/privacy/privacy-mode.service';
 
 @Component({
   selector: 'app-dashboard-kpis',
@@ -17,6 +17,7 @@ import { DashboardSummary } from '../../interfaces/dashboard-summary.interface';
 })
 export class DashboardKpis {
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
 
   readonly loading = input(false);
   readonly error = input(false);
@@ -35,7 +36,7 @@ export class DashboardKpis {
   protected readonly committed = computed(() => formatPercent(this.summary()?.committedPercent ?? null, this.language.current()));
 
   private money(value: number | null | undefined): string {
-    const text = formatMoney(value ?? null, this.language.current());
+    const text = this.privacy.mask(value ?? null);
     return text || '—';
   }
 }

@@ -6,7 +6,6 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Permission } from '../../../core/auth/enums/permission.enum';
-import { formatMoney } from '../../../core/format/money';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { Icon } from '../../../shared/icon';
@@ -15,6 +14,7 @@ import { SelectOption } from '../../../shared/select/interfaces/select-option.in
 import { Spinner } from '../../../shared/spinner';
 import { SalaryRecord } from '../../../core/salaries/interfaces/salary-record.interface';
 import { SalaryService } from '../../../core/salaries/salary.service';
+import { PrivacyModeService } from '../../../core/privacy/privacy-mode.service';
 
 @Component({
   selector: 'app-salary-list',
@@ -27,6 +27,7 @@ export class SalaryList {
   private readonly salaries = inject(SalaryService);
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly translate = inject(TranslateService);
   private readonly toastr = inject(ToastrService);
   private readonly destroyRef = inject(DestroyRef);
@@ -59,7 +60,7 @@ export class SalaryList {
   }
 
   protected money(value: number): string {
-    return formatMoney(value, this.language.current());
+    return this.privacy.mask(value);
   }
 
   protected competence(record: SalaryRecord): string {

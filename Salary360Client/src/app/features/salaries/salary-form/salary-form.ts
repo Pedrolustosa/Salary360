@@ -17,7 +17,6 @@ import { ToastrService } from 'ngx-toastr';
 import { startWith } from 'rxjs';
 import { CanDeactivateComponent } from '../../../core/forms/interfaces/can-deactivate-component.interface';
 import { applyServerErrors } from '../../../core/forms/server-errors';
-import { formatMoney } from '../../../core/format/money';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { FieldError } from '../../../shared/field-error/field-error';
@@ -33,6 +32,7 @@ import { SalaryItemInput } from '../../../core/salaries/interfaces/salary-item-i
 import { SalaryRecord } from '../../../core/salaries/interfaces/salary-record.interface';
 import { SalaryService } from '../../../core/salaries/salary.service';
 import { calculateSalarySummary } from '../utils/salary-summary';
+import { PrivacyModeService } from '../../../core/privacy/privacy-mode.service';
 
 const MAX_ITEMS = 50;
 const MAX_NAME = 100;
@@ -64,6 +64,7 @@ export class SalaryForm implements CanDeactivateComponent {
   private readonly translate = inject(TranslateService);
   private readonly toastr = inject(ToastrService);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly nameInputs = viewChildren<ElementRef<HTMLInputElement>>('itemName');
@@ -145,7 +146,7 @@ export class SalaryForm implements CanDeactivateComponent {
   }
 
   protected money(value: number): string {
-    return formatMoney(value, this.language.current());
+    return this.privacy.mask(value);
   }
 
   protected itemGroup(index: number) {

@@ -44,6 +44,11 @@
       <app-stat-card [label]="'allocations.stats.total' | translate" [value]="totalDisplay()" icon="banknotes" [tone]="StatTone.Brand" />
     </div>
 
+    <aside class="card text-sm">
+      <p class="font-semibold">{{ 'financialProfile.allocation.reference' | translate }}</p>
+      <p class="text-slate-500 dark:text-slate-400">{{ 'financialProfile.allocation.band' | translate: { needs: profiles.needsPercent(), wants: profiles.wantsPercent(), future: profiles.futurePercent() } }}</p>
+    </aside>
+
     @if (lineCount() === 0) {
       <section class="card flex flex-col items-center gap-3 py-10 text-center">
         <app-icon name="squares-2x2" class="text-slate-400" />

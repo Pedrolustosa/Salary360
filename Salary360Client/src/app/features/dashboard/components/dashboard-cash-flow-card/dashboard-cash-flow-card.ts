@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { formatMoney } from '../../../../core/format/money';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { BarChart } from '../../../../shared/bar-chart/bar-chart';
 import { BarChartDataset } from '../../../../shared/bar-chart/interfaces/bar-chart-dataset.interface';
 import { Skeleton } from '../../../../shared/skeleton/skeleton';
 import { competenceLabel } from '../../../../shared/utils/competence-label';
 import { DashboardCashFlow } from '../../interfaces/dashboard-cash-flow.interface';
+import { PrivacyModeService } from '../../../../core/privacy/privacy-mode.service';
 
 @Component({
   selector: 'app-dashboard-cash-flow-card',
@@ -17,6 +17,7 @@ import { DashboardCashFlow } from '../../interfaces/dashboard-cash-flow.interfac
 })
 export class DashboardCashFlowCard {
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly translate = inject(TranslateService);
 
   readonly loading = input(false);
@@ -53,5 +54,5 @@ export class DashboardCashFlowCard {
   protected readonly empty = computed(() => (this.cashFlow()?.points.length ?? 0) === 0);
 
   protected readonly yFormatter = (value: number): string =>
-    formatMoney(value, this.language.current()) || String(value);
+    this.privacy.mask(value) || String(value);
 }

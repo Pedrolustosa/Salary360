@@ -38,6 +38,13 @@ const NAV_ITEMS: readonly NavItem[] = [
     permission: Permission.SalariesView,
   },
   { labelKey: 'nav.profile', route: '/profile', icon: 'user-circle', exact: false, permission: Permission.ProfileView },
+  {
+    labelKey: 'nav.financialProfile',
+    route: '/financial-profile',
+    icon: 'adjustments',
+    exact: false,
+    permission: Permission.FinancialProfileView,
+  },
   { labelKey: 'nav.admin', route: '/admin', icon: 'shield-check', exact: false, permission: Permission.RolesView },
 ];
 @Component({
