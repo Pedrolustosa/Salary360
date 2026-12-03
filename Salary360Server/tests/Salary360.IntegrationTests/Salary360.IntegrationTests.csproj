@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Salary360.API\Salary360.API.csproj" />
+    <ProjectReference Include="..\..\src\Salary360.Infrastructure\Salary360.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

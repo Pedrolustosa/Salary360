@@ -14,7 +14,6 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
-import { formatMoney } from '../../../core/format/money';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { AmountPercentInput } from '../../../shared/amount-percent-input/amount-percent-input';
 import { DurationInput } from '../../../shared/duration-input/duration-input';
@@ -44,6 +43,7 @@ import { FinancingExtraPaymentRequest } from '../interfaces/financing-extra-paym
 import { SimulateFinancingRequest } from '../interfaces/simulate-financing-request.interface';
 import { SimulationResult } from '../interfaces/simulation-result.interface';
 import { FinancingService } from '../services/financing.service';
+import { PrivacyModeService } from '../../../core/privacy/privacy-mode.service';
 
 type Modality = 'Sac' | 'Price' | 'Compare';
 type LoadState = 'idle' | 'loading' | 'success' | 'error' | 'empty';
@@ -89,6 +89,7 @@ interface ExtraRow {
 export class FinancingSimulatorPage {
   private readonly financing = inject(FinancingService);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -168,7 +169,7 @@ export class FinancingSimulatorPage {
   );
 
   protected readonly moneyTick = (value: number): string =>
-    formatMoney(value, this.language.current());
+    this.privacy.mask(value);
 
   constructor() {
     this.financing
@@ -299,7 +300,7 @@ export class FinancingSimulatorPage {
   }
 
   protected money(value: number | null | undefined): string {
-    return formatMoney(value, this.language.current());
+    return this.privacy.mask(value);
   }
 
   protected percent(value: number | null | undefined): string {
@@ -311,7 +312,7 @@ export class FinancingSimulatorPage {
     const mapped: Record<string, unknown> = { ...params };
     for (const [key, value] of Object.entries(params)) {
       if (typeof value === 'number' && (key.includes('amount') || key.includes('difference') || key === 'amount')) {
-        mapped[key] = formatMoney(value, this.language.current());
+        mapped[key] = this.privacy.mask(value);
       }
       if (key === 'system' && typeof value === 'string') {
         mapped[key] = this.translate.instant(`financing.system.${value}`);

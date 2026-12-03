@@ -1,10 +1,12 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterOutlet } from '@angular/router';
 import { BirthdayService } from '../core/birthday/birthday.service';
 import { NotificationService } from '../core/notifications/notification.service';
 import { AuthService } from '../core/auth/auth.service';
 import { Permission } from '../core/auth/enums/permission.enum';
 import { AlertService } from '../features/alerts/services/alert.service';
+import { FinancialProfileService } from '../features/financial-profile/services/financial-profile.service';
 import { BirthdayCelebration } from './birthday-celebration';
 import { Navbar } from './navbar';
 import { Sidebar } from './sidebar';
@@ -22,7 +24,9 @@ const DESKTOP_QUERY = '(min-width: 1024px)';
 export class Shell implements OnInit, OnDestroy {
   private readonly notifications = inject(NotificationService);
   private readonly alerts = inject(AlertService);
+  private readonly financialProfile = inject(FinancialProfileService);
   private readonly auth = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly birthday = inject(BirthdayService);
 
@@ -34,6 +38,9 @@ export class Shell implements OnInit, OnDestroy {
     this.birthday.celebrateOncePerDay();
     if (this.auth.hasPermission(Permission.AlertsView)) {
       this.alerts.refreshSummary().subscribe();
+    }
+    if (this.auth.hasPermission(Permission.FinancialProfileView)) {
+      this.financialProfile.load().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
     }
   }
 

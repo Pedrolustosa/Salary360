@@ -13,7 +13,6 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Permission } from '../../../core/auth/enums/permission.enum';
-import { formatMoney } from '../../../core/format/money';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { BarChart } from '../../../shared/bar-chart/bar-chart';
 import { BarChartDataset } from '../../../shared/bar-chart/interfaces/bar-chart-dataset.interface';
@@ -40,6 +39,7 @@ import { categoryDisplayName } from '../utils/category-display';
 import { categoryIconName } from '../utils/category-icon-name';
 import { shiftCompetence } from '../utils/competence';
 import { isExpenseOverdue } from '../utils/expense-overdue';
+import { PrivacyModeService } from '../../../core/privacy/privacy-mode.service';
 
 @Component({
   selector: 'app-expenses-page',
@@ -68,6 +68,7 @@ export class ExpensesPage {
   private readonly facade = inject(ExpensesPageFacade);
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly translate = inject(TranslateService);
   private readonly toastr = inject(ToastrService);
   private readonly destroyRef = inject(DestroyRef);
@@ -141,13 +142,13 @@ export class ExpensesPage {
   protected readonly netDisplay = computed(() => {
     const summary = this.summary();
     if (!summary || !summary.hasSalary || summary.netAmount == null) return '—';
-    return formatMoney(summary.netAmount, this.language.current());
+    return this.privacy.mask(summary.netAmount);
   });
 
   protected readonly totalDisplay = computed(() => {
     const summary = this.summary();
     if (!summary) return '—';
-    return formatMoney(summary.total, this.language.current());
+    return this.privacy.mask(summary.total);
   });
 
   protected readonly committedDisplay = computed(() => {
@@ -159,7 +160,7 @@ export class ExpensesPage {
   protected readonly availableDisplay = computed(() => {
     const summary = this.summary();
     if (!summary || !summary.hasSalary || summary.available == null) return '—';
-    return formatMoney(summary.available, this.language.current());
+    return this.privacy.mask(summary.available);
   });
 
   protected readonly availableTone = computed(() => {
@@ -200,10 +201,10 @@ export class ExpensesPage {
     },
   ]);
 
-  protected readonly yFormatter = (value: number): string => formatMoney(value, this.language.current());
+  protected readonly yFormatter = (value: number): string => this.privacy.mask(value);
 
   protected money(value: number): string {
-    return formatMoney(value, this.language.current());
+    return this.privacy.mask(value);
   }
 
   protected categoryLabel(item: ExpenseListItem): string {

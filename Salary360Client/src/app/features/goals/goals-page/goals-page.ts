@@ -7,7 +7,6 @@ import { ToastrService } from 'ngx-toastr';
 import { Subject, catchError, debounceTime, merge, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Permission } from '../../../core/auth/enums/permission.enum';
-import { formatMoney } from '../../../core/format/money';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { Icon } from '../../../shared/icon';
@@ -33,6 +32,7 @@ import { GoalService } from '../services/goal.service';
 import { competenceLabel } from '../../../shared/utils/competence-label';
 import { goalPaceClasses } from '../utils/goal-pace-classes';
 import { progressPercent } from '../utils/goal-progress';
+import { PrivacyModeService } from '../../../core/privacy/privacy-mode.service';
 
 const PACE_ORDER: readonly GoalPace[] = [
   GoalPace.Behind,
@@ -67,6 +67,7 @@ export class GoalsPage {
   private readonly allocations = inject(AllocationService);
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly translate = inject(TranslateService);
   private readonly toastr = inject(ToastrService);
   private readonly destroyRef = inject(DestroyRef);
@@ -193,7 +194,7 @@ export class GoalsPage {
   }
 
   protected money(value: number): string {
-    return formatMoney(value, this.language.current());
+    return this.privacy.mask(value);
   }
 
   protected deadline(goal: GoalListItem): string {

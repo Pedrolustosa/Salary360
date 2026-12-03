@@ -17,7 +17,8 @@
     "goals": "Goals",
     "financing": "Financing",
     "investments": "Investments",
-    "alerts": "Alerts"
+    "alerts": "Alerts",
+    "financialProfile": "Financial profile"
   },
   "auth": {
     "loginSubtitle": "Every paycheck with a purpose.",
@@ -209,7 +210,14 @@
       "invalid_severity": "Invalid severity.",
       "invalid_category": "Invalid category.",
       "alert_not_found": "Alert not found.",
-      "evaluate_too_soon": "Wait before evaluating again."
+      "evaluate_too_soon": "Wait before evaluating again.",
+      "percents_must_sum_100": "Percents must add up to 100.",
+      "invalid_allocation_model": "Invalid allocation model.",
+      "invalid_payday": "Invalid payday.",
+      "invalid_dashboard_months": "Invalid dashboard window.",
+      "notes_too_long": "Notes exceed 500 characters.",
+      "duplicate_category": "The category was sent more than once.",
+      "out_of_range": "Value is outside the allowed range."
     },
     "fields": {
       "required": "This field is required.",
@@ -268,7 +276,14 @@
       "too_many_extras": "Too many extra amortizations.",
       "invalid_extra_effect": "Invalid amortization effect.",
       "extra_outside_term": "Extra amortization is outside the term.",
-      "invalid_rate": "Invalid rate."
+      "invalid_rate": "Invalid rate.",
+      "percents_must_sum_100": "Percents must add up to 100.",
+      "invalid_allocation_model": "Invalid allocation model.",
+      "invalid_payday": "Invalid payday.",
+      "invalid_dashboard_months": "Invalid dashboard window.",
+      "notes_too_long": "Notes exceed 500 characters.",
+      "duplicate_category": "Duplicate category.",
+      "out_of_range": "Value is outside the allowed range."
     }
   },
   "home": {
@@ -1383,7 +1398,9 @@
         "installment_this_month": "Financing installments total {{total}} this month.",
         "installment_above_limit": "Installments at {{percent}} of net (limit {{limit}}%).",
         "no_investment_contribution": "No contribution recorded. Planned: {{planned}}.",
-        "portfolio_concentration": "{{name}} is {{percent}}% of the portfolio."
+        "portfolio_concentration": "{{name}} is {{percent}}% of the portfolio.",
+        "emergency_reserve_below": "Emergency reserve is below the target.",
+        "savings_rate_below": "Savings rate stayed below the target."
       }
     },
     "goals": {
@@ -1532,7 +1549,103 @@
       "installment_above_limit": "Installments at {{percent}} of net (limit {{limit}}%).",
       "no_investment_contribution": "No contribution recorded. Planned: {{planned}}.",
       "portfolio_concentration": "{{name}} is {{percent}}% of the portfolio.",
-      "investment_valuation_pending": "Valuation missing for {{name}} this month."
+      "investment_valuation_pending": "Valuation missing for {{name}} this month.",
+      "emergency_reserve_below": "Emergency reserve is below the target in {{month}}.",
+      "savings_rate_below": "Savings rate stayed below the target in {{month}}."
+    }
+  },
+  "financialProfile": {
+    "title": "Financial profile",
+    "subtitle": "Declared targets and usage preferences. The app does not recommend products.",
+    "defaultBadge": "Default",
+    "optional": "optional",
+    "disclaimer": "These are targets you declare. The app does not infer an investor profile or recommend products.",
+    "unsaved": "There are unsaved changes.",
+    "save": "Save",
+    "saved": "Profile saved.",
+    "restore": "Restore defaults",
+    "restored": "Profile restored to defaults.",
+    "cancel": "Cancel",
+    "discard": "Discard",
+    "restoreTitle": "Restore defaults?",
+    "restoreMessage": "The saved profile and category groups will be removed. Modules go back to the default values.",
+    "discardTitle": "Discard changes?",
+    "discardMessage": "Changes on this screen will be lost.",
+    "tabs": {
+      "label": "Financial profile sections",
+      "goals": "Targets",
+      "categories": "Categories",
+      "preferences": "Preferences",
+      "indicators": "Indicators"
+    },
+    "states": {
+      "error": "The profile could not be loaded.",
+      "retry": "Try again",
+      "insufficientData": "Insufficient data"
+    },
+    "goals": {
+      "reserve": "Reserve months",
+      "goal": "Reserve goal",
+      "goalPlaceholder": "No goal",
+      "search": "Search goals",
+      "noGoals": "No active goals",
+      "savingsRate": "Desired savings rate",
+      "savingsPlaceholder": "20"
+    },
+    "model": {
+      "label": "Allocation model",
+      "fifty": "50/30/20",
+      "custom": "Custom",
+      "needsPercent": "Needs",
+      "wantsPercent": "Wants",
+      "futurePercent": "Future",
+      "sum": "Sum: {{sum}}%"
+    },
+    "groups": {
+      "search": "Search categories",
+      "unclassified": "{{count}} category(ies) without a group stay out of the calculation.",
+      "empty": "No categories found.",
+      "none": "None",
+      "Needs": "Needs",
+      "Wants": "Wants",
+      "Future": "Future"
+    },
+    "preferences": {
+      "payday": "Payday",
+      "horizon": "Default projection horizon",
+      "rate": "Default annual rate",
+      "ratePlaceholder": "Empty keeps the rate required on the projection",
+      "window": "Cash-flow window",
+      "months3": "3 months",
+      "months6": "6 months",
+      "months12": "12 months",
+      "privacy": "Hide amounts",
+      "notes": "Notes",
+      "notesPlaceholder": "Visible only to you, on this screen.",
+      "notesCount": "{{count}}/500"
+    },
+    "indicators": {
+      "reserve": "Emergency reserve",
+      "savings": "Actual savings",
+      "adherence": "Model adherence",
+      "ready": "Calculated",
+      "unclassified": "{{count}} category(ies) with spending left out of the calculation."
+    },
+    "status": {
+      "Below": "Below",
+      "OnTarget": "On target",
+      "Above": "Above",
+      "WithinTarget": "Within range",
+      "Over": "Over range",
+      "Under": "Under range"
+    },
+    "allocation": {
+      "reference": "Reference band",
+      "band": "Needs {{needs}}% · Wants {{wants}}% · Future {{future}}%"
+    },
+    "dashboard": {
+      "title": "Profile targets",
+      "open": "Open profile"
     }
   }
 }

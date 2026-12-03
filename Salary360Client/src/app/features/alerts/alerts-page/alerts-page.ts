@@ -32,6 +32,7 @@ import { AlertService } from '../services/alert.service';
 import { ALERT_CATEGORY_ORDER } from '../utils/alert-category-flags';
 import { alertMessage } from '../utils/format-alert-message';
 import { LanguageService } from '../../../core/i18n/language.service';
+import { PrivacyModeService } from '../../../core/privacy/privacy-mode.service';
 
 @Component({
   selector: 'app-alerts-page',
@@ -55,6 +56,7 @@ export class AlertsPage implements CanDeactivateComponent {
   private readonly toastr = inject(ToastrService);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly reload$ = new Subject<void>();
   private evaluateTimer: ReturnType<typeof setInterval> | null = null;
@@ -211,7 +213,7 @@ export class AlertsPage implements CanDeactivateComponent {
   }
 
   protected dismiss(alert: Alert): void {
-    const message = alertMessage(this.translate, alert.code, alert.params, this.language.current());
+    const message = alertMessage(this.translate, alert.code, alert.params, this.language.current(), (value) => this.privacy.mask(value));
     this.alerts
       .dismiss(alert.id)
       .pipe(takeUntilDestroyed(this.destroyRef))

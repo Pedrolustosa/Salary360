@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { formatMoney } from '../../../../core/format/money';
 import { formatPercent } from '../../../../core/format/percent';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { Icon } from '../../../../shared/icon';
@@ -11,6 +10,7 @@ import { AttentionSeverity } from '../../enums/attention-severity.enum';
 import { AttentionItem } from '../../interfaces/attention-item.interface';
 import { DashboardAttention } from '../../interfaces/dashboard-attention.interface';
 import { attentionModuleRoute } from '../../utils/attention-module-route';
+import { PrivacyModeService } from '../../../../core/privacy/privacy-mode.service';
 
 @Component({
   selector: 'app-dashboard-attention-card',
@@ -22,6 +22,7 @@ import { attentionModuleRoute } from '../../utils/attention-module-route';
 export class DashboardAttentionCard {
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
 
   readonly loading = input(false);
   readonly error = input(false);
@@ -61,7 +62,7 @@ export class DashboardAttentionCard {
     for (const [key, value] of Object.entries(params)) {
       if (typeof value === 'number') {
         if (key === 'amount' || key === 'total' || key === 'net' || key === 'pending' || key === 'planned') {
-          result[key] = formatMoney(value, locale) || String(value);
+          result[key] = this.privacy.mask(value) || String(value);
         } else if (key === 'percent') {
           result[key] = formatPercent(value, locale);
         } else if (key === 'month' && typeof params['year'] === 'number') {

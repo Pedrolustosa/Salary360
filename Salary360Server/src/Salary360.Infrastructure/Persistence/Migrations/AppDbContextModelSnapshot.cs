@@ -231,6 +231,33 @@ namespace Salary360.Infrastructure.Persistence.Migrations
                     b.ToTable("AllocationLines", (string)null);
                 });
 
+            modelBuilder.Entity("Salary360.Domain.Entities.CategoryBudgetGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Group")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("UserId", "CategoryId")
+                        .IsUnique();
+
+                    b.ToTable("CategoryBudgetGroups", (string)null);
+                });
+
             modelBuilder.Entity("Salary360.Domain.Entities.Expense", b =>
                 {
                     b.Property<Guid>("Id")
@@ -346,6 +373,78 @@ namespace Salary360.Infrastructure.Persistence.Migrations
                     b.HasIndex("UserId", "SystemKey");
 
                     b.ToTable("ExpenseCategories", (string)null);
+                });
+
+            modelBuilder.Entity("Salary360.Domain.Entities.FinancialProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AllocationModel")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DefaultDashboardMonths")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal?>("DefaultInvestmentAnnualRatePercent")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DefaultSimulatorHorizonMonths")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("EmergencyGoalId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EmergencyReserveMonths")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("FuturePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("NeedsPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("PrivacyMode")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SalaryPayday")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("TargetSavingsRatePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("WantsPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmergencyGoalId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("FinancialProfiles", (string)null);
                 });
 
             modelBuilder.Entity("Salary360.Domain.Entities.FinancingCost", b =>
@@ -1159,6 +1258,21 @@ namespace Salary360.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Salary360.Domain.Entities.CategoryBudgetGroup", b =>
+                {
+                    b.HasOne("Salary360.Domain.Entities.ExpenseCategory", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Salary360.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Salary360.Domain.Entities.Expense", b =>
                 {
                     b.HasOne("Salary360.Domain.Entities.ExpenseCategory", null)
@@ -1171,6 +1285,20 @@ namespace Salary360.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("FinancingPlanId")
                         .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("Salary360.Domain.Entities.FinancialProfile", b =>
+                {
+                    b.HasOne("Salary360.Domain.Entities.Goal", null)
+                        .WithMany()
+                        .HasForeignKey("EmergencyGoalId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Salary360.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Salary360.Domain.Entities.FinancingCost", b =>

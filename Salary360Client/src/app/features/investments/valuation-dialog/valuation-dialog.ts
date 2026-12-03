@@ -4,7 +4,6 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
 import { EMPTY, catchError, expand, map, reduce, startWith } from 'rxjs';
-import { formatMoney } from '../../../core/format/money';
 import { applyServerErrors } from '../../../core/forms/server-errors';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
@@ -18,6 +17,7 @@ import { applyCompetenceErrors } from '../../../shared/utils/competence-errors';
 import { InvestmentValuation } from '../../../core/investments/interfaces/investment-valuation.interface';
 import { PagedInvestmentValuations } from '../../../core/investments/interfaces/paged-investment-valuations.interface';
 import { InvestmentService } from '../../../core/investments/investment.service';
+import { PrivacyModeService } from '../../../core/privacy/privacy-mode.service';
 
 const COMPETENCE_ERROR_FIELDS = ['year', 'month', ''] as const;
 const PAGE_SIZE = 50;
@@ -37,6 +37,7 @@ export class ValuationDialog {
   private readonly fb = inject(FormBuilder);
   private readonly investments = inject(InvestmentService);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly translate = inject(TranslateService);
   private readonly toastr = inject(ToastrService);
   private readonly destroyRef = inject(DestroyRef);
@@ -72,7 +73,7 @@ export class ValuationDialog {
     const competence = this.selectedCompetence();
     if (!competence) return null;
     const value = this.existing().get(competenceKey(competence.year, competence.month));
-    return value === undefined ? null : formatMoney(value, this.language.current());
+    return value === undefined ? null : this.privacy.mask(value);
   });
 
   constructor() {

@@ -1,0 +1,61 @@
+@if (loading()) {
+  <app-skeleton [lines]="6" />
+} @else if (error()) {
+  <div class="space-y-2 py-8 text-center">
+    <p class="text-sm text-slate-500">{{ 'financialProfile.states.error' | translate }}</p>
+    <button type="button" class="btn-secondary text-xs" (click)="retry.emit()">{{ 'financialProfile.states.retry' | translate }}</button>
+  </div>
+} @else if (indicators(); as data) {
+  <div class="grid gap-3 overflow-y-auto md:grid-cols-3">
+    @if (data.emergencyReserve) {
+      <div class="space-y-2">
+        <app-stat-card
+          [label]="'financialProfile.indicators.reserve' | translate"
+          [value]="data.emergencyReserve.state === 'InsufficientData' ? ('financialProfile.states.insufficientData' | translate) : (data.emergencyReserve.actual ?? '—')"
+          [icon]="statusIcon(data.emergencyReserve.status)"
+          [tone]="toneFor(data.emergencyReserve.status)"
+          [hint]="data.emergencyReserve.status ? ('financialProfile.status.' + data.emergencyReserve.status | translate) : ''"
+        />
+        @if (data.emergencyReserve.status) {
+          <p>{{ 'financialProfile.status.' + data.emergencyReserve.status | translate }}</p>
+        }
+      </div>
+    }
+    @if (data.savingsRate) {
+      <app-stat-card
+        [label]="'financialProfile.indicators.savings' | translate"
+        [value]="data.savingsRate.state === 'InsufficientData' ? ('financialProfile.states.insufficientData' | translate) : ((data.savingsRate.actual ?? 0) + '%')"
+        [icon]="statusIcon(data.savingsRate.status)"
+        [tone]="toneFor(data.savingsRate.status)"
+        [hint]="data.savingsRate.status ? ('financialProfile.status.' + data.savingsRate.status | translate) : ''"
+      />
+      @if (data.savingsRate.status) {
+        <p>{{ 'financialProfile.status.' + data.savingsRate.status | translate }}</p>
+      }
+    }
+    @if (data.budgetAdherence) {
+      <div class="space-y-2 rounded-2xl border border-slate-200 p-4 dark:border-slate-700 md:col-span-3">
+        <h2 class="text-sm font-semibold">{{ 'financialProfile.indicators.adherence' | translate }}</h2>
+        @if (data.budgetAdherence.state === 'InsufficientData') {
+          <p class="flex items-center gap-2 text-sm text-slate-500"><app-icon name="information-circle" />{{ 'financialProfile.states.insufficientData' | translate }}</p>
+        }
+        @for (group of data.budgetAdherence.groups; track group.group) {
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-sm">
+              <span class="inline-flex items-center gap-1">
+                <app-icon [name]="statusIcon(group.status)" />
+                {{ 'financialProfile.groups.' + group.group | translate }}
+                @if (group.status) { <span>{{ 'financialProfile.status.' + group.status | translate }}</span> }
+              </span>
+              <span>{{ group.actualPercent ?? '—' }}%</span>
+            </div>
+            <app-progress-bar [percent]="group.actualPercent ?? 0" [ariaLabel]="'financialProfile.groups.' + group.group | translate" />
+          </div>
+        }
+        @if (data.budgetAdherence.unclassifiedCategoryIds.length > 0) {
+          <p class="text-sm text-amber-700 dark:text-amber-300">{{ 'financialProfile.indicators.unclassified' | translate: { count: data.budgetAdherence.unclassifiedCategoryIds.length } }}</p>
+        }
+      </div>
+    }
+  </div>
+}

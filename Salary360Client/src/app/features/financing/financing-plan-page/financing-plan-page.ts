@@ -24,7 +24,6 @@ import {
 } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Permission } from '../../../core/auth/enums/permission.enum';
-import { formatMoney } from '../../../core/format/money';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { BarChart } from '../../../shared/bar-chart/bar-chart';
 import { BarChartDataset } from '../../../shared/bar-chart/interfaces/bar-chart-dataset.interface';
@@ -56,6 +55,7 @@ import { FinancingProposalSummary } from '../interfaces/financing-proposal-summa
 import { FinancingStatus } from '../interfaces/financing-status.interface';
 import { SyncFinancingExpenses } from '../interfaces/sync-financing-expenses.interface';
 import { FinancingService } from '../services/financing.service';
+import { PrivacyModeService } from '../../../core/privacy/privacy-mode.service';
 
 type LoadState = 'loading' | 'success' | 'error' | 'notFound';
 type SortKey = 'cet' | 'totalCost';
@@ -87,6 +87,7 @@ export class FinancingPlanPage {
   private readonly financing = inject(FinancingService);
   private readonly auth = inject(AuthService);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly translate = inject(TranslateService);
   private readonly toastr = inject(ToastrService);
   private readonly route = inject(ActivatedRoute);
@@ -435,7 +436,7 @@ export class FinancingPlanPage {
 
   protected money(value: number | null | undefined): string {
     if (value === null || value === undefined) return '—';
-    return formatMoney(value, this.language.current());
+    return this.privacy.mask(value);
   }
 
   protected percent(value: number | null | undefined): string {
@@ -452,12 +453,12 @@ export class FinancingPlanPage {
     const mapped: Record<string, unknown> = { ...params };
     for (const [key, value] of Object.entries(params)) {
       if (typeof value === 'number' && (key.includes('amount') || key === 'amount')) {
-        mapped[key] = formatMoney(value, this.language.current());
+        mapped[key] = this.privacy.mask(value);
       }
       if (key.includes('difference') && typeof value === 'number') {
         mapped[key] =
           Math.abs(value) >= 100
-            ? formatMoney(value, this.language.current())
+            ? this.privacy.mask(value)
             : `${value.toFixed(2)}%`;
       }
       if (key === 'system' && typeof value === 'string') {

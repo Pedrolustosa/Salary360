@@ -28,6 +28,8 @@ using Salary360.Application.Interfaces.Email;
 using Salary360.Application.Interfaces.Identity;
 using Salary360.Application.Interfaces.Messaging;
 using Salary360.Application.Interfaces.Persistence;
+using Salary360.Application.Profile.Interfaces;
+using Salary360.Application.Profile.Services;
 using Salary360.Application.SalaryIntelligence.Interfaces;
 using Salary360.Application.SalaryIntelligence.Services;
 using Salary360.Application.Settings;
@@ -123,8 +125,16 @@ public static class DependencyInjection
         services.AddScoped<IAttentionProvider, InvestmentsAttentionProvider>();
         services.AddScoped<IAttentionProvider, ExpenseDueSoonAttentionProvider>();
         services.AddScoped<IAttentionProvider, InvestmentValuationPendingAttentionProvider>();
+        services.AddScoped<IAttentionProvider, ProfileTargetAttentionProvider>();
         services.AddScoped<IAlertEvaluator, AlertEvaluator>();
         services.AddScoped<IAlertNotifier, AlertNotifier>();
+        services.AddSingleton<IFinancialProfileDefaults, FinancialProfileDefaults>();
+        services.AddSingleton<ITargetStatusEvaluator, TargetStatusEvaluator>();
+        services.AddSingleton<IBudgetGroupResolver, BudgetGroupResolver>();
+        services.AddSingleton<IProfileIndicator, EmergencyReserveIndicator>();
+        services.AddSingleton<IProfileIndicator, SavingsRateIndicator>();
+        services.AddSingleton<IProfileIndicator, BudgetModelAdherenceIndicator>();
+        services.AddScoped<IProfileIndicatorCalculator, ProfileIndicatorCalculator>();
 
         return services;
     }
@@ -180,6 +190,7 @@ public static class DependencyInjection
         services.AddScoped<ISampleDataSeeder, InvestmentsSampleDataSeeder>();
         services.AddScoped<ISampleDataSeeder, FinancingSampleDataSeeder>();
         services.AddScoped<ISampleDataSeeder, AlertsSampleDataSeeder>();
+        services.AddScoped<ISampleDataSeeder, FinancialProfileSampleDataSeeder>();
 
         services.AddMemoryCache();
         services.AddHttpClient(IbgeInflationProvider.HttpClientName, (sp, client) =>
@@ -216,6 +227,7 @@ public static class DependencyInjection
         services.AddScoped<IFinancingPlanRepository, FinancingPlanRepository>();
         services.AddScoped<IUserAlertRepository, UserAlertRepository>();
         services.AddScoped<IAlertPreferenceRepository, AlertPreferenceRepository>();
+        services.AddScoped<IFinancialProfileRepository, FinancialProfileRepository>();
         services.AddScoped<IUserPermissionReader, UserPermissionReader>();
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
 

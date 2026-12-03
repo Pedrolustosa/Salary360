@@ -17,7 +17,8 @@
     "goals": "Objetivos",
     "financing": "Financiamientos",
     "investments": "Inversiones",
-    "alerts": "Alertas"
+    "alerts": "Alertas",
+    "financialProfile": "Perfil financiero"
   },
   "auth": {
     "loginSubtitle": "Cada salario con un propósito.",
@@ -209,7 +210,14 @@
       "invalid_severity": "Gravedad inválida.",
       "invalid_category": "Categoría inválida.",
       "alert_not_found": "Alerta no encontrada.",
-      "evaluate_too_soon": "Espere antes de evaluar de nuevo."
+      "evaluate_too_soon": "Espere antes de evaluar de nuevo.",
+      "percents_must_sum_100": "Los porcentajes deben sumar 100.",
+      "invalid_allocation_model": "Modelo de destino inválido.",
+      "invalid_payday": "Día de cobro inválido.",
+      "invalid_dashboard_months": "Ventana del panel inválida.",
+      "notes_too_long": "Las notas superan 500 caracteres.",
+      "duplicate_category": "La categoría se envió más de una vez.",
+      "out_of_range": "Valor fuera del intervalo permitido."
     },
     "fields": {
       "required": "Campo obligatorio.",
@@ -268,7 +276,14 @@
       "too_many_extras": "Demasiadas amortizaciones extras.",
       "invalid_extra_effect": "Efecto de amortización inválido.",
       "extra_outside_term": "La amortización extra está fuera del plazo.",
-      "invalid_rate": "Tasa no válida."
+      "invalid_rate": "Tasa no válida.",
+      "percents_must_sum_100": "Los porcentajes deben sumar 100.",
+      "invalid_allocation_model": "Modelo de destino inválido.",
+      "invalid_payday": "Día de cobro inválido.",
+      "invalid_dashboard_months": "Ventana del panel inválida.",
+      "notes_too_long": "Las notas superan 500 caracteres.",
+      "duplicate_category": "Categoría repetida.",
+      "out_of_range": "Valor fuera del intervalo permitido."
     }
   },
   "home": {
@@ -1383,7 +1398,9 @@
         "installment_this_month": "Las cuotas suman {{total}} este mes.",
         "installment_above_limit": "Cuotas al {{percent}} del neto (límite {{limit}}%).",
         "no_investment_contribution": "Sin aporte registrado. Planeado: {{planned}}.",
-        "portfolio_concentration": "{{name}} concentra el {{percent}}% de la cartera."
+        "portfolio_concentration": "{{name}} concentra el {{percent}}% de la cartera.",
+        "emergency_reserve_below": "La reserva de emergencia está por debajo de la meta.",
+        "savings_rate_below": "La tasa de ahorro quedó por debajo de la meta."
       }
     },
     "goals": {
@@ -1532,7 +1549,103 @@
       "installment_above_limit": "Cuotas al {{percent}} del neto (límite {{limit}}%).",
       "no_investment_contribution": "Sin aporte registrado. Planificado: {{planned}}.",
       "portfolio_concentration": "{{name}} concentra el {{percent}}% de la cartera.",
-      "investment_valuation_pending": "Falta valorar {{name}} este mes."
+      "investment_valuation_pending": "Falta valorar {{name}} este mes.",
+      "emergency_reserve_below": "La reserva de emergencia está por debajo de la meta en {{month}}.",
+      "savings_rate_below": "La tasa de ahorro quedó por debajo de la meta en {{month}}."
+    }
+  },
+  "financialProfile": {
+    "title": "Perfil financiero",
+    "subtitle": "Metas declaradas y preferencias de uso. La aplicación no recomienda productos.",
+    "defaultBadge": "Predeterminado",
+    "optional": "opcional",
+    "disclaimer": "Estas son metas que usted declara. La aplicación no infiere un perfil de inversor ni recomienda productos.",
+    "unsaved": "Hay cambios sin guardar.",
+    "save": "Guardar",
+    "saved": "Perfil guardado.",
+    "restore": "Restaurar valores",
+    "restored": "Perfil restaurado a los valores predeterminados.",
+    "cancel": "Cancelar",
+    "discard": "Descartar",
+    "restoreTitle": "¿Restaurar los valores?",
+    "restoreMessage": "El perfil guardado y los grupos de categoría se eliminarán. Los módulos vuelven a los valores predeterminados.",
+    "discardTitle": "¿Descartar cambios?",
+    "discardMessage": "Los cambios de esta pantalla se perderán.",
+    "tabs": {
+      "label": "Secciones del perfil financiero",
+      "goals": "Metas",
+      "categories": "Categorías",
+      "preferences": "Preferencias",
+      "indicators": "Indicadores"
+    },
+    "states": {
+      "error": "No se pudo cargar el perfil.",
+      "retry": "Intentar de nuevo",
+      "insufficientData": "Datos insuficientes"
+    },
+    "goals": {
+      "reserve": "Meses de reserva",
+      "goal": "Objetivo de reserva",
+      "goalPlaceholder": "Ningún objetivo",
+      "search": "Buscar objetivo",
+      "noGoals": "Ningún objetivo activo",
+      "savingsRate": "Tasa de ahorro deseada",
+      "savingsPlaceholder": "20"
+    },
+    "model": {
+      "label": "Modelo de destino",
+      "fifty": "50/30/20",
+      "custom": "Personalizado",
+      "needsPercent": "Necesidades",
+      "wantsPercent": "Deseos",
+      "futurePercent": "Futuro",
+      "sum": "Suma: {{sum}}%"
+    },
+    "groups": {
+      "search": "Buscar categoría",
+      "unclassified": "{{count}} categoría(s) sin grupo quedan fuera del cálculo.",
+      "empty": "No se encontraron categorías.",
+      "none": "Ninguno",
+      "Needs": "Necesidades",
+      "Wants": "Deseos",
+      "Future": "Futuro"
+    },
+    "preferences": {
+      "payday": "Día de cobro",
+      "horizon": "Horizonte predeterminado de la proyección",
+      "rate": "Tasa anual predeterminada",
+      "ratePlaceholder": "Vacío pide la tasa en la proyección",
+      "window": "Ventana del flujo de caja",
+      "months3": "3 meses",
+      "months6": "6 meses",
+      "months12": "12 meses",
+      "privacy": "Ocultar valores",
+      "notes": "Notas",
+      "notesPlaceholder": "Visibles solo para usted, en esta pantalla.",
+      "notesCount": "{{count}}/500"
+    },
+    "indicators": {
+      "reserve": "Reserva de emergencia",
+      "savings": "Ahorro real",
+      "adherence": "Adherencia al modelo",
+      "ready": "Calculado",
+      "unclassified": "{{count}} categoría(s) con gasto fuera del cálculo."
+    },
+    "status": {
+      "Below": "Por debajo",
+      "OnTarget": "En la meta",
+      "Above": "Por encima",
+      "WithinTarget": "Dentro del rango",
+      "Over": "Sobre el rango",
+      "Under": "Bajo el rango"
+    },
+    "allocation": {
+      "reference": "Franja de referencia",
+      "band": "Necesidades {{needs}}% · Deseos {{wants}}% · Futuro {{future}}%"
+    },
+    "dashboard": {
+      "title": "Metas del perfil",
+      "open": "Abrir perfil"
     }
   }
 }

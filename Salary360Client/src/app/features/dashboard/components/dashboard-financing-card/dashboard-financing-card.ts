@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { formatMoney } from '../../../../core/format/money';
 import { formatPercent } from '../../../../core/format/percent';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { Skeleton } from '../../../../shared/skeleton/skeleton';
 import { StatCard } from '../../../../shared/stat-card/stat-card';
 import { StatTone } from '../../../../shared/stat-card/enums/stat-tone.enum';
 import { DashboardFinancing } from '../../interfaces/dashboard-financing.interface';
+import { PrivacyModeService } from '../../../../core/privacy/privacy-mode.service';
 
 @Component({
   selector: 'app-dashboard-financing-card',
@@ -18,6 +18,7 @@ import { DashboardFinancing } from '../../interfaces/dashboard-financing.interfa
 })
 export class DashboardFinancingCard {
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
 
   readonly loading = input(false);
   readonly error = input(false);
@@ -28,7 +29,7 @@ export class DashboardFinancingCard {
   protected readonly StatTone = StatTone;
 
   protected money(value: number | null | undefined): string {
-    return formatMoney(value ?? null, this.language.current()) || '—';
+    return this.privacy.mask(value ?? null) || '—';
   }
 
   protected percent(value: number | null | undefined): string {

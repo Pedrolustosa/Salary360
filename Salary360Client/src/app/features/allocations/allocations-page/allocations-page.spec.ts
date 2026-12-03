@@ -1,9 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { provideTranslateService } from '@ngx-translate/core';
 import { ToastrService } from 'ngx-toastr';
 import { EMPTY, of, throwError } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { LanguageService } from '../../../core/i18n/language.service';
+import { FinancialProfileService } from '../../financial-profile/services/financial-profile.service';
 import { GoalService } from '../../goals/services/goal.service';
 import { InvestmentService } from '../../../core/investments/investment.service';
 import { AllocationLineType } from '../enums/allocation-line-type.enum';
@@ -77,6 +79,14 @@ describe('AllocationsPage', () => {
         { provide: InvestmentService, useValue: investments },
         { provide: AuthService, useValue: auth },
         { provide: ToastrService, useValue: toastr },
+        {
+          provide: FinancialProfileService,
+          useValue: {
+            needsPercent: signal(50),
+            wantsPercent: signal(30),
+            futurePercent: signal(20),
+          },
+        },
       ],
     }).compileComponents();
   });

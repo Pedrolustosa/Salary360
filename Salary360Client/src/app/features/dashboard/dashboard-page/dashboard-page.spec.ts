@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -6,6 +7,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Permission } from '../../../core/auth/enums/permission.enum';
 import { LanguageService } from '../../../core/i18n/language.service';
+import { FinancialProfileService } from '../../financial-profile/services/financial-profile.service';
 import { AllocationSituation } from '../enums/allocation-situation.enum';
 import { DashboardTab } from '../enums/dashboard-tab.enum';
 import { DashboardService } from '../services/dashboard.service';
@@ -112,6 +114,15 @@ describe('DashboardPage', () => {
         LanguageService,
         { provide: DashboardService, useValue: api },
         { provide: AuthService, useValue: auth },
+        {
+          provide: FinancialProfileService,
+          useValue: {
+            loaded: signal(true),
+            dashboardMonths: signal(6),
+            load: () => of(null),
+            indicators: () => of(null),
+          },
+        },
         { provide: ActivatedRoute, useValue: route },
       ],
     }).compileComponents();

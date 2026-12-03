@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { formatMoney } from '../../../../core/format/money';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { Skeleton } from '../../../../shared/skeleton/skeleton';
 import { UpcomingItemKind } from '../../enums/upcoming-item-kind.enum';
 import { DashboardUpcoming } from '../../interfaces/dashboard-upcoming.interface';
+import { PrivacyModeService } from '../../../../core/privacy/privacy-mode.service';
 
 @Component({
   selector: 'app-dashboard-upcoming-card',
@@ -16,6 +16,7 @@ import { DashboardUpcoming } from '../../interfaces/dashboard-upcoming.interface
 })
 export class DashboardUpcomingCard {
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
 
   readonly loading = input(false);
   readonly error = input(false);
@@ -26,7 +27,7 @@ export class DashboardUpcomingCard {
   protected readonly UpcomingItemKind = UpcomingItemKind;
 
   protected money(value: number): string {
-    return formatMoney(value, this.language.current()) || '—';
+    return this.privacy.mask(value) || '—';
   }
 
   protected dueLabel(year: number | null, month: number | null, day: number | null): string {

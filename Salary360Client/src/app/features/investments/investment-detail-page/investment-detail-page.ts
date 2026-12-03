@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -8,8 +8,8 @@ import { ToastrService } from 'ngx-toastr';
 import { Subject, catchError, debounceTime, map, merge, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Permission } from '../../../core/auth/enums/permission.enum';
-import { formatMoney } from '../../../core/format/money';
 import { LanguageService } from '../../../core/i18n/language.service';
+import { FinancialProfileService } from '../../financial-profile/services/financial-profile.service';
 import { BarChart } from '../../../shared/bar-chart/bar-chart';
 import { BarChartDataset } from '../../../shared/bar-chart/interfaces/bar-chart-dataset.interface';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
@@ -39,6 +39,7 @@ import { InvestmentService } from '../../../core/investments/investment.service'
 import { formatPercent } from '../utils/percent-format';
 import { resultTextClass, resultTone } from '../utils/result-tone';
 import { ValuationDialog } from '../valuation-dialog/valuation-dialog';
+import { PrivacyModeService } from '../../../core/privacy/privacy-mode.service';
 
 const DEFAULT_HORIZON = 120;
 
@@ -72,6 +73,8 @@ export class InvestmentDetailPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
+  private readonly profiles = inject(FinancialProfileService);
   private readonly translate = inject(TranslateService);
   private readonly toastr = inject(ToastrService);
   private readonly destroyRef = inject(DestroyRef);
@@ -119,6 +122,14 @@ export class InvestmentDetailPage {
   protected readonly projectionContribution = signal<number | null>(null);
   protected readonly projectionRate = signal<number | null>(null);
   protected readonly projectionHorizon = signal<number | null>(DEFAULT_HORIZON);
+  private projectionSeeded = false;
+  private readonly seedProjection = effect(() => {
+    if (!this.profiles.loaded() || this.projectionSeeded) return;
+    this.projectionSeeded = true;
+    this.projectionHorizon.set(this.profiles.horizonMonths());
+    const rate = this.profiles.annualRate();
+    if (rate !== null) this.projectionRate.set(rate);
+  });
   protected readonly projection = signal<InvestmentProjection | null>(null);
   protected readonly projectionLoading = signal(false);
   protected readonly projectionError = signal(false);
@@ -217,7 +228,7 @@ export class InvestmentDetailPage {
     return rate !== null && rate >= 0 && horizon !== null && horizon > 0;
   });
 
-  protected readonly yFormatter = (value: number): string => formatMoney(value, this.language.current());
+  protected readonly yFormatter = (value: number): string => this.privacy.mask(value);
   protected readonly percentFormatter = (value: number): string => `${value.toFixed(1)}%`;
 
   private readonly movementsQuery = computed(() => ({
@@ -381,7 +392,7 @@ export class InvestmentDetailPage {
   }
 
   protected money(value: number): string {
-    return formatMoney(value, this.language.current());
+    return this.privacy.mask(value);
   }
 
   protected percent(value: number | null | undefined): string {

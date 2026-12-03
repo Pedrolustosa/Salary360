@@ -3,7 +3,6 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
-import { formatMoney } from '../../core/format/money';
 import { LanguageService } from '../../core/i18n/language.service';
 import { LineChart } from '../../shared/line-chart/line-chart';
 import { LineChartDataset } from '../../shared/line-chart/interfaces/line-chart-dataset.interface';
@@ -15,6 +14,7 @@ import { StatTone } from '../../shared/stat-card/enums/stat-tone.enum';
 import { EvolutionMode } from '../../core/salaries/enums/evolution-mode.enum';
 import { SalaryEvolutionPoint } from '../../core/salaries/interfaces/salary-evolution-point.interface';
 import { SalaryService } from '../../core/salaries/salary.service';
+import { PrivacyModeService } from '../../core/privacy/privacy-mode.service';
 import {
   computeEvolutionStats,
   toEvolutionChartData,
@@ -32,6 +32,7 @@ import {
 export class EvolutionPage {
   private readonly salaries = inject(SalaryService);
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
   private readonly translate = inject(TranslateService);
 
   protected readonly EvolutionMode = EvolutionMode;
@@ -113,16 +114,16 @@ export class EvolutionPage {
     ];
   });
 
-  protected readonly yFormatter = (value: number): string => formatMoney(value, this.language.current());
+  protected readonly yFormatter = (value: number): string => this.privacy.mask(value);
 
   protected readonly maxNetDisplay = computed(() => {
     const value = this.stats().maxNet;
-    return value === null ? '—' : formatMoney(value, this.language.current());
+    return value === null ? '—' : this.privacy.mask(value);
   });
 
   protected readonly minNetDisplay = computed(() => {
     const value = this.stats().minNet;
-    return value === null ? '—' : formatMoney(value, this.language.current());
+    return value === null ? '—' : this.privacy.mask(value);
   });
 
   protected readonly variationDisplay = computed(() => {

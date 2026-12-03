@@ -25,6 +25,8 @@ export const ALERT_CODE_ROUTES: Record<string, string> = {
   no_investment_contribution: '/investments',
   portfolio_concentration: '/investments',
   investment_valuation_pending: '/investments',
+  emergency_reserve_below: '/financial-profile',
+  savings_rate_below: '/financial-profile',
 };
 
 export function alertRoute(alert: Alert): string | null {

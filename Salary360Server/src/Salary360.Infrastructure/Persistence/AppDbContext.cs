@@ -46,6 +46,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IDomain
 
     public DbSet<AlertPreference> AlertPreferences => Set<AlertPreference>();
 
+    public DbSet<FinancialProfile> FinancialProfiles => Set<FinancialProfile>();
+
+    public DbSet<CategoryBudgetGroup> CategoryBudgetGroups => Set<CategoryBudgetGroup>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

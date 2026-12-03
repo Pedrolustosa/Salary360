@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -16,13 +16,16 @@ import { DashboardInvestments } from '../interfaces/dashboard-investments.interf
 import { DashboardSummary } from '../interfaces/dashboard-summary.interface';
 import { DashboardUpcoming } from '../interfaces/dashboard-upcoming.interface';
 import { DashboardService } from './dashboard.service';
+import { FinancialProfileService } from '../../financial-profile/services/financial-profile.service';
 
 @Injectable()
 export class DashboardPageFacade {
   private readonly api = inject(DashboardService);
+  private readonly profiles = inject(FinancialProfileService);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly reload$ = new Subject<void>();
+  private seenCashFlowWindow: number | null = null;
 
   readonly competence = signal<MonthYearValue>(this.currentCompetence());
 
@@ -89,6 +92,17 @@ export class DashboardPageFacade {
       .subscribe(() => this.reload());
     this.reload$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.loadAll());
     this.loadAll();
+    effect(() => {
+      const months = this.profiles.dashboardMonths();
+      if (this.seenCashFlowWindow === null) {
+        this.seenCashFlowWindow = months;
+        return;
+      }
+      if (this.seenCashFlowWindow === months || !this.canViewSalaries()) return;
+      this.seenCashFlowWindow = months;
+      const { year, month } = untracked(() => this.competence());
+      this.loadCashFlow(year, month);
+    });
   }
 
   reload(): void {
@@ -189,7 +203,7 @@ export class DashboardPageFacade {
   private loadCashFlow(endYear: number, endMonth: number): void {
     this.cashFlowLoading.set(true);
     this.cashFlowError.set(false);
-    this.api.cashFlow(endYear, endMonth, 12).subscribe({
+    this.api.cashFlow(endYear, endMonth, this.profiles.dashboardMonths()).subscribe({
       next: (value) => {
         this.cashFlow.set(value);
         this.cashFlowLoading.set(false);

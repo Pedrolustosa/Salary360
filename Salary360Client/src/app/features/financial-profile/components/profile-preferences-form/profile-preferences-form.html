@@ -1,0 +1,31 @@
+<form class="grid gap-4 overflow-y-auto md:grid-cols-2" [formGroup]="form()">
+  <label class="block space-y-1">
+    <span class="field-label required">{{ 'financialProfile.preferences.payday' | translate }}</span>
+    <app-select inputId="salaryPayday" formControlName="salaryPayday" [options]="paydayOptions()" [ariaLabel]="'financialProfile.preferences.payday' | translate" />
+    <app-field-error [control]="form().controls['salaryPayday']" />
+  </label>
+  <label class="block space-y-1">
+    <span class="field-label required">{{ 'financialProfile.preferences.horizon' | translate }}</span>
+    <input id="defaultSimulatorHorizonMonths" class="field" type="text" inputmode="numeric" maxlength="2" formControlName="defaultSimulatorHorizonMonths" placeholder="12" />
+    <app-field-error [control]="form().controls['defaultSimulatorHorizonMonths']" />
+  </label>
+  <label class="block space-y-1">
+    <span class="field-label">{{ 'financialProfile.preferences.rate' | translate }} <span class="field-optional">{{ 'financialProfile.optional' | translate }}</span></span>
+    <input id="defaultInvestmentAnnualRatePercent" class="field" type="text" inputmode="decimal" maxlength="7" formControlName="defaultInvestmentAnnualRatePercent" [placeholder]="'financialProfile.preferences.ratePlaceholder' | translate" />
+    <app-field-error [control]="form().controls['defaultInvestmentAnnualRatePercent']" />
+  </label>
+  <div class="space-y-1">
+    <span class="field-label">{{ 'financialProfile.preferences.window' | translate }}</span>
+    <app-segmented-control formControlName="defaultDashboardMonths" [options]="windows" [ariaLabel]="'financialProfile.preferences.window' | translate" />
+  </div>
+  <label class="flex items-center justify-between gap-3 md:col-span-2">
+    <span class="text-sm">{{ 'financialProfile.preferences.privacy' | translate }}</span>
+    <app-toggle-switch formControlName="privacyMode" inputId="privacyMode" [ariaLabel]="'financialProfile.preferences.privacy' | translate" />
+  </label>
+  <label class="block space-y-1 md:col-span-2">
+    <span class="field-label">{{ 'financialProfile.preferences.notes' | translate }} <span class="field-optional">{{ 'financialProfile.optional' | translate }}</span></span>
+    <textarea id="profileNotes" class="field min-h-24" maxlength="500" formControlName="notes" [placeholder]="'financialProfile.preferences.notesPlaceholder' | translate"></textarea>
+    <span class="text-xs text-slate-500">{{ 'financialProfile.preferences.notesCount' | translate: { count: notesLength() } }}</span>
+    <app-field-error [control]="form().controls['notes']" />
+  </label>
+</form>

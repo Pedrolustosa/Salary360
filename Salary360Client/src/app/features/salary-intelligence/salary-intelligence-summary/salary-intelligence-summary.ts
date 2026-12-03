@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { formatMoney } from '../../../core/format/money';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { Skeleton } from '../../../shared/skeleton/skeleton';
 import { StatCard } from '../../../shared/stat-card/stat-card';
 import { StatTone } from '../../../shared/stat-card/enums/stat-tone.enum';
 import { SalaryBasis } from '../enums/salary-basis.enum';
 import { SalaryIntelligenceSummary } from '../interfaces/salary-intelligence-summary.interface';
+import { PrivacyModeService } from '../../../core/privacy/privacy-mode.service';
 
 @Component({
   selector: 'app-salary-intelligence-summary',
@@ -18,6 +18,7 @@ import { SalaryIntelligenceSummary } from '../interfaces/salary-intelligence-sum
 })
 export class SalaryIntelligenceSummaryComponent {
   private readonly language = inject(LanguageService);
+  private readonly privacy = inject(PrivacyModeService);
 
   readonly data = input<SalaryIntelligenceSummary | null>(null);
   readonly basis = input(SalaryBasis.Net);
@@ -28,7 +29,7 @@ export class SalaryIntelligenceSummaryComponent {
   protected readonly StatTone = StatTone;
 
   protected readonly money = (value: number | null): string =>
-    value === null ? '—' : formatMoney(value, this.language.current());
+    value === null ? '—' : this.privacy.mask(value);
 
   private readonly evolutionPercent = computed(() => {
     const summary = this.data();

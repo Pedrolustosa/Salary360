@@ -20,6 +20,7 @@ import { DashboardGoalsCard } from '../components/dashboard-goals-card/dashboard
 import { DashboardHeader } from '../components/dashboard-header/dashboard-header';
 import { DashboardInvestmentsCard } from '../components/dashboard-investments-card/dashboard-investments-card';
 import { DashboardKpis } from '../components/dashboard-kpis/dashboard-kpis';
+import { DashboardProfileGoalsCard } from '../components/dashboard-profile-goals-card/dashboard-profile-goals-card';
 import { DashboardNetWorthCard } from '../components/dashboard-net-worth-card/dashboard-net-worth-card';
 import { DashboardUpcomingCard } from '../components/dashboard-upcoming-card/dashboard-upcoming-card';
 import { DashboardTab } from '../enums/dashboard-tab.enum';
@@ -32,6 +33,7 @@ import { DashboardPageFacade } from '../services/dashboard-page-facade';
     Tabs,
     DashboardHeader,
     DashboardKpis,
+    DashboardProfileGoalsCard,
     DashboardAllocationCard,
     DashboardCashFlowCard,
     DashboardCategoriesCard,
@@ -74,6 +76,7 @@ export class DashboardPage {
   protected readonly canManageAllocations = computed(
     () => this.auth.hasPermission(Permission.AllocationsCreate) || this.auth.hasPermission(Permission.AllocationsUpdate),
   );
+  protected readonly canViewFinancialProfile = computed(() => this.auth.hasPermission(Permission.FinancialProfileView));
   protected readonly canCreateExpense = computed(() => this.auth.hasPermission(Permission.ExpensesCreate));
 
   constructor() {

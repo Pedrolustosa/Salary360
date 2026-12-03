@@ -25,6 +25,9 @@
                 (retry)="retry()"
               />
           }
+          @if (canViewFinancialProfile()) {
+            <app-dashboard-profile-goals-card />
+          }
           @if (facade.canViewAllocations()) {
             <app-dashboard-allocation-card
               [loading]="facade.allocationLoading()"
