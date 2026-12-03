@@ -42,4 +42,35 @@ describe('dashboard i18n keys', () => {
     expect(Object.keys(enUs.dashboard.attention.codes).sort()).toEqual(codes);
     expect(Object.keys(esEs.dashboard.attention.codes).sort()).toEqual(codes);
   });
+
+  it('should expose namespaces used by the dashboard cards in all locales', () => {
+    const namespaces = [
+      'allocation',
+      'financing',
+      'investments',
+      'netWorth',
+      'upcoming',
+      'competence',
+      'shortcuts',
+    ] as const;
+    for (const namespace of namespaces) {
+      expect(Object.keys(ptBr.dashboard[namespace]).length).toBeGreaterThan(0);
+      expect(leafKeys(enUs.dashboard[namespace]).sort()).toEqual(leafKeys(ptBr.dashboard[namespace]).sort());
+      expect(leafKeys(esEs.dashboard[namespace]).sort()).toEqual(leafKeys(ptBr.dashboard[namespace]).sort());
+    }
+  });
+
+  it('should expose financial profile dashboard keys in all locales', () => {
+    const paths = [
+      leafKeys(ptBr.financialProfile.dashboard).sort(),
+      leafKeys(ptBr.financialProfile.indicators).sort(),
+      leafKeys(ptBr.financialProfile.status).sort(),
+    ];
+    expect(leafKeys(enUs.financialProfile.dashboard).sort()).toEqual(paths[0]);
+    expect(leafKeys(esEs.financialProfile.dashboard).sort()).toEqual(paths[0]);
+    expect(leafKeys(enUs.financialProfile.indicators).sort()).toEqual(paths[1]);
+    expect(leafKeys(esEs.financialProfile.indicators).sort()).toEqual(paths[1]);
+    expect(leafKeys(enUs.financialProfile.status).sort()).toEqual(paths[2]);
+    expect(leafKeys(esEs.financialProfile.status).sort()).toEqual(paths[2]);
+  });
 });
