@@ -28,7 +28,7 @@
 
 **Salary360** is a mature full-stack product (**.NET 10** + **Angular 22**) that gives every paycheck a plan: organize the month (gross → benefits/deductions → net), compare evolution and purchasing power, track expenses against that net, allocate reserves and investments, follow savings **goals**, manage a manual **investments** portfolio, and plan **financing** (simulate SAC × Price, compare bank proposals, contract and sync installments as fixed expenses).
 
-At **v0.9.0** the product adds **Alerts**: persisted reminders with a lifecycle, a daily evaluation, in-app notifications and an optional daily e-mail, on top of the financial **Dashboard** on `/`.
+At **v0.10.0** the product adds a declared **Financial profile** (`/financial-profile`) on top of **Alerts** and the financial **Dashboard** on `/`. Alerts remain persisted reminders with a lifecycle, a daily evaluation, in-app notifications and an optional daily e-mail.
 
 - **Alerts** — `/alerts` center (list, filters, preferences) backed by `/api/alerts`. Attention rules stay in the dashboard `IAttentionProvider`s; alerts only persist, reconcile and deliver them;
 - **Financial profile** — `/financial-profile` stores one declared profile per user (reserve months, savings rate, 50/30/20 or custom split, category groups, payday, projection defaults, privacy). Modules only read it; the app does not infer an investor profile;
@@ -58,7 +58,7 @@ At **v0.9.0** the product adds **Alerts**: persisted reminders with a lifecycle,
 | Real time | SignalR hub `/hubs/notifications` (JWT query string), `INotificationPublisher`, Angular client with reconnect |
 | Frontend | Angular 22 standalone (`.ts` / `.html` / `.scss`), signals + OnPush, Tailwind, Chart.js, custom form controls (no native date/select), ngx-toastr, ngx-translate, light/dark theme |
 | Quality gates | `TreatWarningsAsErrors`, ESLint (`npm run lint`), Prettier, nullable + latest analysis level |
-| Tests | xUnit unit + `WebApplicationFactory` integration tests; Angular Vitest (280+ specs) for services, guards, interceptors, dashboard and pages |
+| Tests | xUnit unit + `WebApplicationFactory` integration tests (**110** `*Tests.cs` files); Angular Vitest (**84** `*.spec.ts` files) for services, guards, interceptors, dashboard and pages |
 | Errors and security | RFC 9457 `ProblemDetails` with stable snake_case `code`s, FluentValidation on every command, rate limiting + Identity lockout, secrets in user-secrets |
 
 ## Repository layout
@@ -260,7 +260,7 @@ cd Salary360Client && npm test           # Angular Vitest specs (incl. alerts ce
 cd Salary360Client && npm run lint       # ESLint (angular-eslint)
 ```
 
-Backend builds treat warnings as errors (`TreatWarningsAsErrors`). Integration tests start the API in `Testing` with a temporary SQLite file, a fake e-mail sender and in-memory secrets, so they never read your user-secrets or hit real SMTP/IBGE.
+Backend builds treat warnings as errors (`TreatWarningsAsErrors`). Integration tests start the API in `Testing` with a temporary SQLite file, a fake e-mail sender and in-memory secrets, so they never read your user-secrets or hit real SMTP/IBGE. The counts above are file inventories from the repository; they are not a claim that a particular test run passed.
 
 ## Errors, validation and rate limiting
 
@@ -353,6 +353,20 @@ The confirmation token is valid for 24 hours.
 | GET | `/api/salary-intelligence/purchasing-power` | Bearer + `Salaries.View` | Nominal vs IPCA / real gain; `inflationAvailable`, `isStale`, `inflationCoverage` |
 | GET | `/api/salary-intelligence/insights` | Bearer + `Salaries.View` | Up to 8 insight codes + params (translated on the client) |
 | GET | `/api/salary-intelligence/projection` | Bearer + `Salaries.View` | Estimated scenarios (`horizon` 3\|6\|12); needs ≥ 6 records; `disclaimerCode=projection_estimate` |
+| GET | `/api/alerts` | Bearer + `Alerts.View` | Paged alert list (status/category/severity filters) |
+| GET | `/api/alerts/summary` | Bearer + `Alerts.View` | Unread / active counts for the sidebar badge |
+| GET | `/api/alerts/preferences` | Bearer + `Alerts.View` | In-app and e-mail preference flags |
+| PUT | `/api/alerts/preferences` | Bearer + `Alerts.Update` | Updates alert preferences |
+| POST | `/api/alerts/{id}/read` | Bearer + `Alerts.Update` | Marks one alert as read |
+| POST | `/api/alerts/read-all` | Bearer + `Alerts.Update` | Marks all open alerts as read |
+| POST | `/api/alerts/{id}/dismiss` | Bearer + `Alerts.Update` | Dismisses an alert |
+| POST | `/api/alerts/{id}/restore` | Bearer + `Alerts.Update` | Restores a dismissed alert |
+| POST | `/api/alerts/{id}/snooze` | Bearer + `Alerts.Update` | Snoozes for 1, 3, 7 or 30 days |
+| POST | `/api/alerts/evaluate` | Bearer + `Alerts.Update` | On-demand evaluation (`429 evaluate_too_soon` when within cooldown; rate limit `alerts-evaluate`) |
+| GET | `/api/profile` | Bearer + `FinancialProfile.View` | Declared financial profile (`isDefault: true` when no row) |
+| PUT | `/api/profile` | Bearer + `FinancialProfile.Update` | Creates or updates the financial profile |
+| DELETE | `/api/profile` | Bearer + `FinancialProfile.Update` | Removes the profile and category groups (idempotent) |
+| GET | `/api/profile/indicators` | Bearer + `FinancialProfile.View` | Reserve / savings / model-adherence indicators (omits modules the caller cannot view) |
 | WS | `/hubs/notifications` | Bearer | SignalR hub; clients receive `ReceiveNotification` |
 | GET | `/health` | Public | Health check |
 | GET | `/swagger` | Public (Development) | Swagger UI, with an **Authorize** button for the JWT |
@@ -373,6 +387,7 @@ Main settings in `Salary360.API/appsettings.json`:
 | `Seed` | E-mail, display name, password, date of birth, phone (E.164), profile picture URL and address (`Address` section) of the Admin and User accounts; both are created active with terms and privacy policy accepted. `SampleData:Enabled` / `SampleData:Volume` control Development-only fictional domain data (see [Sample data seed](#sample-data-seed-development-only)) |
 | `Cors:AllowedOrigins` | Origins allowed to call the API |
 | `Ibge` | Official IPCA SIDRA client: `BaseUrl`, `Table` (`1737`), `Variable` (`2266`), `CacheHours` (12), `StaleCacheHours` (168), `TimeoutSeconds` (10). Not secret. |
+| `Alerts` | `Enabled`, `EvaluationHourUtc`, `BatchSize`, `MaxNotificationsPerRun`, `RetentionDays`, `ReopenCooldownHours`, `EvaluateNowCooldownSeconds`, `MaxActivePerUser`, `MaxRunMinutes`. Not secret; the daily worker is off when `Enabled` is false or the environment is `Testing`. |
 | `Financing` | Per asset type (`Property` / `Vehicle` / `Other`): `MaxTermMonths`, `SuggestedCostKeys`; plus limits (`MaxPlansPerUser`, `MaxProposalsPerPlan`, `MaxCostsPerProposal`, extras caps, rate/insurance ceilings, `RecommendedIncomeCommitmentPercent`, `MaxScenarioPoints`). Not secret; validated on startup. |
 
 **Secrets never go in source control.** Provide `Jwt__Secret`, `Email__Password`, `Seed__Admin__Password` and `Seed__User__Password` through environment variables or user-secrets. Outside `Development`, the application does not start without a JWT secret, and a seed account is skipped when its password is empty.
@@ -425,6 +440,19 @@ From then on, startup applies pending migrations automatically.
 ### E-mail templates
 
 HTML templates live in `src/Salary360.Infrastructure/Email/Templates/` (shared `email-confirmation.html`, embedded in the assembly). Placeholders: `{{ProjectName}}`, `{{UserName}}`, `{{ConfirmationLink}}`, `{{BodyMessage}}`, `{{FooterMessage}}` (HTML-encoded). Subjects and body/footer copy are chosen in `ConfirmationEmailService` per confirmation kind.
+
+## Versioning
+
+The repository follows [Conventional Commits](https://www.conventionalcommits.org/) and [SemVer 2.0](https://semver.org/). While the version is `0.x`, `feat` raises the minor (and resets the patch), `fix` / `perf` raise the patch, and a breaking change (`!` or `BREAKING CHANGE`) also raises the minor. `docs`, `test`, `refactor`, `style`, `build`, `ci`, `chore` and `revert` do not change the version.
+
+The current version is **0.10.0**, declared in `Salary360Server/Directory.Build.props`, `Salary360Client/package.json` (and the lockfile root) and the README badge. Versions between **0.1.0** and **0.10.0** were not published individually (retroactive alignment from nine `feat` merges and one `fix` after the README first declared `0.1.0`).
+
+## Roadmap
+
+Not implemented in this repository (confirmed by code search; financing SAC/Price simulation and salary/investment projections already exist and are not listed here):
+
+- Cross-module **“What-if?”** simulator (scenario planning across salary, expenses and cash flow beyond the financing simulator)
+- **Reports and export** (CSV/PDF or dedicated report APIs / UI)
 
 ## Extending the product
 
