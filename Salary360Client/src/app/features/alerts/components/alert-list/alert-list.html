@@ -1,0 +1,36 @@
+@if (loading()) {
+  <app-skeleton [lines]="6" />
+} @else if (error()) {
+  <div class="space-y-2 py-8 text-center">
+    <p class="text-sm text-slate-500 dark:text-slate-400">{{ 'alerts.states.error' | translate }}</p>
+    <button type="button" class="btn-secondary text-xs" (click)="retry.emit()">{{ 'alerts.states.retry' | translate }}</button>
+  </div>
+} @else if (items().length === 0) {
+  <p class="py-10 text-center text-sm text-slate-500 dark:text-slate-400">{{ emptyMessageKey() | translate }}</p>
+} @else {
+  <ul class="space-y-2">
+    @for (item of items(); track item.id) {
+      <li>
+        <app-alert-item
+          [alert]="item"
+          [canUpdate]="canUpdate()"
+          [listStatus]="listStatus()"
+          (go)="go.emit($event)"
+          (dismiss)="dismiss.emit(item)"
+          (restore)="restore.emit(item)"
+          (snooze)="snooze.emit({ alert: item, days: $event })"
+          (markRead)="markRead.emit(item)"
+        />
+      </li>
+    }
+  </ul>
+  @if (totalPages() > 1) {
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600 dark:text-slate-300">
+      <span>{{ 'alerts.pageOf' | translate: { page: page(), total: totalPages() } }}</span>
+      <div class="flex gap-2">
+        <button type="button" class="btn-secondary px-3 py-1" [disabled]="page() <= 1" (click)="previousPage.emit()">{{ 'alerts.previous' | translate }}</button>
+        <button type="button" class="btn-secondary px-3 py-1" [disabled]="page() >= totalPages()" (click)="nextPage.emit()">{{ 'alerts.next' | translate }}</button>
+      </div>
+    </div>
+  }
+}

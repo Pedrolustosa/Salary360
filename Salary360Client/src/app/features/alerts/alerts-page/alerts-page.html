@@ -1,0 +1,88 @@
+<div class="space-y-4">
+  <section class="card flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-lg font-semibold">{{ 'alerts.title' | translate }}</h1>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ 'alerts.subtitle' | translate }}</p>
+    </div>
+    <div class="flex rounded-xl border border-slate-200 p-1 dark:border-slate-700">
+      <button
+        type="button"
+        class="rounded-lg px-3 py-1.5 text-sm font-medium"
+        [class.bg-brand-600]="activeTab() === AlertTab.Alerts"
+        [class.text-white]="activeTab() === AlertTab.Alerts"
+        (click)="setTab(AlertTab.Alerts)"
+      >
+        {{ 'alerts.tabs.alerts' | translate }}
+      </button>
+      <button
+        type="button"
+        class="rounded-lg px-3 py-1.5 text-sm font-medium"
+        [class.bg-brand-600]="activeTab() === AlertTab.Preferences"
+        [class.text-white]="activeTab() === AlertTab.Preferences"
+        (click)="setTab(AlertTab.Preferences)"
+      >
+        {{ 'alerts.tabs.preferences' | translate }}
+      </button>
+    </div>
+  </section>
+
+  @if (activeTab() === AlertTab.Alerts) {
+    <section class="card space-y-3">
+      <app-alerts-summary
+        [loading]="summaryLoading()"
+        [error]="summaryError()"
+        [summary]="summary()"
+        (retry)="retrySummary()"
+      />
+    </section>
+
+    <section class="card space-y-4">
+      <app-alerts-filters
+        [status]="listStatus()"
+        [category]="categoryFilter()"
+        [severity]="severityFilter()"
+        [unreadOnly]="unreadOnly()"
+        [canUpdate]="canUpdate()"
+        [evaluating]="evaluating()"
+        [evaluateBlockedSeconds]="evaluateBlockedSeconds()"
+        [categoryOptions]="categoryOptions()"
+        [severityOptions]="severityOptions()"
+        (statusChange)="onStatusChange($event)"
+        (categoryChange)="onCategoryChange($event)"
+        (severityChange)="onSeverityChange($event)"
+        (unreadOnlyChange)="onUnreadOnlyChange($event)"
+        (markAllRead)="markAllRead()"
+        (evaluate)="evaluateNow()"
+      />
+      <app-alert-list
+        [loading]="listLoading()"
+        [error]="listError()"
+        [items]="items()"
+        [canUpdate]="canUpdate()"
+        [listStatus]="listStatus()"
+        [page]="page()"
+        [totalPages]="totalPages()"
+        [emptyMessageKey]="emptyMessageKey()"
+        (retry)="retryList()"
+        (go)="goTo($event)"
+        (dismiss)="dismiss($event)"
+        (restore)="restore($event)"
+        (snooze)="snooze($event)"
+        (markRead)="markRead($event)"
+        (previousPage)="previousPage()"
+        (nextPage)="nextPage()"
+      />
+    </section>
+  } @else {
+    <section class="card">
+      <app-alert-preferences-form
+        [loading]="preferencesLoading()"
+        [error]="preferencesError()"
+        [canUpdate]="canUpdate()"
+        [preferences]="preferences()"
+        (retry)="retryPreferences()"
+        (saved)="onPreferencesSaved($event)"
+      />
+    </section>
+  }
+</div>

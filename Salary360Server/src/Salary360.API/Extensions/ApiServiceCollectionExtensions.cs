@@ -18,6 +18,7 @@ using Salary360.API.Settings;
 using Salary360.Application.Common;
 using Salary360.Application.Interfaces.Identity;
 using Salary360.Application.Interfaces.Notifications;
+using Salary360.Application.Dashboard.Attention;
 using Salary360.Application.Settings;
 
 namespace Salary360.API.Extensions;
@@ -27,6 +28,7 @@ public static class ApiServiceCollectionExtensions
     public const string CorsPolicyName = "Client";
     public const string LoginRateLimitPolicy = "login";
     public const string RegisterRateLimitPolicy = "register";
+    public const string AlertsEvaluateRateLimitPolicy = "alerts-evaluate";
 
     public static IServiceCollection AddApi(this IServiceCollection services, IConfiguration configuration)
     {
@@ -79,6 +81,7 @@ public static class ApiServiceCollectionExtensions
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<ICurrentUserPermissions, CurrentUserPermissions>();
+        services.AddScoped<IAttentionPermissionGate, CurrentUserAttentionPermissionGate>();
         services.AddScoped<DashboardNoStoreFilter>();
 
         services.AddSignalR();
@@ -106,9 +109,11 @@ public static class ApiServiceCollectionExtensions
         services.AddSingleton<ILoginAttemptLimiter, LoginAttemptLimiter>();
 
         services.AddRateLimiter(_ => { });
-        services.AddOptions<RateLimiterOptions>().Configure<IOptions<RateLimitingSettings>>((options, rateLimiting) =>
+        services.AddOptions<RateLimiterOptions>().Configure<IOptions<RateLimitingSettings>, IOptions<AlertsSettings>>(
+            (options, rateLimiting, alertsOptions) =>
         {
             var settings = rateLimiting.Value;
+            var alertsSettings = alertsOptions.Value;
 
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
@@ -140,6 +145,15 @@ public static class ApiServiceCollectionExtensions
                     QueueLimit = 0
                 }));
 
+            options.AddPolicy(AlertsEvaluateRateLimitPolicy, httpContext => RateLimitPartition.GetFixedWindowLimiter(
+                httpContext.User.FindFirst("sub")?.Value ?? ClientIp(httpContext),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 1,
+                    Window = TimeSpan.FromSeconds(alertsSettings.EvaluateNowCooldownSeconds),
+                    QueueLimit = 0
+                }));
+
             options.OnRejected = async (context, cancellationToken) =>
             {
                 var retryAfter = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var value)
@@ -155,11 +169,15 @@ public static class ApiServiceCollectionExtensions
                 http.Response.StatusCode = StatusCodes.Status429TooManyRequests;
                 http.Response.Headers.RetryAfter = seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
+                var code = http.Request.Path.StartsWithSegments("/api/alerts/evaluate")
+                    ? ErrorCodes.EvaluateTooSoon
+                    : ErrorCodes.TooManyRequests;
+
                 await http.RequestServices.GetRequiredService<IProblemDetailsService>().TryWriteAsync(new ProblemDetailsContext
                 {
                     HttpContext = http,
                     ProblemDetails = ApiProblem.WithRetryAfter(
-                        ApiProblem.Create(StatusCodes.Status429TooManyRequests, "Too many requests.", ErrorCodes.TooManyRequests),
+                        ApiProblem.Create(StatusCodes.Status429TooManyRequests, "Too many requests.", code),
                         retryAfter)
                 });
             };

@@ -3,12 +3,15 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using FluentValidation;
 using Salary360.Application.Common;
 using Salary360.Application.Common.Interfaces;
 using Salary360.Application.Allocations.Interfaces;
 using Salary360.Application.Allocations.Services;
+using Salary360.Application.Alerts.Interfaces;
+using Salary360.Application.Alerts.Services;
 using Salary360.Application.Dashboard.Attention;
 using Salary360.Application.Dashboard.Attention.Providers;
 using Salary360.Application.Expenses.Interfaces;
@@ -34,6 +37,7 @@ using Salary360.Infrastructure.Events;
 using Salary360.Infrastructure.Identity;
 using Salary360.Infrastructure.Inflation;
 using Salary360.Infrastructure.Interfaces;
+using Salary360.Infrastructure.Alerts;
 using Salary360.Infrastructure.Persistence;
 using Salary360.Infrastructure.Seed;
 using Salary360.Infrastructure.Seed.Interfaces;
@@ -62,6 +66,11 @@ public static class DependencyInjection
 
         services.AddOptions<FinancingSettings>()
             .BindConfiguration(FinancingSettings.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddOptions<AlertsSettings>()
+            .BindConfiguration(AlertsSettings.SectionName)
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
@@ -112,6 +121,27 @@ public static class DependencyInjection
         services.AddScoped<IAttentionProvider, GoalsAttentionProvider>();
         services.AddScoped<IAttentionProvider, FinancingAttentionProvider>();
         services.AddScoped<IAttentionProvider, InvestmentsAttentionProvider>();
+        services.AddScoped<IAttentionProvider, ExpenseDueSoonAttentionProvider>();
+        services.AddScoped<IAttentionProvider, InvestmentValuationPendingAttentionProvider>();
+        services.AddScoped<IAlertEvaluator, AlertEvaluator>();
+        services.AddScoped<IAlertNotifier, AlertNotifier>();
+
+        return services;
+    }
+
+    public static IServiceCollection AddAlertBackgroundServices(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment environment)
+    {
+        var alertsSettings = configuration.GetSection(AlertsSettings.SectionName).Get<AlertsSettings>() ?? new AlertsSettings();
+
+        services.AddSingleton<AlertDigestEmailComposer>();
+        services.AddScoped<IAlertDigestSender, AlertDigestSender>();
+        services.AddScoped<IAlertEvaluationUserSource, AlertEvaluationUserSource>();
+
+        if (!environment.IsEnvironment("Testing") && alertsSettings.Enabled)
+            services.AddHostedService<AlertEvaluationWorker>();
 
         return services;
     }
@@ -149,6 +179,7 @@ public static class DependencyInjection
         services.AddScoped<ISampleDataSeeder, GoalsSampleDataSeeder>();
         services.AddScoped<ISampleDataSeeder, InvestmentsSampleDataSeeder>();
         services.AddScoped<ISampleDataSeeder, FinancingSampleDataSeeder>();
+        services.AddScoped<ISampleDataSeeder, AlertsSampleDataSeeder>();
 
         services.AddMemoryCache();
         services.AddHttpClient(IbgeInflationProvider.HttpClientName, (sp, client) =>
@@ -183,6 +214,9 @@ public static class DependencyInjection
         services.AddScoped<IGoalRepository, GoalRepository>();
         services.AddScoped<IInvestmentRepository, InvestmentRepository>();
         services.AddScoped<IFinancingPlanRepository, FinancingPlanRepository>();
+        services.AddScoped<IUserAlertRepository, UserAlertRepository>();
+        services.AddScoped<IAlertPreferenceRepository, AlertPreferenceRepository>();
+        services.AddScoped<IUserPermissionReader, UserPermissionReader>();
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
 
         services.AddIdentityCore<ApplicationUser>(options =>

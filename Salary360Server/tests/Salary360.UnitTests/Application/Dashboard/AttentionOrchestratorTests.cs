@@ -3,16 +3,16 @@ using NSubstitute;
 using Salary360.Application.Dashboard.Attention;
 using Salary360.Application.Dashboard.Dtos;
 using Salary360.Application.Dashboard.Enums;
-using Salary360.Application.Interfaces.Identity;
+using Salary360.Domain.Enums;
 
 namespace Salary360.UnitTests.Application.Dashboard;
 
 public sealed class AttentionOrchestratorTests
 {
-    private readonly ICurrentUserPermissions permissions = Substitute.For<ICurrentUserPermissions>();
+    private readonly IAttentionPermissionGate gate = Substitute.For<IAttentionPermissionGate>();
 
     public AttentionOrchestratorTests()
-        => permissions.HasPermission(Arg.Any<string>()).Returns(true);
+        => gate.Has(Arg.Any<string>()).Returns(true);
 
     [Fact]
     public async Task CollectAsync_ReturnsAtMostEightItems()
@@ -22,9 +22,9 @@ public sealed class AttentionOrchestratorTests
             .Cast<IAttentionProvider>()
             .ToList();
 
-        var orchestrator = new AttentionOrchestrator(providers, permissions, NullLogger<AttentionOrchestrator>.Instance);
+        var orchestrator = new AttentionOrchestrator(providers, NullLogger<AttentionOrchestrator>.Instance);
 
-        var items = await orchestrator.CollectAsync(Context());
+        var items = await orchestrator.CollectAsync(Context(), gate);
 
         Assert.Equal(8, items.Count);
     }
@@ -39,9 +39,9 @@ public sealed class AttentionOrchestratorTests
             StubProvider(3, AttentionSeverity.Warning, "warning", 20)
         };
 
-        var orchestrator = new AttentionOrchestrator(providers, permissions, NullLogger<AttentionOrchestrator>.Instance);
+        var orchestrator = new AttentionOrchestrator(providers, NullLogger<AttentionOrchestrator>.Instance);
 
-        var items = await orchestrator.CollectAsync(Context());
+        var items = await orchestrator.CollectAsync(Context(), gate);
 
         Assert.Equal(["critical", "warning", "info"], items.Select(item => item.Code));
     }
@@ -56,9 +56,9 @@ public sealed class AttentionOrchestratorTests
         bad.GetAsync(Arg.Any<AttentionContext>(), Arg.Any<CancellationToken>())
             .Returns<Task<IReadOnlyList<AttentionItemDto>>>(_ => throw new InvalidOperationException("boom"));
 
-        var orchestrator = new AttentionOrchestrator([good, bad], permissions, NullLogger<AttentionOrchestrator>.Instance);
+        var orchestrator = new AttentionOrchestrator([good, bad], NullLogger<AttentionOrchestrator>.Instance);
 
-        var items = await orchestrator.CollectAsync(Context());
+        var items = await orchestrator.CollectAsync(Context(), gate);
 
         Assert.Single(items);
         Assert.Equal("ok", items[0].Code);
@@ -67,21 +67,46 @@ public sealed class AttentionOrchestratorTests
     [Fact]
     public async Task CollectAsync_SkipsProviderWithoutPermission()
     {
-        permissions.HasPermission("Goals.View").Returns(false);
+        gate.Has("Goals.View").Returns(false);
         var goals = Substitute.For<IAttentionProvider>();
         goals.GetOrder().Returns(5);
         goals.GetRequiredPermission().Returns("Goals.View");
         goals.GetAsync(Arg.Any<AttentionContext>(), Arg.Any<CancellationToken>())
-            .Returns([new AttentionItemDto("goal_behind", AttentionSeverity.Warning, 5, new Dictionary<string, object>(), "goals", null)]);
+            .Returns([
+                new AttentionItemDto(
+                    "goal_behind",
+                    AttentionSeverity.Warning,
+                    5,
+                    new Dictionary<string, object>(),
+                    "goal_behind:1",
+                    AlertCategory.Goals,
+                    "goals",
+                    null)
+            ]);
 
         var ok = StubProvider(1, AttentionSeverity.Info, "allowed");
 
-        var orchestrator = new AttentionOrchestrator([goals, ok], permissions, NullLogger<AttentionOrchestrator>.Instance);
+        var orchestrator = new AttentionOrchestrator([goals, ok], NullLogger<AttentionOrchestrator>.Instance);
 
-        var items = await orchestrator.CollectAsync(Context());
+        var items = await orchestrator.CollectAsync(Context(), gate);
 
         Assert.Single(items);
         Assert.Equal("allowed", items[0].Code);
+    }
+
+    [Fact]
+    public async Task CollectAllAsync_ReturnsMoreThanEightWhenAvailable()
+    {
+        var providers = Enumerable.Range(1, 10)
+            .Select(index => StubProvider(index, AttentionSeverity.Info, $"code_{index}"))
+            .Cast<IAttentionProvider>()
+            .ToList();
+
+        var orchestrator = new AttentionOrchestrator(providers, NullLogger<AttentionOrchestrator>.Instance);
+
+        var items = await orchestrator.CollectAllAsync(Context(), gate);
+
+        Assert.Equal(10, items.Count);
     }
 
     private static IAttentionProvider StubProvider(int order, AttentionSeverity severity, string code, int? explicitOrder = null)
@@ -90,7 +115,17 @@ public sealed class AttentionOrchestratorTests
         provider.GetOrder().Returns(order);
         provider.GetRequiredPermission().Returns(string.Empty);
         provider.GetAsync(Arg.Any<AttentionContext>(), Arg.Any<CancellationToken>())
-            .Returns([new AttentionItemDto(code, severity, explicitOrder ?? order, new Dictionary<string, object>(), null, null)]);
+            .Returns([
+                new AttentionItemDto(
+                    code,
+                    severity,
+                    explicitOrder ?? order,
+                    new Dictionary<string, object>(),
+                    $"{code}:ref",
+                    AlertCategory.Salary,
+                    null,
+                    null)
+            ]);
         return provider;
     }
 

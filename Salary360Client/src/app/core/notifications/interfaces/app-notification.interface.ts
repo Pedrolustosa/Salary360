@@ -5,4 +5,9 @@ export interface AppNotification {
   message: string;
   createdAtUtc: string;
   read: boolean;
+  alertId?: string | null;
+  code?: string | null;
+  severity?: string | null;
+  params?: Record<string, unknown> | null;
+  count?: number | null;
 }

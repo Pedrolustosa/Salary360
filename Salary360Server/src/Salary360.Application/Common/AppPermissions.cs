@@ -74,6 +74,12 @@ public static class AppPermissions
         public const string Delete = "Investments.Delete";
     }
 
+    public static class Alerts
+    {
+        public const string View = "Alerts.View";
+        public const string Update = "Alerts.Update";
+    }
+
     public static IReadOnlyList<string> All { get; } =
     [
         Profile.View, Profile.Update,
@@ -84,7 +90,8 @@ public static class AppPermissions
         Allocations.View, Allocations.Create, Allocations.Update, Allocations.Delete,
         Goals.View, Goals.Create, Goals.Update, Goals.Delete,
         Financing.View, Financing.Create, Financing.Update, Financing.Delete,
-        Investments.View, Investments.Create, Investments.Update, Investments.Delete
+        Investments.View, Investments.Create, Investments.Update, Investments.Delete,
+        Alerts.View, Alerts.Update
     ];
 
     private static readonly IReadOnlyList<string> UserPermissions =
@@ -95,7 +102,8 @@ public static class AppPermissions
         Allocations.View, Allocations.Create, Allocations.Update, Allocations.Delete,
         Goals.View, Goals.Create, Goals.Update, Goals.Delete,
         Financing.View, Financing.Create, Financing.Update, Financing.Delete,
-        Investments.View, Investments.Create, Investments.Update, Investments.Delete
+        Investments.View, Investments.Create, Investments.Update, Investments.Delete,
+        Alerts.View, Alerts.Update
     ];
 
     public static IReadOnlyDictionary<string, IReadOnlyList<string>> ByRole { get; } =

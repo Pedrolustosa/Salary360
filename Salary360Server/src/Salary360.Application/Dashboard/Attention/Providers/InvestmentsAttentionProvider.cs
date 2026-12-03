@@ -4,6 +4,7 @@ using Salary360.Application.Dashboard.Dtos;
 using Salary360.Application.Dashboard.Enums;
 using Salary360.Application.Investments;
 using Salary360.Application.Investments.Interfaces;
+using Salary360.Domain.Enums;
 
 namespace Salary360.Application.Dashboard.Attention.Providers;
 
@@ -23,13 +24,19 @@ public sealed class InvestmentsAttentionProvider(IPortfolioOverviewReader portfo
         var items = new List<AttentionItemDto>();
         if (portfolio.InvestmentCount > 0 && portfolio.ContributedThisMonth <= 0m)
         {
-            items.Add(new AttentionItemDto(
-                "no_investment_contribution",
-                AttentionSeverity.Warning,
-                GetOrder(),
-                new Dictionary<string, object> { ["planned"] = portfolio.PlannedThisMonth },
-                "investments",
-                null));
+            const string code = "no_investment_contribution";
+            if (!AttentionAlertsWait.ShouldDefer(context, code))
+            {
+                items.Add(new AttentionItemDto(
+                    code,
+                    AttentionSeverity.Warning,
+                    GetOrder(),
+                    new Dictionary<string, object> { ["planned"] = portfolio.PlannedThisMonth },
+                    $"{code}:{context.Year}-{context.Month:D2}",
+                    AlertCategory.Investments,
+                    "investments",
+                    null));
+            }
         }
 
         var topHolding = portfolio.Holdings.OrderByDescending(holding => holding.SharePercent).FirstOrDefault();
@@ -37,8 +44,9 @@ public sealed class InvestmentsAttentionProvider(IPortfolioOverviewReader portfo
             && topHolding is not null
             && topHolding.SharePercent / 100m >= PortfolioInsightConstants.ConcentrationThreshold)
         {
+            const string code = "portfolio_concentration";
             items.Add(new AttentionItemDto(
-                "portfolio_concentration",
+                code,
                 AttentionSeverity.Info,
                 GetOrder(),
                 new Dictionary<string, object>
@@ -46,6 +54,8 @@ public sealed class InvestmentsAttentionProvider(IPortfolioOverviewReader portfo
                     ["name"] = topHolding.Name,
                     ["percent"] = topHolding.SharePercent
                 },
+                $"{code}:{topHolding.InvestmentId}",
+                AlertCategory.Investments,
                 "investments",
                 null));
         }

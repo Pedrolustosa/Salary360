@@ -1,3 +1,5 @@
+using Salary360.Application.Dashboard.Enums;
+
 namespace Salary360.Application.Dashboard.Attention;
 
 public sealed class AttentionContext
@@ -9,4 +11,8 @@ public sealed class AttentionContext
     public required int Month { get; init; }
 
     public required TimeProvider TimeProvider { get; init; }
+
+    public AttentionPurpose Purpose { get; init; } = AttentionPurpose.Dashboard;
+
+    public int? DueReminderLeadDays { get; init; }
 }

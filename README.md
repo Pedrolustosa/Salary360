@@ -1,7 +1,7 @@
 # Salary360
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.8.0-blue?style=for-the-badge" alt="Version v0.8.0" />
+  <img src="https://img.shields.io/badge/version-v0.9.0-blue?style=for-the-badge" alt="Version v0.9.0" />
   <img src="https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET" />
   <img src="https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white" alt="C%23" />
   <img src="https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular" />
@@ -28,9 +28,10 @@
 
 **Salary360** is a mature full-stack product (**.NET 10** + **Angular 22**) that gives every paycheck a plan: organize the month (gross → benefits/deductions → net), compare evolution and purchasing power, track expenses against that net, allocate reserves and investments, follow savings **goals**, manage a manual **investments** portfolio, and plan **financing** (simulate SAC × Price, compare bank proposals, contract and sync installments as fixed expenses).
 
-At **v0.8.0** the product adds a financial **Dashboard** on `/` (month KPIs, cash flow, categories, upcoming dues, attention providers, patrimony tab) while keeping the full domain surface:
+At **v0.9.0** the product adds **Alerts**: persisted reminders with a lifecycle, a daily evaluation, in-app notifications and an optional daily e-mail, on top of the financial **Dashboard** on `/`.
 
-- **Dashboard** — authenticated `/` with Month / Patrimony / Administration tabs; parallel `/api/dashboard/*` section endpoints; no `Dashboard.*` permission (each section uses the source module’s `View`); attention via Strategy providers (not persisted);
+- **Alerts** — `/alerts` center (list, filters, preferences) backed by `/api/alerts`. Attention rules stay in the dashboard `IAttentionProvider`s; alerts only persist, reconcile and deliver them;
+- **Dashboard** — authenticated `/` with Month / Patrimony / Administration tabs; parallel `/api/dashboard/*` section endpoints; no `Dashboard.*` permission (each section uses the source module’s `View`); attention via Strategy providers (computed on read for the panel, persisted when evaluated as alerts);
 - **Salaries** — monthly CRUD, live net with banker's rounding, evolution charts;
 - **Expenses** — personal/system categories, fixed/variable items with recurrence, month summary vs net, copy between competences;
 - **Allocations** — reserve/investment lines per competence, optional link from reserves to active goals and from investment lines to active investments;
@@ -47,12 +48,12 @@ At **v0.8.0** the product adds a financial **Dashboard** on `/` (month KPIs, cas
 | --- | --- |
 | Architecture | Clean Architecture, DDD building blocks, CQRS (own lightweight dispatcher, no MediatR), IoC composition root, `TimeProvider` for clocks, centralized exception handling, structured JSON logging |
 | Code organization | One type per file; interfaces in `Interfaces/` / `interfaces/`, enums in `Enums/` / `enums/`; HTTP contracts under `Contracts/Requests|Responses` |
-| Domains | Dashboard (composed reads), Salaries, Expenses (+ categories), Allocations, Goals (+ contributions), Investments (+ movements/valuations), Financing (plans/proposals/schedules), Salary intelligence (IPCA), Auth/Profile, Users/Roles, Notifications |
+| Domains | Dashboard (composed reads), Alerts (lifecycle, daily evaluation, preferences), Salaries, Expenses (+ categories), Allocations, Goals (+ contributions), Investments (+ movements/valuations), Financing (plans/proposals/schedules), Salary intelligence (IPCA), Auth/Profile, Users/Roles, Notifications |
 | Authentication | ASP.NET Core Identity, JWT Bearer, sign-up with **e-mail confirmation**, **resend**, lockout, rate limiting; failed confirmation delivery returns `503 email_delivery_failed` |
 | Authorization | Roles `Admin` / `User` and **permissions** (`Resource.Action`) as role claims in the JWT, one policy per permission |
 | User data | Display name, date of birth, phone, status (Active/Inactive), terms/privacy timestamps, profile picture URL, optional `UserAddress`, created/updated timestamps; profile screen and admin user list |
-| Data | EF Core 10 + SQLite, migrations applied at startup, idempotent identity seed + Development sample data (salaries, expenses, allocations, goals, investments, financing) |
-| E-mail | `IEmailSender` (SMTP MailKit / Log), shared HTML confirmation template with body/footer placeholders |
+| Data | EF Core 10 + SQLite, migrations applied at startup, idempotent identity seed + Development sample data (salaries, expenses, allocations, goals, investments, financing, alerts) |
+| E-mail | `IEmailSender` (SMTP MailKit / Log), shared HTML confirmation template, optional daily alert digest in pt-BR / en-US / es-ES |
 | Real time | SignalR hub `/hubs/notifications` (JWT query string), `INotificationPublisher`, Angular client with reconnect |
 | Frontend | Angular 22 standalone (`.ts` / `.html` / `.scss`), signals + OnPush, Tailwind, Chart.js, custom form controls (no native date/select), ngx-toastr, ngx-translate, light/dark theme |
 | Quality gates | `TreatWarningsAsErrors`, ESLint (`npm run lint`), Prettier, nullable + latest analysis level |
@@ -68,7 +69,7 @@ Salary360/
 │   └── src/app/
 │       ├── core/                    auth, API helpers, interceptors, language and theme services (each with interfaces/, enums/, constants/)
 │       ├── layout/                  shell, sidebar, navbar, notification bell
-│       ├── features/                auth, dashboard, home, admin, profile, salaries, evolution,
+│       ├── features/                auth, dashboard, alerts, home, admin, profile, salaries, evolution,
 │       │                            salary-intelligence, expenses, allocations, goals, investments, financing
 │       └── shared/                  icon (Heroicons), charts, allocation-bar, form controls (incl. amount-percent, duration, rate, tabs), modal, theme toggle, progress-bar, icon-picker
 └── Salary360Server/
@@ -217,6 +218,7 @@ Permissions follow the `Resource.Action` format and live in `AppPermissions` (Ap
 | Goals | View, Create, Update, Delete | ✔ | ✔ |
 | Investments | View, Create, Update, Delete | ✔ | ✔ |
 | Financing | View, Create, Update, Delete | ✔ | ✔ |
+| Alerts | View, Update | ✔ | ✔ |
 
 At login the API returns `roles` and `permissions`, and the JWT carries one `permission` claim for each. Controllers use `[Authorize(Policy = AppPermissions.Users.View)]`; the Angular app uses `permissionGuard` and `AuthService.hasPermission(...)`. The admin screen (`/admin`) shows the roles/permissions matrix, editable only by users with `Roles.Update` (the `Admin` role is locked; changes apply at the next login). **`IdentitySeeder` keeps role permission claims in sync on every startup** (adds missing ones, removes obsolete ones). After pulling new permissions, restart the API and sign in again so the JWT picks them up. There is **no `Dashboard.*` permission**: `/` requires authentication only; each financial section is omitted in the UI and returns `403` on its API when the source module’s `View` is missing. The Administration tab on `/` (user cards, user list, test notification) still requires `Users.View`. The app uses a custom thin scrollbar in both themes. To add a resource, add its constants and the role mapping in `AppPermissions`, then protect your endpoints with the matching policy.
 
@@ -224,7 +226,8 @@ At login the API returns `roles` and `permissions`, and the JWT carries one `per
 
 - **Remember me:** the login checkbox keeps the session in `localStorage` and remembers the e-mail (never the password). Unchecked, the session lives in `sessionStorage`.
 - **Inactive accounts:** an inactive user cannot sign in (`403` with code `user_inactive`, shown as a toast). Each request also checks that the token's user still exists and is active, so deactivated or deleted users are rejected (401) and the client signs out.
-- **Dashboard (`/`):** financial month panel with competence navigation (`?tab=&year=&month=`). **Month** tab: KPIs (net, expenses + committed %, planned savings, free with Balanced/Surplus/Deficit seal), Destinação bar, 12-month cash flow (gaps as `null`), expenses by category (top 5 + Other), upcoming dues, attention points. **Patrimony & goals** tab: closest goals, contracted financing, investments (estimated labels when valued from cost), informative net-worth estimate (`investments current + goals saved − financing outstanding`; financed assets are not included). **Administration** tab (`Users.View`): user stat cards, user list, send test notification. Without a salary for the selected month, a **Getting started** wizard replaces empty charts (Salaries → Expenses → Allocations → Goals), each step gated by module permission. Sections load in parallel with isolated skeleton/error/empty/success; failed sections do not break others. Attention items are computed on read by `IAttentionProvider` implementations (Strategy), capped at 8, never persisted (future Alerts feature will reuse the same providers). Upcoming dues: unpaid expenses with `DueDay` clamped via `Expense.ResolveDueDay` between today and today+days (default 15), plus overdue unpaid in the current competence; contracted financing installments for the current competence appear without a day (model stores competence only). All `/api/dashboard/*` responses send `Cache-Control: private, no-store`.
+- **Dashboard (`/`):** financial month panel with competence navigation (`?tab=&year=&month=`). **Month** tab: KPIs (net, expenses + committed %, planned savings, free with Balanced/Surplus/Deficit seal), Destinação bar, 12-month cash flow (gaps as `null`), expenses by category (top 5 + Other), upcoming dues, attention points. **Patrimony & goals** tab: closest goals, contracted financing, investments (estimated labels when valued from cost), informative net-worth estimate (`investments current + goals saved − financing outstanding`; financed assets are not included). **Administration** tab (`Users.View`): user stat cards, user list, send test notification. Without a salary for the selected month, a **Getting started** wizard replaces empty charts (Salaries → Expenses → Allocations → Goals), each step gated by module permission. Sections load in parallel with isolated skeleton/error/empty/success; failed sections do not break others. Attention items on the panel are computed on read by `IAttentionProvider` implementations (Strategy), capped at 8. The same providers feed persisted alerts when `AttentionPurpose` is `Alerts` (wait-day gates apply only then). The attention card links to `/alerts`. Upcoming dues: unpaid expenses with `DueDay` clamped via `Expense.ResolveDueDay` between today and today+days (default 15), plus overdue unpaid in the current competence; contracted financing installments for the current competence appear without a day (model stores competence only). All `/api/dashboard/*` responses send `Cache-Control: private, no-store`.
+- **Alerts:** `/alerts` (`Alerts.View` to open, `Alerts.Update` to change state or preferences). Tabs: alerts and preferences. Status is derived from dates (`ReadAtUtc`, `SnoozedUntilUtc`, `DismissedAtUtc`, `ResolvedAtUtc`), not a stored enum. Reconciliation is by `ReferenceKey` (unique per user): a new condition creates an alert, a continuing one updates params and severity, a gone one is resolved, a return after resolve reopens the same row and notifies only after `ReopenCooldownHours` (24). A dismissed key is not recreated until the key changes (monthly keys come back next month). Snooze is 1, 3, 7 or 30 days. `POST /api/alerts/evaluate` is limited to one call per `EvaluateNowCooldownSeconds` (60) and returns `429` `evaluate_too_soon` with `retryAfterSeconds`. The sidebar badge uses `GET /api/alerts/summary`. SignalR types `alert.created` and `alert.summary` refresh the badge and raise a toast that opens `/alerts`. In-app notifications are only for new Warning/Critical items, at most `MaxNotificationsPerRun` (5) per run; above that a single summary is sent. The daily `AlertEvaluationWorker` wakes hourly and runs once per UTC day at `Alerts:EvaluationHourUtc` (default 11). It is off when `Alerts:Enabled` is false and in the `Testing` environment. One user failure does not stop the batch. Optional e-mail is at most one digest per user per day, with category counts only (no amounts, no institution names) and a link to preferences. Closed alerts older than `RetentionDays` (90) are deleted. Sample data: `AlertsSampleDataSeeder` (Development, after the other seeds) evaluates the sample user once and adds fixed read/snoozed/dismissed/resolved rows; it does not publish SignalR or send e-mail.
 - **Profile:** `/profile` is a single tabbed card (Personal data, Address, Account). Personal data and Address are editable; Account shows e-mail-bound info, roles, status and dates. Read-only fields are rendered as disabled (dashed, greyed) inputs.
 - **Form components (Tailwind, no native pickers):** `app-date-picker` (typed mask by language, `dd/mm/yyyy` or `mm/dd/yyyy`, plus a calendar with month and year navigation and min/max), `app-month-year-picker` (competence `{ year, month }`, blocks future months), `app-money-input` (BRL numeric value with locale-aware display), `app-amount-percent-input` (absolute or % of a base), `app-duration-input` (years/months), `app-rate-input` (monthly/annual %), `app-tabs`, `app-select` (searchable dropdown with optional flags, also used for the language switcher and the address country), and `app-phone-input`. Every input has a placeholder and a `maxlength`; required labels show a red asterisk and optional ones an "(optional)" tag.
 - **Salaries:** `/salaries` lists monthly records; `/salaries/new` and `/salaries/:id` create or edit gross amount, optional notes and up to 50 benefit/deduction items; live net summary uses banker's rounding to 2 decimals (same as the API). Net may be negative (UI warns; API accepts). Unique competence per user (`UserId` + year + month); duplicate create returns `409`.
@@ -247,8 +250,8 @@ At login the API returns `roles` and `permissions`, and the JWT carries one `per
 ## Running the tests
 
 ```bash
-cd Salary360Server && dotnet test        # unit + integration tests (incl. Investments math, seeder, InvestmentFlowTests)
-cd Salary360Client && npm test           # Angular Vitest specs (incl. investments + financing)
+cd Salary360Server && dotnet test        # unit + integration tests (incl. alerts reconciliation, worker, AlertsFlowTests)
+cd Salary360Client && npm test           # Angular Vitest specs (incl. alerts center, routes, notifications)
 cd Salary360Client && npm run lint       # ESLint (angular-eslint)
 ```
 
@@ -274,7 +277,7 @@ Every error response is an RFC 9457 `ProblemDetails` JSON with `status`, `title`
 
 **Validation:** the Angular forms validate for convenience, but FluentValidation validates every command and DTO on the server before its handler runs, so requests that bypass the UI are rejected with the same limits (lengths, e-mail, password policy, E.164 phone, http(s) picture URL, birth date, consents, country code).
 
-**Rate limiting** (`RateLimiting` section): login allows **3 attempts per 5 minutes per IP + e-mail** (the 4th gets `429` with `Retry-After`) and 20 per 5 minutes per IP; sign-up, confirmation and resend allow 5 per 10 minutes per IP; every other call is limited to 100 per minute per user or IP. Identity also locks an account for 5 minutes after 3 wrong passwords (`403 account_locked`).
+**Rate limiting** (`RateLimiting` section): login allows **3 attempts per 5 minutes per IP + e-mail** (the 4th gets `429` with `Retry-After`) and 20 per 5 minutes per IP; sign-up, confirmation and resend allow 5 per 10 minutes per IP; every other call is limited to 100 per minute per user or IP. `POST /api/alerts/evaluate` has its own window: 1 request per `Alerts:EvaluateNowCooldownSeconds` (default 60) per user, with code `evaluate_too_soon`. Identity also locks an account for 5 minutes after 3 wrong passwords (`403 account_locked`).
 
 ## Authentication flow
 

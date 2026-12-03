@@ -71,6 +71,52 @@ public sealed class SalaryAttentionProviderTests
         Assert.Equal(AttentionSeverity.Warning, Assert.Single(items).Severity);
     }
 
+    [Fact]
+    public async Task GetAsync_AlertsPurpose_DefersMissingSalaryBeforeDayFive()
+    {
+        var userId = Guid.NewGuid();
+        var time = new FixedTimeProvider(new DateTimeOffset(2024, 6, 3, 12, 0, 0, TimeSpan.Zero));
+        salaryRepository.GetByCompetenceAsync(userId, 2024, 6, Arg.Any<CancellationToken>()).Returns((Salary360.Domain.Entities.SalaryRecord?)null);
+
+        var items = await provider.GetAsync(Context(userId, time, AttentionPurpose.Alerts));
+
+        Assert.Empty(items);
+    }
+
+    [Fact]
+    public async Task GetAsync_AlertsPurpose_EmitsMissingSalaryFromDayFive()
+    {
+        var userId = Guid.NewGuid();
+        var time = new FixedTimeProvider(new DateTimeOffset(2024, 6, 5, 12, 0, 0, TimeSpan.Zero));
+        salaryRepository.GetByCompetenceAsync(userId, 2024, 6, Arg.Any<CancellationToken>()).Returns((Salary360.Domain.Entities.SalaryRecord?)null);
+
+        var items = await provider.GetAsync(Context(userId, time, AttentionPurpose.Alerts));
+
+        Assert.Equal("salary_missing_for_month:2024-06", Assert.Single(items).ReferenceKey);
+    }
+
+    [Fact]
+    public async Task GetAsync_DashboardPurpose_DoesNotWaitForMissingSalary()
+    {
+        var userId = Guid.NewGuid();
+        var time = new FixedTimeProvider(new DateTimeOffset(2024, 6, 3, 12, 0, 0, TimeSpan.Zero));
+        salaryRepository.GetByCompetenceAsync(userId, 2024, 6, Arg.Any<CancellationToken>()).Returns((Salary360.Domain.Entities.SalaryRecord?)null);
+
+        var items = await provider.GetAsync(Context(userId, time, AttentionPurpose.Dashboard));
+
+        Assert.Single(items);
+    }
+
+    private static AttentionContext Context(Guid userId, TimeProvider time, AttentionPurpose purpose)
+        => new()
+        {
+            UserId = userId,
+            Year = 2024,
+            Month = 6,
+            TimeProvider = time,
+            Purpose = purpose
+        };
+
     private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => utcNow;

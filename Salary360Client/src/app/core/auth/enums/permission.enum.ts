@@ -33,4 +33,6 @@ export enum Permission {
   FinancingCreate = 'Financing.Create',
   FinancingUpdate = 'Financing.Update',
   FinancingDelete = 'Financing.Delete',
+  AlertsView = 'Alerts.View',
+  AlertsUpdate = 'Alerts.Update',
 }

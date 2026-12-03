@@ -1,0 +1,43 @@
+<div class="space-y-3">
+  <app-segmented-control
+    [options]="statusOptions"
+    [ngModel]="status()"
+    (ngModelChange)="onStatusChange($event)"
+    [ariaLabel]="'alerts.filters.status' | translate"
+  />
+  <div class="flex flex-wrap items-end gap-3">
+    <div class="min-w-[10rem] flex-1">
+      <label class="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">{{ 'alerts.filters.category' | translate }}</label>
+      <app-select inputId="alertsCategory" [options]="categoryOptions()" [ngModel]="category()" (ngModelChange)="categoryChange.emit($event)" />
+    </div>
+    <div class="min-w-[10rem] flex-1">
+      <label class="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">{{ 'alerts.filters.severity' | translate }}</label>
+      <app-select inputId="alertsSeverity" [options]="severityOptions()" [ngModel]="severity()" (ngModelChange)="severityChange.emit($event)" />
+    </div>
+    <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+      <app-toggle-switch inputId="alertsUnreadOnly" [ngModel]="unreadOnly()" (ngModelChange)="unreadOnlyChange.emit($event)" />
+      {{ 'alerts.filters.unreadOnly' | translate }}
+    </label>
+  </div>
+  @if (canUpdate()) {
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" class="btn-secondary gap-2 text-xs" (click)="markAllRead.emit()">
+        <app-icon name="check-circle" class="h-4 w-4" />
+        {{ 'alerts.actions.markAllRead' | translate }}
+      </button>
+      <button
+        type="button"
+        class="btn-primary gap-2 text-xs"
+        [disabled]="evaluating() || evaluateBlockedSeconds() > 0"
+        (click)="evaluate.emit()"
+      >
+        <app-icon name="arrow-path" class="h-4 w-4" [class.animate-spin]="evaluating()" />
+        @if (evaluateBlockedSeconds() > 0) {
+          {{ 'alerts.evaluate.wait' | translate: { time: evaluateCountdown() } }}
+        } @else {
+          {{ 'alerts.evaluate.now' | translate }}
+        }
+      </button>
+    </div>
+  }
+</div>

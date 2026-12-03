@@ -3,6 +3,7 @@ using Salary360.Application.Dashboard.Attention;
 using Salary360.Application.Dashboard.Dtos;
 using Salary360.Application.Dashboard.Enums;
 using Salary360.Application.Interfaces.Persistence;
+using Salary360.Domain.Enums;
 
 namespace Salary360.Application.Dashboard.Attention.Providers;
 
@@ -20,18 +21,25 @@ public sealed class SalaryAttentionProvider(ISalaryRecordRepository salaryReposi
         if (salary is not null)
             return [];
 
+        const string code = "salary_missing_for_month";
+        if (AttentionAlertsWait.ShouldDefer(context, code))
+            return [];
+
         var (currentYear, currentMonth) = Competence.Current(context.TimeProvider);
         var severity = context.Year == currentYear && context.Month == currentMonth
             ? AttentionSeverity.Critical
             : AttentionSeverity.Warning;
+        var referenceKey = $"{code}:{context.Year}-{context.Month:D2}";
 
         return
         [
             new AttentionItemDto(
-                "salary_missing_for_month",
+                code,
                 severity,
                 GetOrder(),
                 new Dictionary<string, object> { ["year"] = context.Year, ["month"] = context.Month },
+                referenceKey,
+                AlertCategory.Salary,
                 "salaries",
                 null)
         ];

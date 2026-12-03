@@ -1,0 +1,15 @@
+<div class="relative inline-block">
+  <button type="button" class="btn-secondary gap-1 text-xs" [disabled]="disabled()" (click)="toggle()">
+    <app-icon name="moon" class="h-4 w-4" />
+    {{ 'alerts.actions.snooze' | translate }}
+  </button>
+  @if (open()) {
+    <div class="absolute right-0 z-20 mt-1 w-36 rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+      @for (days of daysOptions; track days) {
+        <button type="button" class="block w-full px-3 py-2 text-left text-xs hover:bg-slate-50 dark:hover:bg-slate-800" (click)="pick(days)">
+          {{ 'alerts.snooze.days' | translate: { days } }}
+        </button>
+      }
+    </div>
+  }
+</div>

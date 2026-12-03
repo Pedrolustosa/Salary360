@@ -46,7 +46,14 @@
         [attr.title]="item.labelKey | translate"
         (click)="closed.emit()"
       >
-        <app-icon [name]="item.icon" />
+        <span class="relative inline-flex">
+          <app-icon [name]="item.icon" />
+          @if (isAlertsRoute(item.route) && unreadAlerts() > 0) {
+            <span class="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+              {{ unreadAlerts() > 99 ? '99+' : unreadAlerts() }}
+            </span>
+          }
+        </span>
         <span [class.lg:hidden]="collapsed()">{{ item.labelKey | translate }}</span>
       </a>
     }
